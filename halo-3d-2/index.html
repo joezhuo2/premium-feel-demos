@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="en" style="background:#dfe9ee">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Halo, a native code editor in 109 MB</title>
+<meta name="description" content="Halo is a free, native code editor for Windows, macOS and Linux, with Git, debugging, tests and notebooks built in and no browser inside.">
+<meta name="theme-color" content="#dfe9ee">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Halo, a native code editor in 109 MB">
+<meta property="og:description" content="Free, for Windows, macOS and Linux. Git, debugging, tests and notebooks built in, no browser inside.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>
+  document.documentElement.classList.add('live');
+  try { document.documentElement.dataset.opening = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : sessionStorage.opened ? 'again' : 'first'; } catch { document.documentElement.dataset.opening = 'first'; }
+  const flat = () => { const r = document.documentElement; if (!('ready' in r.dataset)) { r.classList.remove('live'); r.dataset.tone = 'ice'; } };
+  addEventListener('error', (e) => { if (e.error) flat(); });
+  addEventListener('unhandledrejection', flat);
+  for (const t of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(t, () => { document.documentElement.dataset.skip = ''; }, { once: true, passive: true });
+  setTimeout(() => { document.documentElement.dataset.late = ''; }, 4000);
+</script>
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@500,700&display=swap">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }</script>
+<style>
+:root {
+  --ink: 16 24 29; --paper: 223 233 238; --face: #11191e; --side: #45606e; --on: #f3f8fa;
+  --m: clamp(20px, 3.2vw, 48px); --soft: cubic-bezier(.22,1,.36,1);
+  --sans: Switzer, 'Helvetica Neue', Arial, sans-serif;
+}
+[data-tone=stone] { --ink: 236 242 245; --paper: 21 25 29; --face: #eef4f7; --side: #7c98a6; --on: #11191e; }
+* { box-sizing: border-box; }
+html { scrollbar-color: #7d99a6 transparent; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 500 18px/1.45 var(--sans); color: rgb(var(--ink)); -webkit-font-smoothing: antialiased; }
+::selection { background: #7cc3dd; color: #0b1216; }
+h1, h2, p { margin: 0; }
+h1, h2 { font-weight: 700; letter-spacing: -.035em; line-height: 1; text-wrap: balance; }
+h1 { font-size: clamp(46px, min(8.4vw, 15vh), 136px); }
+h2 { font-size: clamp(40px, min(6.2vw, 11.4vh), 100px); }
+a { color: inherit; }
+svg { display: block; }
+.num { font-variant-numeric: tabular-nums; display: inline-block; text-align: right; }
+#oldCount { text-align: left; }
+
+nav { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 14px var(--m) 0; transition: translate .5s var(--soft), color .4s; pointer-events: none; }
+nav a, nav button { pointer-events: auto; position: relative; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border: 0; background: none; font: 500 15px/1 var(--sans); letter-spacing: -.005em; color: inherit; text-decoration: none; cursor: pointer; }
+nav .brand { margin-left: -12px; font-size: 20px; font-weight: 700; letter-spacing: -.03em; }
+nav .brand svg { width: 26px; height: 26px; transition: rotate .7s var(--soft); }
+nav .side { display: flex; margin-right: -12px; }
+nav .side > *::after, .line-link::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 9px; height: 2px; background: currentColor; scale: 0 1; transform-origin: right; transition: scale .3s var(--soft); }
+nav .get { transition: opacity .3s, visibility .3s; }
+.live:is([data-scene="0"], [data-scene="6"]) nav .get { opacity: 0; visibility: hidden; }
+.nav-away nav:not(:focus-within) { translate: 0 -110%; }
+:is(a, button, [role=slider]):focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 2px; }
+
+.btn { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 56px; padding: 0 32px 6px; border: 0; background: none; color: var(--on); font: 700 16px/1 var(--sans); letter-spacing: -.01em; text-decoration: none; white-space: nowrap; cursor: pointer; overflow: clip; }
+.btn::before, .btn::after { content: ''; position: absolute; z-index: -1; left: 0; right: 0; clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 15px 100%, 0 50%); transition: translate .16s cubic-bezier(.2,.7,.2,1), background .3s; }
+.btn::before { top: 6px; bottom: 0; background: linear-gradient(var(--side), color-mix(in srgb, var(--side) 70%, #000)); }
+.btn::after { top: 0; bottom: 6px; background: var(--face); }
+.btn > * { transition: translate .16s cubic-bezier(.2,.7,.2,1), opacity .2s, scale .38s var(--soft); }
+.btn small { font: 500 14px/1 var(--sans); opacity: .72; }
+.btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.btn [data-face] { display: inline-flex; align-items: center; gap: 8px; }
+.btn [data-face]:not([data-face=rest]), .btn[data-state]:not([data-state=rest]) [data-face=rest] { position: absolute; opacity: 0; visibility: hidden; scale: .8; }
+.btn[data-state=done] [data-face=done] { position: static; opacity: 1; visibility: visible; scale: 1; }
+.btn .draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.btn[data-state=done] .draw { stroke-dashoffset: 0; transition: stroke-dashoffset .4s .12s var(--soft); }
+.btn:active::after, .btn:active > * { translate: 0 5px; transition-duration: .06s; }
+@media (hover: hover) {
+  nav .brand:hover svg { rotate: 60deg; }
+  nav .side > *:hover::after, .line-link:hover::after { scale: 1; transform-origin: left; }
+  .btn:hover:not(:active)::after, .btn:hover:not(:active) > * { translate: 0 2px; }
+  .btn:hover .drop { animation: drop .5s var(--soft); }
+}
+@keyframes drop { 40% { translate: 0 5px; opacity: 0; } 41% { translate: 0 -6px; opacity: 0; } }
+
+.line-link { position: relative; display: inline-flex; align-items: center; height: 44px; margin: 14px -12px 0; padding: 0 12px; font-size: 16px; text-decoration: none; }
+.line-link::before { content: ''; position: absolute; left: 12px; right: 12px; bottom: 10px; height: 1px; background: rgb(var(--ink)/.4); }
+
+#stage, .icon-start, .cue, #grip { display: none; }
+.scene { padding: 96px var(--m); }
+.scene .copy { max-width: 1100px; }
+.scene .lead { margin: 16px 0 32px; font-size: 20px; }
+.scene img { display: block; width: 100%; max-width: 1200px; height: auto; margin-top: 40px; }
+.keys { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.live #stage { display: block; position: fixed; inset: 0; height: 100lvh; background: #dfe9ee; }
+.live #world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .2s; touch-action: pan-y; }
+.live[data-ready] #world { opacity: 1; }
+.live[data-scene="5"] #world { cursor: ew-resize; }
+.live[data-scene="6"] #world { cursor: crosshair; }
+.live #still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s; }
+.live[data-late]:not([data-ready]) #still { opacity: 1; }
+.live main { position: relative; pointer-events: none; }
+.live .scene { padding: 0; }
+.live .scene img { display: none; }
+.live .copy { position: fixed; z-index: 2; max-width: none; opacity: 0; visibility: hidden; transition: opacity .16s, visibility .16s; }
+.live .copy.on, .live[data-late]:not([data-ready]) #top .copy { opacity: 1; visibility: visible; transition-duration: .3s; }
+.live .copy:focus-within { visibility: visible; }
+.live .copy.on :is(a, button) { pointer-events: auto; }
+.s0 { height: 165vh; } .s1 { height: 215vh; } .s2 { height: 170vh; } .s3 { height: 215vh; } .s4 { height: 205vh; } .s5 { height: 205vh; } .s6 { height: 130vh; }
+html:not(.live) .scene { height: auto; }
+html:not(.live) :is(.keys, #sound) { display: none; }
+html:not(.live) .s6 .btn { margin-top: 32px; }
+
+.live .s0 .copy { left: var(--m); top: clamp(78px, 11vh, 120px); }
+.live .s0 .lead { margin: 24px 0 32px; font-size: clamp(16px, 1.5vw, 20px); text-wrap: balance; }
+.live .s1 .copy { left: var(--m); bottom: clamp(36px, 7vh, 72px); }
+.live .s2 .copy { right: var(--m); top: 17vh; width: min(40vw, 640px); }
+.live .s3 .copy { left: var(--m); right: var(--m); top: max(64px, 7.6vh); }
+.live .s4 .copy { inset: clamp(62px, 9.5vh, 100px) var(--m) auto; text-align: center; }
+.live .s5 .copy { inset: auto var(--m) clamp(26px, 5vh, 56px); text-align: center; }
+.live .s6 .copy { inset: 13vh var(--m) auto; text-align: center; }
+.live .s6 h2 { font-size: min(9.6vh, 9vw); }
+.live .s6 .btn { margin-top: 3vh; }
+.live .s3 h2, .live .s4 h2 { font-size: clamp(34px, min(4.6vw, 8.4vh), 76px); }
+
+.w { display: inline-block; overflow: clip; overflow-clip-margin: .02em; padding: .06em .05em .14em; margin: -.06em -.05em -.14em; vertical-align: top; }
+.live .w > span { display: inline-block; translate: 0 115%; transition: translate .2s; }
+.live .on .w > span, .live[data-late] .on .w > span { translate: 0 0; transition: translate .85s calc(var(--i) * 70ms) var(--soft); }
+.live .s0 .on .w > span { transition-delay: calc(.62s + var(--i) * 70ms); }
+.live .s0 :is(.lead, .btn) { opacity: 0; translate: 0 14px; transition: opacity .15s, translate .15s; }
+.live .s0 .on :is(.lead, .btn) { opacity: 1; translate: 0 0; transition: opacity .6s 1.12s, translate .7s 1.12s var(--soft); }
+.live .s0 .on .btn { transition-delay: 1.24s; }
+.live[data-skip] .s0 .on :is(.w > span, .lead, .btn), .live[data-opening=again] .s0 .on :is(.w > span, .lead, .btn) { transition-delay: 0s; transition-duration: .3s; }
+.live .s1 .copy { translate: 0 -26px; } .live .s1 .copy.on { translate: 0 0; transition: opacity .25s, translate .5s cubic-bezier(.5,0,.3,1.5); }
+.live .s2 h2 { clip-path: inset(-10% 100% -20% -2%); transition: clip-path .2s; } .live .s2 .on h2 { clip-path: inset(-10% -4% -20% -2%); transition: clip-path 1s cubic-bezier(.6,0,.2,1); }
+.live .s2 .line-link { opacity: 0; transition: opacity .15s; } .live .s2 .on .line-link { opacity: 1; transition: opacity .5s .7s; }
+.live .s3 .step { display: inline-block; opacity: 0; translate: -.5em 0; } .live .s3 .on .step { opacity: 1; translate: 0 0; transition: opacity .3s, translate .6s var(--soft); } .live .s3 .on .step + .step { transition-delay: .5s; }
+.live .s4 h2 { scale: 1.06; transition: scale .2s; } .live .s4 .on h2 { scale: 1; transition: scale .7s var(--soft); }
+@supports (background-clip: text) { .live .s5 h2 { color: transparent; background: linear-gradient(90deg, #f0f5f7 var(--cut, 50%), #11191e var(--cut, 50%)); background-clip: text; -webkit-background-clip: text; } }
+.live .s5 h2 { padding-bottom: .16em; margin-bottom: -.16em; }
+.live .s5 h2 { clip-path: inset(-10% 50% -20%); } .live .s5 .on h2 { clip-path: inset(-10% -2% -20%); transition: clip-path .9s cubic-bezier(.6,0,.2,1); }
+.live .s6 .btn { opacity: 0; } .live .s6 .on .btn { opacity: 1; transition: opacity .5s .55s; }
+
+.live .keys { position: fixed; inset: 0; z-index: 3; display: block; pointer-events: none; }
+.live .keys button { position: absolute; left: 0; top: 0; height: clamp(56px, 11vh, 110px); padding: 0; border: 0; background: none; color: #0f2430; font: 700 clamp(12px, 1.25vw, 18px)/1 var(--sans); letter-spacing: -.01em; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s, color .3s; }
+.live .on .keys button { opacity: 1; visibility: visible; transition: opacity .3s .1s, visibility .3s; }
+.live .keys button::after { content: ''; position: absolute; left: 50%; top: calc(50% + .85em); width: 0; height: 2px; background: currentColor; transition: width .3s var(--soft), left .3s var(--soft); }
+.live .keys button:is(:hover, [aria-pressed=true])::after { width: 40%; left: 30%; }
+.live .keys button:focus-visible { outline-offset: -2px; }
+
+.live #grip { display: grid; place-items: center; position: fixed; z-index: 3; left: 0; top: 0; width: 64px; height: 56px; opacity: 0; visibility: hidden; cursor: grab; touch-action: none; transition: opacity .2s, visibility .2s; }
+.live[data-scene="5"] #grip { opacity: 1; visibility: visible; }
+#grip::before { content: ''; position: absolute; inset: 0; background: #f4f9fb; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); transition: scale .25s var(--soft); }
+#grip svg { position: relative; width: 26px; height: 26px; fill: none; stroke: #11191e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: scale .25s var(--soft); }
+#grip:hover::before { scale: 1.12; } #grip[data-held] { cursor: grabbing; } #grip[data-held]::before { scale: .92; } #grip[data-held] svg { scale: 1.2 1; }
+
+.live .cue { display: block; position: fixed; z-index: 3; font-size: 15px; font-weight: 500; white-space: nowrap; pointer-events: none; opacity: 0; translate: 0 8px; transition: opacity .2s, translate .2s; }
+.live[data-scene="5"]:not(.did-edge) .cue-edge, .live[data-scene="6"]:not(.did-draw) .cue-draw { opacity: 1; translate: 0 0; transition: opacity .5s 1.3s, translate .6s 1.3s var(--soft); }
+.cue-edge { left: 100%; top: 50%; margin: -.72em 0 0 14px; color: #11191e; }
+.live .cue-edge { position: absolute; }
+.cue-draw { left: 0; right: 0; bottom: clamp(26px, 5vh, 48px); text-align: center; color: #0b1216; }
+.live .cue-draw { font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+
+.live .icon-start { display: block; position: fixed; z-index: 4; left: 50%; top: 50%; width: 118px; height: 118px; margin: -59px; transition: opacity .3s .06s, scale .5s var(--soft); }
+.live[data-ready] .icon-start, .live[data-late] .icon-start { opacity: 0; visibility: hidden; scale: .8; transition: opacity .3s .06s, scale .5s var(--soft), visibility 0s .4s; }
+.icon-start .petal { scale: 0; transform-origin: 256px 256px; transition: scale .5s var(--soft); }
+.icon-start .petal.in { scale: 1; }
+.icon-start .hexa { animation: breathe 1.6s ease-in-out infinite; transform-origin: 256px 256px; }
+@keyframes breathe { 50% { scale: 1.035; } }
+.live:not([data-ready]):not([data-late]) nav { opacity: 0; } nav { transition: translate .5s var(--soft), color .4s, opacity .6s .9s; } [data-skip] nav { transition-delay: 0s; }
+
+@media (max-width: 720px), (max-aspect-ratio: 82/100) {
+  .live .keys button { font-size: clamp(13px, 2.4vw, 20px); }
+  .live .s2 .copy { inset: auto var(--m) calc(40px + env(safe-area-inset-bottom)); width: auto; }
+  .live .s0 .copy { top: 84px; right: var(--m); }
+  .live .s6 .copy { top: 100px; }
+  .live .s6 h2 { font-size: min(13vw, 9vh); }
+}
+@media (max-width: 480px) { nav .side > * { padding: 0 8px; font-size: 14px; } nav .side { margin-right: -8px; } nav .side > *::after { left: 8px; right: 8px; } }
+@media (max-width: 350px) { nav .hub { display: none; } }
+@media (max-height: 500px) { h1 { font-size: 44px; } h2, .live .s3 h2, .live .s4 h2 { font-size: 34px; } .live .s0 .copy { top: 60px; } .live .s0 .lead { margin: 10px 0 14px; } .live :is(.s3, .s4) .copy { top: 16px; } .live:is([data-scene="3"], [data-scene="4"]) nav:not(:focus-within) { translate: 0 -110%; } .live .s6 .copy { top: 56px; } .live .s6 .btn { margin-top: 12px; } }
+@media (prefers-reduced-motion: reduce) {
+  .live *, .live *::before, .live *::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation: none !important; }
+  .live #world { transition: opacity .1s linear !important; }
+}
+</style>
+</head>
+<body>
+<nav aria-label="Halo">
+  <a class="brand" href="#top"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M453.08 256 354.54 426.68H157.46L58.92 256 157.46 85.32H354.54Z" fill="#8fcbe2" stroke="#8fcbe2" stroke-width="66.56" stroke-linejoin="round"/><path fill="#0e171c" d="M256 256A120.32 120.32 0 0 1 376.32 376.32 120.32 120.32 0 0 1 256 256ZA120.32 120.32 0 0 1 135.68 376.32 120.32 120.32 0 0 1 256 256ZA120.32 120.32 0 0 1 135.68 135.68 120.32 120.32 0 0 1 256 256ZA120.32 120.32 0 0 1 376.32 135.68 120.32 120.32 0 0 1 256 256Z"/></svg>Halo</a>
+  <div class="side">
+    <a class="get" href="https://github.com/joezhuo2/halo/releases/latest">Download</a>
+    <a class="hub" href="https://github.com/joezhuo2/halo">GitHub</a>
+    <button id="sound" type="button" aria-pressed="false">Sound off</button>
+  </div>
+</nav>
+
+<div id="stage"><img id="still" src="data:," alt="" data-src="stills/hero.webp"><canvas id="world" aria-hidden="true"></canvas></div>
+<div class="icon-start" aria-hidden="true"><svg viewBox="0 0 512 512"><path class="hexa" d="M453.08 256 354.54 426.68H157.46L58.92 256 157.46 85.32H354.54Z" fill="#8fcbe2" stroke="#8fcbe2" stroke-width="66.56" stroke-linejoin="round"/><g fill="#fff"><g transform="rotate(0 256 256)"><path class="petal" d="M256 256A120.32 120.32 0 0 1 376.32 376.32 120.32 120.32 0 0 1 256 256Z"/></g><g transform="rotate(90 256 256)"><path class="petal" d="M256 256A120.32 120.32 0 0 1 376.32 376.32 120.32 120.32 0 0 1 256 256Z"/></g><g transform="rotate(180 256 256)"><path class="petal" d="M256 256A120.32 120.32 0 0 1 376.32 376.32 120.32 120.32 0 0 1 256 256Z"/></g><g transform="rotate(270 256 256)"><path class="petal" d="M256 256A120.32 120.32 0 0 1 376.32 376.32 120.32 120.32 0 0 1 256 256Z"/></g></g></svg></div>
+
+<main>
+  <section class="scene s0" id="top"><div class="copy">
+    <h1 aria-label="A code editor in 109 MB."><span class="w" style="--i:0"><span>A</span></span> <span class="w" style="--i:1"><span>code</span></span> <span class="w" style="--i:2"><span>editor</span></span><br><span class="w" style="--i:3"><span>in</span></span> <span class="w" style="--i:4"><span><span class="num" id="haloCount">109</span></span></span> <span class="w" style="--i:5"><span>MB.</span></span></h1>
+    <p class="lead">Halo is native on Windows, macOS and Linux.</p>
+    <a class="btn" data-get href="https://github.com/joezhuo2/halo/releases/latest"><span data-face="rest"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="drop" d="M9 2.500v8.500M5.500 7.700 9 11.200l3.500-3.500"/><path d="M3 15h12"/></svg>Download <small>free</small></span><span data-face="done"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="draw" pathLength="1" d="m3.500 9.500 3.700 3.700L14.500 5.500"/></svg>Opening GitHub</span></a>
+    <img src="stills/dark.webp" width="1600" height="1000" alt="Halo with a Rust project open: explorer, editor and terminal" loading="lazy">
+  </div></section>
+  <section class="scene s1"><div class="copy">
+    <h2 aria-label="VS Code takes 1,402 MB.">VS Code takes<br><span class="num" id="oldCount">1,402</span> MB.</h2>
+  </div></section>
+  <section class="scene s2"><div class="copy">
+    <h2>Halo leaves the rest to you.</h2>
+    <a class="line-link" href="https://github.com/joezhuo2/halo/blob/main/performance.md#compared-with-vs-code">How it was measured</a>
+  </div></section>
+  <section class="scene s3"><div class="copy">
+    <h2><span class="step">Stop on a line.</span> <span class="step">Read every value.</span></h2>
+    <img src="stills/debug.webp" width="1600" height="1000" alt="Halo paused on a breakpoint, with the values shown beside each line" loading="lazy">
+  </div></section>
+  <section class="scene s4"><div class="copy">
+    <h2>The tools are already inside.</h2>
+    <div class="keys" role="group" aria-label="Tools"><button type="button" aria-pressed="true">Git</button><button type="button" aria-pressed="false">Merge</button><button type="button" aria-pressed="false">Tests</button><button type="button" aria-pressed="false">Notebook</button></div>
+    <img src="stills/git.webp" width="1600" height="1000" alt="The source control view of Halo with a diff and a commit graph" loading="lazy">
+  </div></section>
+  <section class="scene s5"><div class="copy">
+    <h2>Dark at night, light by day.</h2>
+    <img src="stills/light.webp" width="1600" height="1000" alt="Halo in its light theme" loading="lazy">
+  </div></section>
+  <section class="scene s6"><div class="copy">
+    <h2 aria-label="Get 1,293 MB back."><span class="w" style="--i:0"><span>Get</span></span> <span class="w" style="--i:1"><span>1,293</span></span> <span class="w" style="--i:2"><span>MB</span></span> <span class="w" style="--i:3"><span>back.</span></span></h2>
+    <a class="btn" data-get href="https://github.com/joezhuo2/halo/releases/latest"><span data-face="rest"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="drop" d="M9 2.500v8.500M5.500 7.700 9 11.200l3.500-3.500"/><path d="M3 15h12"/></svg>Download <small>free</small></span><span data-face="done"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="draw" pathLength="1" d="m3.500 9.500 3.700 3.700L14.500 5.500"/></svg>Opening GitHub</span></a>
+  </div></section>
+</main>
+<div id="grip" role="slider" tabindex="0" aria-label="Edge between the dark and the light theme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="42"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M8.500 8 3.500 13l5 5M17.500 8l5 5-5 5"/></svg><span class="cue cue-edge" aria-hidden="true">Drag the edge</span></div>
+<div class="cue cue-draw" aria-hidden="true">Draw on the ice</div>
+
+<script>
+const root = document.documentElement, $ = (q) => document.querySelector(q);
+const still = $('#still'); setTimeout(() => { if (!('ready' in root.dataset)) still.src = still.dataset.src; }, 3000);
+let petals = 0;
+const petal = (n) => { petals = Math.max(petals, n); document.querySelectorAll('.icon-start .petal').forEach((p, i) => p.classList.toggle('in', i < petals)); };
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+function coastScroll({ speed = 7 } = {}) {
+  const root = document.documentElement;
+  let goal = 0, at = 0, job = 0, last = 0;
+  const stop = () => { cancelAnimationFrame(job); job = 0; };
+  const free = (e) => {
+    if (document.querySelector('dialog:modal') || /hidden|clip/.test(getComputedStyle(root).overflowY + getComputedStyle(document.body).overflowY)) return false;
+    for (let el = e.target; el && el !== document.body && el !== root; el = el.parentElement) {
+      if (el.scrollHeight <= el.clientHeight || !/auto|scroll/.test(getComputedStyle(el).overflowY)) continue;
+      if (e.deltaY < 0 ? el.scrollTop > 0 : el.scrollTop < el.scrollHeight - el.clientHeight - 1) return false;
+    }
+    return true;
+  };
+  const step = (now) => {
+    if (Math.abs(scrollY - at) > 2) { stop(); return; }
+    at += (goal - at) * (1 - Math.exp(-Math.min(.05, Math.max(0, now - last) / 1000) * speed)); last = now;
+    if (Math.abs(goal - at) < .5) at = goal;
+    scrollTo({ top: at, behavior: 'instant' });
+    job = at === goal ? 0 : requestAnimationFrame(step);
+  };
+  addEventListener('wheel', (e) => {
+    if (calm.matches || e.defaultPrevented || !e.cancelable || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !free(e)) return;
+    e.preventDefault();
+    if (!job) { goal = at = scrollY; last = performance.now(); }
+    const px = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
+    goal = Math.max(0, Math.min(root.scrollHeight - innerHeight, goal + px));
+    if (!job) job = requestAnimationFrame(step);
+  }, { passive: false });
+  for (const type of ['pointerdown', 'touchstart', 'keydown', 'popstate']) addEventListener(type, stop, { passive: true });
+}
+function travelLinks() {
+  let job = 0;
+  const stop = () => cancelAnimationFrame(job);
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'popstate']) addEventListener(type, stop, { passive: true });
+  const spot = (to) => {
+    const inside = to.dataset.land ? to.dataset.land * (to.offsetHeight - innerHeight) : -(parseFloat(getComputedStyle(to).scrollMarginTop) || 0);
+    return Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, to.getBoundingClientRect().top + scrollY + inside));
+  };
+  addEventListener('click', (e) => {
+    const link = e.target.closest?.('a[href^="#"]');
+    if (!link || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const to = document.getElementById(decodeURIComponent(link.hash.slice(1))) || (link.hash === '#top' && document.body);
+    if (!to) return;
+    e.preventDefault(); stop();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    const from = scrollY, ms = calm.matches ? 0 : Math.min(1400, 450 + Math.abs(spot(to) - from) * .16), began = performance.now();
+    const step = (now) => {
+      const t = ms ? Math.min(1, Math.max(0, now - began) / ms) : 1, k = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+      scrollTo({ top: from + (spot(to) - from) * k, behavior: 'instant' });
+      if (t < 1) { job = requestAnimationFrame(step); return; }
+      if (to.tabIndex < 0 && !to.hasAttribute('tabindex')) to.tabIndex = -1;
+      to.focus({ preventScroll: true });
+    };
+    job = requestAnimationFrame(step);
+  });
+}
+function morph(btn, state) {
+  const from = btn.offsetWidth, css = getComputedStyle(btn), old = [css.marginLeft, css.marginRight];
+  btn.getAnimations().filter((a) => a.id === 'morph').forEach((a) => a.cancel());
+  if (!btn.__slot) { btn.ariaLive = 'polite'; btn.__slot = { width: from, left: parseFloat(old[0]), right: parseFloat(old[1]) }; }
+  btn.dataset.state = state;
+  const slot = btn.__slot, to = btn.offsetWidth, half = state === 'rest' ? 0 : (slot.width - to) / 2;
+  btn.style.marginLeft = half ? slot.left + half + 'px' : ''; btn.style.marginRight = half ? slot.right + half + 'px' : '';
+  if (state === 'rest') btn.__slot = null;
+  if (calm.matches || from === to) return;
+  const end = getComputedStyle(btn);
+  btn.animate({ width: [from + 'px', to + 'px'], marginLeft: [old[0], end.marginLeft], marginRight: [old[1], end.marginRight] }, { id: 'morph', duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' });
+}
+async function act(btn, work = () => {}, rest = 1800) {
+  if (btn.__acting) return;
+  btn.__acting = true;
+  let ok = true;
+  const job = Promise.resolve().then(work).catch(() => { ok = false; });
+  if (await Promise.race([job.then(() => false), wait(140).then(() => true)])) { morph(btn, 'busy'); await Promise.all([job, wait(450)]); }
+  morph(btn, ok ? 'done' : 'fail');
+  await wait(rest);
+  morph(btn, 'rest'); btn.__acting = false;
+}
+coastScroll(); travelLinks();
+document.querySelectorAll('[data-get]').forEach((b) => b.addEventListener('click', () => act(b)));
+let wasAt = scrollY, turn = scrollY;
+addEventListener('scroll', () => { const y = scrollY; if ((y - turn) * (y - wasAt) < 0) turn = wasAt; if (y < innerHeight * .4 || y < turn - 40 || y > document.body.scrollHeight - innerHeight * 1.2) root.classList.remove('nav-away'); else if (y > turn + 40) root.classList.add('nav-away'); wasAt = y; }, { passive: true });
+document.querySelectorAll('.petal')[0].classList.add('in'); petals = 1;
+</script>
+<script type="module" onerror="flat()">
+import * as THREE from 'three';
+
+const calmMode = calm.matches;
+const phone = Math.min(innerWidth, innerHeight) < 500;
+const S3 = Math.sqrt(3), W = 21.12, H = 13.2, HX = W / 2, HZ = H / 2, LEVEL = 1.1;
+const HALO = 109, OLD = 1402, FREED = OLD - HALO;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (v, a, b) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
+const hash = (x, z) => { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n); };
+const smooth = (x, z) => {
+  const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
+  return lerp(lerp(hash(i, j), hash(i + 1, j), a), lerp(hash(i, j + 1), hash(i + 1, j + 1), a), b);
+};
+
+const corners = Array.from({ length: 6 }, (_, k) => [Math.cos(k * Math.PI / 3), Math.sin(k * Math.PI / 3)]);
+const id = (x, z) => Math.round(x * 50) + ',' + Math.round(z * 50);
+
+function share(cx, cz) {
+  let hit = 0;
+  for (let i = 0; i < 14; i++) for (let j = 0; j < 14; j++) {
+    const x = -1 + 2 * (i + .5) / 14, z = -S3 / 2 + S3 * (j + .5) / 14;
+    if (Math.abs(x) * S3 / 2 + Math.abs(z) / 2 <= S3 / 2 && Math.abs(cx + x) < HX && Math.abs(cz + z) < HZ) hit++;
+  }
+  return hit / 196 * 2 * S3 / 2.6;
+}
+
+const cells = [];
+for (let q = -46; q <= 46; q++) for (let r = -90; r <= 60; r++) {
+  const x = 1.5 * q, z = S3 * (r + q / 2) + .2, far = Math.hypot(x, z);
+  if ((x / 67) ** 2 + ((z + 16) / 80) ** 2 > 1) continue;
+  const part = Math.abs(x) < HX + 1 && Math.abs(z) < HZ + 1 ? share(x, z) : 0;
+  cells.push({ x, z, far, win: part > .5, rnd: hash(x, z), hill: smooth(x * .13 + 9, z * .13 + 4) });
+}
+const panes = cells.filter((c) => c.win);
+console.assert(panes.length === HALO, 'window columns', panes.length);
+const order = (c) => c.far + c.hill * 9 + c.rnd * 2.4;
+cells.sort((a, b) => b.win - a.win || order(a) - order(b));
+cells.forEach((c, i) => { c.rank = i - HALO; c.old = i >= HALO && c.rank < OLD; c.free = i >= HALO && c.rank < FREED; });
+cells.forEach((c) => {
+  const out = clamp((Math.max(Math.abs(c.x) - HX, Math.abs(c.z) - HZ) - 1) / 9), ridge = smooth(c.x * .07 + 31, c.z * .11 + 8);
+  c.base = (c.hill - .5) * .5 + (c.rnd - .5) * .16 + out * (Math.max(0, ridge - .42) * (c.x < 4 ? 2.4 : 4.2) * (.55 + c.rnd * .75) + (c.rnd > .9 ? .5 : 0));
+});
+const near = cells.slice(0, HALO + OLD + 500), rest = cells.slice(near.length), all = [...near, ...rest];
+
+const uses = {};
+panes.forEach((c) => corners.forEach(([a, b]) => { const k = id(c.x + a, c.z + b); uses[k] = (uses[k] || 0) + 1; }));
+const pull = (x, z) => {
+  const nx = HX - Math.abs(x), nz = HZ - Math.abs(z), rim = uses[id(x, z)] < 3;
+  return [nx < 0 || (rim && nx < 1.2) ? Math.sign(x) * HX : x, nz < 0 || (rim && nz < 1.2) ? Math.sign(z) * HZ : z];
+};
+const at = new Map(all.map((c, i) => [id(c.x, c.z), i]));
+const sides = all.map((c) => [[0, S3], [0, -S3], [1.5, S3 / 2], [1.5, -S3 / 2], [-1.5, S3 / 2], [-1.5, -S3 / 2]].map(([a, b]) => at.get(id(c.x + a, c.z + b)) ?? -1));
+
+function prism(simple) {
+  const pos = [], nor = [];
+  const v = (k, s, ring, kind, corner, f) => { pos.push(k % 6, s, ring); nor.push(kind, corner, f % 6); };
+  const quad = (a, b, r0, r1, kind, corner, f) => {
+    v(a[0], a[1], r0, kind, corner, f); v(b[0], b[1], r0, kind, corner, f); v(b[0], b[1], r1, kind, corner, f);
+    v(a[0], a[1], r0, kind, corner, f); v(b[0], b[1], r1, kind, corner, f); v(a[0], a[1], r1, kind, corner, f);
+  };
+  for (let k = 0; k < 6; k++) {
+    const spans = simple ? [[[k, 0], [k + 1, 0], 0]] : [[[k, -1], [k, 1], 1], [[k, 1], [k + 1, -1], 0]];
+    for (const [a, b, corner] of spans) {
+      v(0, 0, 3, 0, 0, 0); v(b[0], b[1], simple ? 1 : 0, 0, 0, 0); v(a[0], a[1], simple ? 1 : 0, 0, 0, 0);
+      if (!simple) quad(a, b, 0, 1, 1, corner, k);
+      quad(a, b, 1, 2, 2, corner, k);
+    }
+  }
+  const g = new THREE.InstancedBufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  return g;
+}
+
+const renderer = new THREE.WebGLRenderer({ canvas: $('#world'), antialias: true, powerPreference: 'high-performance' });
+let ratio = Math.min(devicePixelRatio || 1, phone ? 1.5 : 2, Math.max(1, Math.sqrt(4.2e6 / (innerWidth * innerHeight))));
+renderer.setPixelRatio(ratio);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;
+
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, 1, 420);
+const sun = new THREE.DirectionalLight(0xffffff, 1);
+sun.castShadow = true;
+sun.shadow.mapSize.setScalar(phone ? 1024 : 2048);
+Object.assign(sun.shadow.camera, { left: -44, right: 44, top: 44, bottom: -44, near: 10, far: 190 });
+sun.shadow.bias = -.0012; sun.shadow.normalBias = .05; sun.shadow.radius = 2.2;
+scene.add(sun, sun.target);
+
+const grain = (() => {
+  const n = 512, c = Object.assign(document.createElement('canvas'), { width: n, height: n }), g = c.getContext('2d');
+  g.fillStyle = '#808080'; g.fillRect(0, 0, n, n);
+  const spot = (count, size, a) => {
+    for (let i = 0; i < count; i++) {
+      const v = Math.random() < .5 ? 0 : 255, x = Math.random() * n, y = Math.random() * n, r = Math.random() ** 2 * size + .4;
+      g.fillStyle = `rgba(${v},${v},${v},${Math.random() * a})`;
+      for (const dx of [-n, 0, n]) for (const dy of [-n, 0, n]) {
+        if (x + dx < -r || x + dx > n + r || y + dy < -r || y + dy > n + r) continue;
+        g.beginPath(); g.arc(x + dx, y + dy, r, 0, 7); g.fill();
+      }
+    }
+  };
+  spot(260, 70, .07); spot(9000, 2.4, .2);
+  g.lineCap = 'round';
+  for (let i = 0; i < 90; i++) {
+    const x = Math.random() * n, y = Math.random() * n, a = Math.random() * 7, l = 10 + Math.random() * 70;
+    g.strokeStyle = `rgba(255,255,255,${.08 + Math.random() * .16})`; g.lineWidth = .6 + Math.random();
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+})();
+
+const VIEW = ['dark', 'light', 'debug', 'git', 'merge', 'tests', 'notebook'];
+const blank = new THREE.DataTexture(new Uint8Array([32, 37, 41, 255]), 1, 1); blank.colorSpace = THREE.SRGBColorSpace; blank.needsUpdate = true;
+const shared = {
+  uGrain: { value: grain }, uHor: { value: new THREE.Color() }, uZen: { value: new THREE.Color() }, uSunC: { value: new THREE.Color() }, uAmb: { value: new THREE.Color() },
+  uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uRing: { value: 0 }, uFog: { value: .01 }, uBlue: { value: 0 }, uTime: { value: 0 }, uClear: { value: 30 }, uLamp: { value: 0 }, uWide: { value: .384 },
+};
+const views = Object.fromEntries(VIEW.map((_, i) => ['uV' + i, { value: blank }]));
+
+const sky = `
+uniform vec3 uHor, uZen, uSunC, uSunDir; uniform float uRing, uWide;
+vec3 skyAt(vec3 d) {
+  vec3 c = mix(uHor, uZen, pow(clamp(d.y, 0., 1.), .55));
+  float a = acos(clamp(dot(d, uSunDir), -1., 1.));
+  float disc = smoothstep(.021, .017, a) * 1.6 + exp(-a * 11.) * .34 + exp(-a * a * 420.) * .6;
+  float r = a - uWide;
+  float band = smoothstep(-.008, .003, r) * exp(-max(r, 0.) * 40.) + smoothstep(-.004, .02, r) * exp(-max(r, 0.) * 9.) * .22;
+  vec3 tint = mix(vec3(1.0, .74, .52), vec3(.92, .97, 1.), smoothstep(.0, .022, r));
+  float dogs = exp(-pow((a - uWide - .012) / .016, 2.)) * exp(-pow((d.y - uSunDir.y) / .022, 2.));
+  return c * (1. - uRing * .07 * smoothstep(.0, -.03, r)) + uRing * (disc * vec3(1., .93, .82) + band * tint * .30 + dogs * vec3(1., .88, .70) * .6);
+}`;
+
+const build = `
+attribute vec4 aPos; attribute vec2 aRnd; attribute vec4 aState; attribute vec4 aView;
+#ifndef SIMPLE
+attribute vec4 aC0; attribute vec4 aC1; attribute vec4 aC2; attribute vec4 aCut0; attribute vec4 aCut1; attribute vec4 aCut2;
+#endif
+varying vec3 vW; varying vec3 vN; varying vec4 vState; varying vec4 vView; varying vec2 vInfo; varying vec2 vRnd;
+vec2 cornerAt(float k) {
+#ifdef SIMPLE
+  float a = k * 1.0471975512; return vec2(cos(a), sin(a));
+#else
+  k = mod(k + 6., 6.);
+  vec4 a = k < 1.5 ? aC0 : k < 3.5 ? aC1 : aC2, b = k < 1.5 ? aCut0 : k < 3.5 ? aCut1 : aCut2;
+  a = mix(a, b, aPos.w > .5 && aPos.w < 1.5 ? smoothstep(.0, .6, aView.w) : 0.);
+  return mod(k, 2.) < .5 ? a.xy : a.zw;
+#endif
+}
+vec3 build(out vec3 n) {
+  float k = floor(position.x + .5), s = position.y, ring = position.z, win = step(.5, aPos.w) * step(aPos.w, 1.5);
+  float apart = mix(1., smoothstep(.04, .3, abs(aState.x - ${LEVEL.toFixed(2)})), win * aView.w);
+  float lit = win * aView.w, b = mix(.085, .012, lit) * apart, round = mix(.15, .02, lit) * apart, shrink = 1. - .022 * apart * (1. - lit);
+  vec2 c = cornerAt(k), p = c;
+  if (abs(s) > .5) p += normalize(cornerAt(k + s) - c) * round;
+  p *= shrink;
+  if (ring < .5) p *= 1. - b;
+  if (ring > 2.5) p = vec2(0.);
+  float y = ring < .5 || ring > 2.5 ? aState.x : ring < 1.5 ? aState.x - b * .75 * aPos.z : -9.;
+#ifdef SIMPLE
+  if (ring < 1.5) y = aState.x;
+#endif
+  vec2 side = normal.y > .5 ? normalize(cornerAt(normal.z)) : normalize(cornerAt(normal.z + 1.) + cornerAt(normal.z));
+  if (win > .5 && normal.y < .5) { vec2 e = cornerAt(normal.z + 1.) - cornerAt(normal.z); side = normalize(vec2(e.y, -e.x)); }
+  n = normal.x < .5 ? vec3(0., 1., 0.) : normal.x < 1.5 ? normalize(vec3(side.x, 1., side.y)) : vec3(side.x, 0., side.y);
+  return vec3(aPos.x + p.x * aPos.z, y, aPos.y + p.y * aPos.z);
+}`;
+
+const fragment = `
+#include <common>
+#include <packing>
+#include <lights_pars_begin>
+#include <shadowmap_pars_fragment>
+#include <shadowmask_pars_fragment>
+uniform sampler2D uGrain; uniform sampler2D uV0, uV1, uV2, uV3, uV4, uV5, uV6;
+uniform vec3 uAmb; uniform float uFog, uBlue, uClear, uLamp;
+varying vec3 vW; varying vec3 vN; varying vec4 vState; varying vec4 vView; varying vec2 vInfo; varying vec2 vRnd;
+${sky}
+vec3 screenAt(float i, vec2 uv, vec2 dx, vec2 dy) {
+  if (i < .5) return textureGrad(uV0, uv, dx, dy).rgb; if (i < 1.5) return textureGrad(uV1, uv, dx, dy).rgb;
+  if (i < 2.5) return textureGrad(uV2, uv, dx, dy).rgb; if (i < 3.5) return textureGrad(uV3, uv, dx, dy).rgb;
+  if (i < 4.5) return textureGrad(uV4, uv, dx, dy).rgb; if (i < 5.5) return textureGrad(uV5, uv, dx, dy).rgb;
+  return textureGrad(uV6, uv, dx, dy).rgb;
+}
+void main() {
+  vec3 N = normalize(vN), V = normalize(cameraPosition - vW), L = uSunDir;
+  float topFace = step(.9, N.y), stone = vState.y, h = vState.x;
+  vec2 guv = topFace > .5 ? vW.xz * .16 + vRnd * 7. : vec2(dot(vW.xz, vec2(-N.z, N.x)) * .22, vW.y * .1) + vRnd * 5.;
+  float g = texture2D(uGrain, guv).r - .5, g2 = texture2D(uGrain, guv * 3.7).r - .5, bump = g + g2 * .6;
+  vec3 Nb = normalize(N + vec3(g, 0., g2) * mix(.10, .34, stone));
+  float below = max(h - vW.y, 0.), deep = 1. - exp(-below * .42);
+  float occ = clamp((vState.z - vW.y) * .34, 0., 1.);
+  float ao = mix(1., .16, occ * occ * (3. - 2. * occ));
+  vec3 iceTop = mix(vec3(.72, .84, .91), vec3(.88, .95, .985), clamp(.5 + bump * 1.3 + (vRnd.x - .5) * .5, 0., 1.));
+  iceTop = mix(iceTop, vec3(.40, .66, .80) * (.92 + bump * .5 + (vRnd.x - .5) * .16), uBlue);
+  iceTop = mix(iceTop, vec3(.50, .71, .87) * (.95 + bump * .5 + (vRnd.x - .5) * .2), vInfo.y);
+  vec3 iceSide = mix(vec3(.60, .78, .86), vec3(.13, .33, .46), deep);
+  vec3 ice = mix(iceSide * (1. + bump * .35), iceTop, topFace);
+  vec3 rock = mix(vec3(.030, .036, .042), vec3(.085, .098, .110), clamp(.5 + bump * 2.2 + (vRnd.x - .5) * .7, 0., 1.)) * mix(.8, 1.15, topFace);
+  float bevel = step(.2, N.y) * (1. - topFace);
+  ice = mix(ice, vec3(.93, .98, 1.), bevel * .75);
+  rock = mix(rock, vec3(.26, .30, .33), bevel);
+  vec3 alb = mix(ice, rock, stone);
+  float shade = getShadowMask(), nl = max(dot(Nb, L), 0.);
+  float through = (1. - topFace) * (1. - stone) * pow(max(dot(-V, L), 0.), 2.) * .55 * exp(-below * .5);
+  vec3 col = alb * (uAmb * ao * mix(.62, 1., N.y * .5 + .5) + uSunC * nl * shade) + vec3(.35, .68, .85) * through * uSunC * ao;
+  col += uSunC * shade * pow(max(dot(Nb, normalize(L + V)), 0.), mix(90., 24., stone)) * mix(.26, .05, stone);
+  col += mix(uHor, uZen, .4) * pow(1. - max(dot(N, V), 0.), 4.) * mix(.30, .10, stone) * ao;
+  if (vInfo.x > .5 && vInfo.x < 1.5 && topFace > .5) {
+    vec2 uv = vec2((vW.x + ${HX.toFixed(3)}) / ${W.toFixed(3)}, 1. - (vW.z + ${HZ.toFixed(3)}) / ${H.toFixed(3)});
+    vec2 dx = dFdx(uv), dy = dFdy(uv);
+    vec3 scr = screenAt(vView.z < .5 ? vView.x : vView.y, uv, dx, dy) * (1. - .6 * smoothstep(.5, .0, abs(vView.z - .5)));
+    scr *= mix(.86, 1., shade) * (1. - vState.w);
+    col = mix(col, scr, vView.w);
+  } else {
+    vec2 q = max(abs(vW.xz) - vec2(${HX.toFixed(2)}, ${HZ.toFixed(2)}), 0.);
+    float reach = length(vec3(q, vW.y - 1.1));
+    col += alb * vec3(.55, .82, 1.) * uLamp * exp(-reach * .30) * mix(1., .45, topFace) * mix(.5, 9., stone);
+  }
+  float f = 1. - exp(-pow(max(0., distance(cameraPosition, vW) - uClear) * uFog, 2.));
+  col = mix(col, skyAt(normalize(vec3(-V.x, .012, -V.z))), f);
+  gl_FragColor = vec4(col, 1.);
+  #include <colorspace_fragment>
+}`;
+
+const makeMat = (simple) => new THREE.ShaderMaterial({
+  lights: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), ...shared, ...views }, defines: simple ? { SIMPLE: 1 } : {}, fragmentShader: fragment,
+  vertexShader: `#include <common>
+#include <shadowmap_pars_vertex>
+${build}
+void main() {
+  vec3 n; vec3 p = build(n);
+  vW = p; vN = n; vState = aState; vView = aView; vRnd = aRnd; vInfo = vec2(aPos.w, aPos.w > .5 && aPos.w < 1.5 ? smoothstep(.15, .7, aState.x) : aView.w);
+  vec3 transformedNormal = normalize((viewMatrix * vec4(n, 0.)).xyz);
+  vec4 worldPosition = vec4(p, 1.);
+  #include <shadowmap_vertex>
+  gl_Position = projectionMatrix * viewMatrix * worldPosition;
+}`,
+});
+const depthMat = new THREE.ShaderMaterial({
+  vertexShader: `${build}\nvoid main() { vec3 n; vec3 p = build(n); vW = p; vN = n; vState = aState; vView = aView; vInfo = vec2(0.); vRnd = aRnd; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
+  fragmentShader: '#include <packing>\nvoid main() { gl_FragColor = packDepthToRGBA(gl_FragCoord.z); }',
+});
+
+function field(list, simple) {
+  const g = prism(simple), attr = (name, size, live) => {
+    const a = new THREE.InstancedBufferAttribute(new Float32Array(list.length * size), size);
+    if (live) a.setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute(name, a); return a.array;
+  };
+  g.instanceCount = list.length;
+  const pos = attr('aPos', 4), rnd = attr('aRnd', 2), state = attr('aState', 4, true), view = attr('aView', 4, true);
+  const c = simple ? null : ['aC0', 'aC1', 'aC2', 'aCut0', 'aCut1', 'aCut2'].map((k) => attr(k, 4));
+  list.forEach((o, i) => {
+    pos.set([o.x, o.z, o.size || 1, o.win ? 1 : o.key ? 2 : 0], i * 4); rnd.set([o.rnd, o.hill], i * 2);
+    if (c) corners.forEach(([a, b], k) => { const p = o.win ? pull(o.x + a, o.z + b) : null; c[k >> 1].set([a, b], i * 4 + (k & 1) * 2); c[3 + (k >> 1)].set(p ? [p[0] - o.x, p[1] - o.z] : [a, b], i * 4 + (k & 1) * 2); });
+  });
+  const mesh = new THREE.Mesh(g, makeMat(simple));
+  mesh.frustumCulled = false; mesh.receiveShadow = true;
+  if (!simple) { mesh.castShadow = true; mesh.customDepthMaterial = depthMat; }
+  scene.add(mesh);
+  return { mesh, state, view, pos, touch() { g.attributes.aState.needsUpdate = g.attributes.aView.needsUpdate = true; } };
+}
+const front = field(near, false), back = field(rest, true);
+
+const TOOLS = [['git', 3], ['merge', 4], ['tests', 5], ['notebook', 6]];
+const keys = TOOLS.map((_, i) => ({ x: 0, z: 0, size: 1.6, key: true, rnd: .3 + i * .1, hill: .5, h: -3, v: 0 }));
+const keyMesh = field(keys, false);
+
+const dome = new THREE.Mesh(new THREE.SphereGeometry(300, 48, 24), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, uniforms: shared,
+  vertexShader: 'varying vec3 d; void main() { d = position; gl_Position = projectionMatrix * viewMatrix * vec4(position + cameraPosition, 1.); }',
+  fragmentShader: `varying vec3 d;\n${sky}\nvoid main() { vec3 n = normalize(d); n.y = max(n.y, .012); gl_FragColor = vec4(skyAt(normalize(n)), 1.);\n#include <colorspace_fragment>\n}`,
+}));
+dome.frustumCulled = false; dome.renderOrder = -1; scene.add(dome);
+const floorMat = new THREE.ShaderMaterial({
+  uniforms: { ...shared, uStone: { value: 0 } },
+  vertexShader: 'varying vec3 w; void main() { w = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }',
+  fragmentShader: `varying vec3 w; uniform float uFog, uStone, uBlue, uClear; uniform vec3 uAmb;\n${sky}\nvoid main() { vec3 V = normalize(w - cameraPosition); vec3 c = mix(mix(vec3(.62, .74, .81), vec3(.40, .66, .80), uBlue), vec3(.066, .078, .088), uStone) * (uAmb + uSunC * max(uSunDir.y, 0.)) * .8; float f = 1. - exp(-pow(max(0., distance(cameraPosition, w) - uClear) * uFog, 2.)); gl_FragColor = vec4(mix(c, skyAt(normalize(vec3(V.x, .012, V.z))), f), 1.);\n#include <colorspace_fragment>\n}`,
+});
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), floorMat); ground.position.y = -.9; scene.add(ground);
+
+const DUST = phone ? 90 : 220;
+const dust = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(DUST * 3).map((_, i) => (i % 3 === 1 ? Math.random() * 14 : (Math.random() - .5) * 70)), 3)), new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, uniforms: { ...shared, uPx: { value: 1 } },
+  vertexShader: 'uniform float uTime, uPx; varying float a; void main() { vec3 p = position; float s = fract(sin(p.x * 91.7 + p.z * 13.1) * 437.5); p.y = mod(p.y - uTime * (.12 + s * .2), 14.); p.x += sin(uTime * .3 + s * 40.) * .8; vec4 v = viewMatrix * vec4(p, 1.); a = pow(.5 + .5 * sin(uTime * (1. + s * 2.) + s * 90.), 6.); gl_Position = projectionMatrix * v; gl_PointSize = uPx * (1.2 + s * 2.2) * 34. / max(4., -v.z); }',
+  fragmentShader: 'varying float a; void main() { float d = length(gl_PointCoord - .5); gl_FragColor = vec4(1., 1., 1., smoothstep(.5, .1, d) * a * .75); }',
+}));
+dust.frustumCulled = false; scene.add(dust);
+
+const K = (tx, tz, w, h, pitch, yaw, ox, oy, fov = 34) => [tx, tz, w, h, pitch, yaw, ox, oy, fov];
+const wide = [
+  K(0, .2, 26, 21, 36, -19, .10, .17), K(0, .2, 27, 22, 38, -15, .10, .15),
+  K(0, 0, 86, 72, 60, 10, 0, -.02), K(0, 0, 80, 66, 53, 16, 0, -.02),
+  K(0, 0, 54, 42, 44, 22, -.17, .07), K(0, 0, 43, 30, 47, 12, -.17, .05),
+  K(.2, 0, 23.4, 14.6, 80, 0, 0, .17), K(.2, 0, 22.8, 14.2, 77, 0, 0, .17),
+  K(0, 1.9, 31, 23.4, 66, 0, 0, .035), K(0, 1.9, 31, 23.4, 64, 0, 0, .035),
+  K(0, .6, 30, 20.5, 60, 0, 0, -.11), K(0, .6, 30, 20.5, 58, 0, 0, -.11),
+  K(0, 0, 36, 33, 18, 0, 0, .25, 50), K(0, 0, 36, 33, 17, 0, 0, .25, 50),
+];
+const tall = [
+  K(0, .2, 23, 44, 47, -14, 0, .20), K(0, .2, 24, 45, 48, -10, 0, .18),
+  K(0, 0, 58, 70, 64, 10, 0, .05), K(0, 0, 54, 66, 60, 14, 0, .05),
+  K(0, 0, 36, 60, 48, 18, 0, -.12), K(0, 0, 30, 52, 52, 10, 0, -.10),
+  K(-.8, -1, 12, 20, 76, 0, 0, .05), K(-.8, -1, 11.6, 19.4, 73, 0, 0, .05),
+  K(0, 3.4, 23.4, 40, 64, 0, 0, .04), K(0, 3.4, 23.4, 40, 62, 0, 0, .04),
+  K(0, 0, 23.6, 44, 60, 0, 0, -.10), K(0, 0, 23.6, 44, 58, 0, 0, -.10),
+  K(0, 0, 27, 40, 21, 0, 0, .18, 50), K(0, 0, 27, 40, 20, 0, 0, .18, 50),
+];
+const lin = (hex, k = 1) => { const c = new THREE.Color(hex); return [c.r * k, c.g * k, c.b * k]; };
+const rad = Math.PI / 180;
+const light = (hor, zen, sunC, power, amb, ampower, az, el, ring, fog, blue) => [...lin(hor), ...lin(zen), ...lin(sunC, power), ...lin(amb, ampower), Math.sin(az * rad) * Math.cos(el * rad), Math.sin(el * rad), -Math.cos(az * rad) * Math.cos(el * rad), ring, fog, blue];
+const morning = light('#e6eff3', '#b6d2e0', '#ffeedb', 1.28, '#a9d0ea', .46, -58, 24, 0, .014, 0);
+const dusk = light('#14181c', '#0c0f12', '#d6e6f0', 2.3, '#9fb6c6', .50, -48, 24, 0, .012, 0);
+const clear = light('#e8f0f3', '#c0d6e2', '#fff0de', 1.26, '#aed3ea', .46, -66, 27, 0, .012, 0);
+const noon = light('#e9f1f4', '#d2e2ea', '#fff6ea', .78, '#b8dcf0', .50, -40, 46, 0, .014, 0);
+const blue = light('#b5d8e8', '#9cc9de', '#fff4e4', 1.0, '#c4e4f4', .56, -52, 38, 0, .014, 1);
+const split = light('#cfdde4', '#c0d3dd', '#fff2e0', 1.15, '#b6d8ec', .50, 58, 32, 0, .014, 0);
+const low = light('#eddcc6', '#5f93b6', '#ffdcb4', 1.5, '#8fbbe0', .62, 0, 2.4, 1, .012, 0);
+const lights = [morning, morning, dusk, dusk, clear, clear, noon, noon, blue, blue, split, split, low, low];
+
+function between(list, s, out) {
+  const x = clamp(s * 2, 0, list.length - 1), i = Math.min(list.length - 2, Math.floor(x)), t = x - i;
+  const a = list[Math.max(0, i - 1)], b = list[i], c = list[i + 1], d = list[Math.min(list.length - 1, i + 2)];
+  const slope = (v0, v1, v2) => ((v1 - v0) * (v2 - v1) <= 0 ? 0 : 2 * (v1 - v0) * (v2 - v1) / (v2 - v0));
+  const t2 = t * t, t3 = t2 * t;
+  for (let k = 0; k < b.length; k++) out[k] = (2 * t3 - 3 * t2 + 1) * b[k] + (t3 - 2 * t2 + t) * slope(a[k], b[k], c[k]) + (3 * t2 - 2 * t3) * c[k] + (t3 - t2) * slope(b[k], c[k], d[k]);
+  return out;
+}
+
+const sections = [...document.querySelectorAll('.scene')], canvas = $('#world');
+let stops = [], vw = 1, vh = 1, portrait = false;
+function measure() {
+  vw = canvas.clientWidth; vh = canvas.clientHeight; portrait = vw / vh < .82;
+  renderer.setSize(vw, vh, false);
+  camera.aspect = vw / vh;
+  dust.material.uniforms.uPx.value = ratio;
+  stops = sections.map((el, i) => {
+    const top = el.offsetTop, size = el.offsetHeight, end = i === sections.length - 1, way = end ? 1 : innerHeight * 1.15;
+    return { top, hold: Math.max(1, end ? size - innerHeight : size - way), way };
+  });
+  const size = portrait ? 2.55 : 1.62, gap = portrait ? 1.56 : 1.72;
+  keys.forEach((k, i) => {
+    k.x = (i - 1.5) * size * gap; k.z = HZ + (portrait ? 3.9 + (i % 2) * size * .9 : 2.9); k.size = size;
+    keyMesh.pos.set([k.x, k.z, size, 2], i * 4);
+  });
+  keyMesh.mesh.geometry.attributes.aPos.needsUpdate = true;
+  near.forEach((c) => { c.nest = keys.some((k) => Math.hypot(c.x - k.x, c.z - k.z) < size + .95); });
+  energy = 1;
+}
+function goalAt(y) {
+  let i = 0; while (i < stops.length - 1 && y >= stops[i + 1].top) i++;
+  const { top, hold, way } = stops[i], d = y - top;
+  return d < hold ? i + .5 * clamp(d / hold) : i + .5 + .5 * clamp((d - hold) / way);
+}
+const yAt = (i, f) => stops[i].top + stops[i].hold * f;
+
+const n = all.length, hs = new Float32Array(n), vs = new Float32Array(n), st = new Float32Array(n), on = new Float32Array(n);
+const from = new Float32Array(HALO), to = new Float32Array(HALO), mixed = new Float32Array(HALO).fill(1);
+let waves = [], s = 0, goal = 0, clock = 0, openAt = -1, tool = 0, wasTool = 0, toolAt = -99, edge = .42, edgeGoal = .42, edgeX = -80, arrived = -1, energy = 1, shown = [-1, -1];
+const LINE = -1.27, ridge = near.slice(0, HALO).map((c) => Math.abs(c.z - LINE) < S3 / 2 && c.x > -HX * .62);
+const edgeAt = (v) => lerp(-HX - 2.5, HX + 2.5, v);
+
+function wantView(c) {
+  if (s < 2.62 + .22 * (c.z + HZ) / H) return 0;
+  if (s < 3.62 + .22 * Math.hypot(c.x - keys[0].x, c.z - keys[0].z) / 26) return 2;
+  if (s < 4.7) { const o = keys[tool]; return TOOLS[clock - toolAt > Math.hypot(c.x - o.x, c.z - o.z) / 30 ? tool : wasTool][1]; }
+  return c.x < edgeX ? 0 : 1;
+}
+
+function drive(dt) {
+  const open = openAt < 0 ? 0 : clock - openAt, wave = seg(s, 5.8, 6.1);
+  edgeX = s < 5.1 ? lerp(-78, edgeAt(edge), seg(s, 4.55, 5)) : lerp(edgeAt(edge), -78, seg(s, 5.5, 5.86));
+  const sweep = lerp(-62, 60, clamp((s - 1.5) / .62)), run = lerp(-HZ - 2, LINE, seg(s, 3.02, 3.26)), stand = seg(s, 3.2, 3.34) * (1 - seg(s, 3.5, 3.62));
+  const keyUp = seg(s, 3.84, 4) * (1 - seg(s, 4.5, 4.62));
+  if (wave > .5) { if (arrived < 0) arrived = clock; } else if (wave < .1) arrived = -1;
+  const since = arrived < 0 ? 99 : clock - arrived;
+  waves = waves.filter((w) => clock - w.t < 3.2);
+  let standing = 0, old = 0, moving = 0;
+  const steps = dt > .02 ? 2 : 1, h0 = dt / steps;
+  for (let i = 0; i < n; i++) {
+    const c = all[i], win = c.win;
+    let h = win ? LEVEL : c.base, stone = 0;
+    if (win) {
+      const late = c.far / 13 * .75, up = seg(open, .2 + late, .55 + late);
+      h = lerp(c.far < 1 ? .8 : c.base * .5, LEVEL, up); if (up > .5) standing++;
+      on[i] = clamp((open - .4 - late) / .3);
+      if (s > 2.95 && s < 3.65) h += ridge[i] ? 1.15 * stand : -.5 * Math.exp(-(((c.z - run) / 1.1) ** 2)) * seg(s, 3, 3.05) * (1 - stand);
+      if (s > 4.5 && s < 5.9) h += .5 * Math.exp(-(((c.x - edgeX) / 1.25) ** 2));
+    } else {
+      if (open < 2.4) h -= .6 * Math.exp(-(((c.far - open * 17) / 5) ** 2));
+      if (s > .5 && s < 2.5) {
+        const inward = 1 - clamp(c.rank / OLD), start = c.old ? .6 + inward * .52 + c.rnd * .08 : .56 + c.rnd * .1;
+        const gone = seg((sweep - (c.x * .93 - c.z * .34) - c.rnd * 2.5) / 9, 0, 1), up = seg(s, start, start + .2) * (1 - gone);
+        stone = seg(s, start - .04, start + .08) * (1 - gone);
+        if (c.old) { h += up * (2.2 + c.hill * 4.6 + c.rnd * 2.4 + inward * inward * 2.6); if (up > .5) old++; }
+      }
+      if (c.nest) h -= 1.9 * seg(s, 3.8, 3.92) * (1 - seg(s, 4.56, 4.66));
+      if (s > 4.5 && s < 5.95) { stone = clamp((edgeX - c.x + (c.rnd - .5) * .3) / .6 + .5); h += .75 * Math.exp(-(((c.x - edgeX) / 1.5) ** 2)); }
+      if (wave > 0 && c.free) h += wave * (.35 + .5 * Math.sin(c.far * .34 - (calmMode ? 0 : clock) * 1.1 + c.hill * 2) * seg(c.far, 9, 20)) + (since < 6 ? 3.2 * Math.exp(-(((c.far - 6 - since * 15) / 3.4) ** 2)) * Math.exp(-since * .5) : 0);
+      if (c.mark > 0) { h += 2.6 * seg(c.mark, 0, .5); c.mark -= dt / 7; }
+      on[i] = c.free ? wave : 0;
+    }
+    for (const w of waves) {
+      const a = clock - w.t, r = (Math.hypot(c.x - w.x, c.z - w.z) - a * 17) / 1.7;
+      if (r > -3 && r < 3) h += Math.exp(-r * r - a * 1.3) * (win ? .8 : 1.2);
+    }
+    if (win) {
+      const want = wantView(c);
+      if (want !== to[i]) { if (mixed[i] >= .5) from[i] = to[i]; to[i] = want; mixed[i] = 0; if (!calmMode) { vs[i] -= 5.5; tick(c); } }
+      if (mixed[i] < 1) { mixed[i] = calmMode ? 1 : Math.min(1, mixed[i] + dt / .2); moving++; }
+    }
+    if (calmMode) { if (hs[i] !== h) moving++; hs[i] = h; } else for (let q = 0; q < steps; q++) { vs[i] += ((h - hs[i]) * 150 - vs[i] * 17) * h0; hs[i] += vs[i] * h0; }
+    st[i] = stone;
+    if (Math.abs(vs[i]) > .012) moving++;
+  }
+  for (let i = 0; i < n; i++) {
+    let around = 0; for (const k of sides[i]) around += k < 0 ? hs[i] : hs[k];
+    const set = i < near.length ? front : back, j = (i < near.length ? i : i - near.length) * 4, win = i < HALO;
+    set.state[j] = hs[i]; set.state[j + 1] = st[i]; set.state[j + 2] = around / 6; set.state[j + 3] = win && !ridge[i] ? .34 * stand : 0;
+    if (win) { set.view[j] = from[i]; set.view[j + 1] = to[i]; set.view[j + 2] = mixed[i]; }
+    set.view[j + 3] = on[i];
+  }
+  keys.forEach((k, i) => {
+    const h = lerp(-4, i === tool ? .35 : 1.5, keyUp) - (k.press || 0) * .8;
+    if (calmMode) k.h = h; else for (let q = 0; q < 2; q++) { k.v += ((h - k.h) * 210 - k.v * 20) * dt / 2; k.h += k.v * dt / 2; }
+    keyMesh.state.set([k.h, 0, -.6, 0], i * 4); keyMesh.view[i * 4 + 3] = 0;
+    if (Math.abs(k.v) > .01) moving++;
+  });
+  keyMesh.mesh.visible = keyUp > 0;
+  front.touch(); back.touch(); keyMesh.touch();
+  energy = Math.max(energy, moving);
+  if (standing !== shown[0]) $('#haloCount').textContent = shown[0] = standing || 1;
+  if (old !== shown[1]) $('#oldCount').textContent = (shown[1] = old).toLocaleString('en-US');
+}
+
+const pose = [], glow = [], target = new THREE.Vector3(), point = new THREE.Vector3();
+let lastSun = '';
+function look() {
+  between(portrait ? tall : wide, s, pose); between(lights, s, glow);
+  let [tx, tz, w, h, pitch, yaw, ox, oy, fov] = pose;
+  const k = seg(openAt < 0 ? 0 : clock - openAt, .1, 1.75), t = Math.tan(fov * rad / 2);
+  const dist = lerp(vh / (2 * t * 48), Math.max(w / (2 * t * camera.aspect), h / (2 * t) * .9), k);
+  const p = lerp(89.9, pitch, k) * rad, y = yaw * k * rad;
+  target.set(tx * k, LEVEL * k, lerp(.2, tz, k));
+  camera.fov = fov;
+  camera.position.set(target.x + Math.sin(y) * Math.cos(p) * dist, target.y + Math.sin(p) * dist, target.z + Math.cos(y) * Math.cos(p) * dist);
+  camera.up.set(-Math.sin(y) * Math.sin(p), Math.cos(p), -Math.cos(y) * Math.sin(p));
+  camera.lookAt(target);
+  camera.setViewOffset(vw, vh, -ox * k * vw, -oy * k * vh, vw, vh);
+  camera.updateMatrixWorld();
+  ['uHor', 'uZen', 'uSunC', 'uAmb'].forEach((u, i) => shared[u].value.setRGB(...glow.slice(i * 3, i * 3 + 3), THREE.LinearSRGBColorSpace));
+  shared.uSunDir.value.set(glow[12], glow[13], glow[14]).normalize();
+  shared.uClear.value = dist * 1.02; shared.uLamp.value = seg(s, .7, 1.1) * (1 - seg(s, 1.7, 2));
+  shared.uRing.value = glow[15] ** 2; shared.uWide.value = portrait ? .172 : .384; shared.uFog.value = glow[16] * (portrait ? .8 : 1); shared.uBlue.value = clamp(glow[17]);
+  floorMat.uniforms.uStone.value = seg(s, .6, .9) * (1 - seg(s, 1.75, 2.2));
+  const cast = point.copy(shared.uSunDir.value); cast.y = Math.max(cast.y, .22); cast.normalize();
+  sun.position.copy(cast).multiplyScalar(95);
+  const key = cast.x.toFixed(3) + cast.y.toFixed(3);
+  if (key !== lastSun) { lastSun = key; energy = 1; }
+}
+
+const project = (x, y, z) => { point.set(x, y, z).project(camera); return [(point.x + 1) / 2 * vw, (1 - point.y) / 2 * vh]; };
+const keyButtons = [...document.querySelectorAll('.keys button')], grip = $('#grip'), cutLine = $('.s5 h2');
+const place = (el, x, y) => { el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; };
+function overlay() {
+  if (s > 3.9 && s < 4.6) keys.forEach((k, i) => { const [x, y] = project(k.x, k.h, k.z), [r] = project(k.x + k.size, k.h, k.z); place(keyButtons[i], x, y); keyButtons[i].style.width = ((r - x) * 1.7).toFixed(0) + 'px'; });
+  if (s > 4.6 && s < 5.8) {
+    const [gx, gy] = project(edgeX, 1, HZ + (portrait ? 1.6 : 1.1)); place(grip, clamp(gx, 40, vw - 40), gy);
+    const [ax, ay] = project(edgeX, .2, HZ + 1), [bx, by] = project(edgeX, .2, HZ + 5), box = cutLine.getBoundingClientRect();
+    cutLine.style.setProperty('--cut', (ax + (bx - ax) * (box.top + box.height / 2 - ay) / (by - ay) - box.left).toFixed(1) + 'px');
+  }
+}
+
+let tone = '', active = -1;
+const copies = sections.map((el) => el.querySelector('.copy'));
+function words() {
+  const i = s < .16 ? 0 : s > .9 && s < 1.56 ? 1 : s > 2.03 && s < 2.56 ? 2 : s > 2.93 && s < 3.56 ? 3 : s > 3.93 && s < 4.56 ? 4 : s > 4.93 && s < 5.56 ? 5 : s > 5.86 ? 6 : -1;
+  if (i !== active) { active = i; copies.forEach((c, k) => c.classList.toggle('on', k === i)); root.dataset.scene = i; }
+  const t = s > .72 && s < 1.86 ? 'stone' : 'ice';
+  if (t !== tone) root.dataset.tone = tone = t;
+}
+
+let audio = null, out = null, heard = 0;
+function speaker() {
+  audio = new AudioContext();
+  out = audio.createGain(); out.gain.value = 3.2;
+  const limit = audio.createDynamicsCompressor();
+  limit.threshold.value = -8; limit.knee.value = 4; limit.ratio.value = 14; limit.attack.value = .002; limit.release.value = .12;
+  out.connect(limit).connect(audio.destination);
+}
+function sound(freq, gain, long, where = 0) {
+  if (!audio) return;
+  const t = Math.max(audio.currentTime, .2), o = audio.createOscillator(), g = audio.createGain(), p = audio.createStereoPanner();
+  o.frequency.setValueAtTime(freq * (.94 + Math.random() * .12), t); o.frequency.exponentialRampToValueAtTime(freq * .72, t + long);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + long);
+  p.pan.value = clamp(where, -1, 1); o.connect(g).connect(p).connect(out); o.start(t); o.stop(t + long + .02);
+}
+function tick(c) { if (audio && clock - heard > .022) { heard = clock; sound(1500 + c.rnd * 1700, .035, .05, c.x / 14); } }
+
+const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -LEVEL * .6), ndc = new THREE.Vector2();
+function hit(e) { ndc.set(e.clientX / vw * 2 - 1, 1 - e.clientY / vh * 2); ray.setFromCamera(ndc, camera); return ray.ray.intersectPlane(plane, new THREE.Vector3()); }
+function strike(p) { waves.push({ x: p.x, z: p.z, t: clock }); if (waves.length > 6) waves.shift(); sound(420, .12, .16, p.x / 16); }
+
+let last = 0, running = false, lastScroll = 0, pending = -1;
+function frame(now) {
+  if (!running) return;
+  requestAnimationFrame(frame);
+  const raw = now - last, dt = clamp(raw / 1000, .001, .05); last = now;
+  clock += dt * (clock < 1.9 ? 'skip' in root.dataset ? 7 : root.dataset.opening === 'again' ? 5 : 1 : 1);
+  goal = goalAt(scrollY);
+  if (calmMode) {
+    const i = Math.min(sections.length - 1, Math.floor(goal + .25)), want = i === 0 ? 0 : i === 6 ? 6.2 : i + .45;
+    if (want !== pending) { const first = pending < 0; pending = want; if (first) s = want; else { canvas.style.opacity = 0; setTimeout(() => { s = pending; canvas.style.opacity = 1; }, 110); } }
+  } else s = Math.abs(goal - s) < .00004 ? goal : s + (goal - s) * (1 - Math.exp(-dt * 10));
+  edge += (edgeGoal - edge) * (1 - Math.exp(-dt * 11)); if (Math.abs(edge - edgeGoal) < .0004) edge = edgeGoal;
+  shared.uTime.value = calmMode ? 0 : clock;
+  drive(dt); look(); overlay(); words();
+  if (energy > 0) renderer.shadowMap.needsUpdate = true;
+  energy = 0;
+  renderer.render(scene, camera);
+  pace(raw, now);
+}
+
+let gaps = [], slow = 0;
+function pace(gap, now) {
+  if (gap > 200 || clock - openAt < 3) return;
+  gaps.push(gap); if (gaps.length < 50) return;
+  gaps.sort((a, b) => a - b); const mid = gaps[25]; gaps = [];
+  slow = mid > 19 ? slow + 1 : 0;
+  if (slow > 1 && ratio > 1 && now - lastScroll > 260) { ratio = Math.max(1, ratio * .85); renderer.setPixelRatio(ratio); dust.material.uniforms.uPx.value = ratio; slow = 0; }
+}
+addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+
+const loadView = (name) => new Promise((ok, bad) => {
+  const el = document.createElement('script'); el.src = `views/${name}.js`; el.onload = () => ok(window.VIEWS[name]); el.onerror = bad; document.head.append(el);
+});
+async function setView(name) {
+  const img = new Image(); img.src = await loadView(name); await img.decode();
+  const small = phone || renderer.capabilities.maxTextureSize < 4320, source = document.createElement('canvas');
+  source.width = small ? 2048 : 2880; source.height = small ? 1280 : 1800; source.getContext('2d').drawImage(img, 0, 0, source.width, source.height);
+  const t = new THREE.Texture(source); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true;
+  renderer.initTexture(t);
+  views['uV' + VIEW.indexOf(name)].value = t;
+}
+
+petal(1);
+await setView('dark'); petal(2);
+measure(); addEventListener('resize', measure); new ResizeObserver(measure).observe(document.body);
+s = goal = goalAt(scrollY);
+drive(.016); look();
+await renderer.compileAsync(scene, camera);
+renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); petal(3);
+await Promise.race([document.fonts.ready, wait(1500)]); petal(4);
+if (root.dataset.opening === 'first' && !('skip' in root.dataset)) await wait(Math.max(160, 620 - performance.now()));
+
+last = performance.now(); running = true; openAt = 0;
+clock = calmMode ? 9 : scrollY > innerHeight * .4 ? 1.9 : 0;
+root.dataset.ready = '';
+requestAnimationFrame(frame);
+try { sessionStorage.opened = 1; } catch {}
+document.addEventListener('visibilitychange', () => { if (document.hidden) running = false; else if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } });
+
+let dragging = null;
+const setEdge = (v) => { edgeGoal = clamp(v); grip.setAttribute('aria-valuenow', Math.round(edgeGoal * 100)); };
+const moveEdge = (e) => { const p = hit(e); if (p) setEdge((p.x + HX + 2.5) / (W + 5)); };
+const used = (name) => root.classList.add('did-' + name);
+const draw = (p) => { let any = false; for (const c of near) if (!c.win && Math.hypot(c.x - p.x, c.z - p.z) < 1.5) { if (!(c.mark > .5)) { any = true; tick(c); } c.mark = 1; } return any; };
+const inside = (p) => Math.abs(p.x) < HX && Math.abs(p.z) < HZ;
+function pick(i) {
+  if (i === tool) { keys[i].press = 1; setTimeout(() => { keys[i].press = 0; }, 130); return; }
+  wasTool = tool; tool = i; toolAt = clock; keys[i].press = 1; setTimeout(() => { keys[i].press = 0; }, 130);
+  keyButtons.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); sound(240, .2, .2); used('keys');
+}
+canvas.addEventListener('pointerdown', (e) => {
+  const p = hit(e); if (!p) return;
+  if (active === 5) { dragging = 'edge'; moveEdge(e); used('edge'); canvas.setPointerCapture(e.pointerId); }
+  else if (active === 4 && inside(p)) pick((tool + 1) % TOOLS.length);
+  else if (active === 6 && !inside(p)) { dragging = 'draw'; if (draw(p)) used('draw'); if (e.pointerType !== 'touch') canvas.setPointerCapture(e.pointerId); }
+  else strike(p);
+});
+canvas.addEventListener('pointermove', (e) => { if (dragging === 'edge') moveEdge(e); else if (dragging === 'draw') { const p = hit(e); if (p && draw(p)) used('draw'); } });
+grip.addEventListener('pointerdown', (e) => { grip.setPointerCapture(e.pointerId); dragging = 'edge'; grip.dataset.held = ''; used('edge'); });
+grip.addEventListener('pointermove', (e) => { if (dragging === 'edge') moveEdge(e); });
+for (const el of [canvas, grip]) for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(t, () => { dragging = null; delete grip.dataset.held; });
+grip.addEventListener('keydown', (e) => { const v = { ArrowLeft: edgeGoal - .06, ArrowRight: edgeGoal + .06, Home: 0, End: 1 }[e.key]; if (v !== undefined) { e.preventDefault(); setEdge(v); used('edge'); } });
+keyButtons.forEach((b, i) => b.addEventListener('click', () => pick(i)));
+$('#sound').addEventListener('click', (e) => {
+  const b = e.currentTarget, start = b.getAttribute('aria-pressed') !== 'true';
+  if (start) { speaker(); sound(420, .12, .16); } else { audio.close(); audio = out = null; }
+  b.setAttribute('aria-pressed', start); b.textContent = start ? 'Sound on' : 'Sound off';
+});
+document.addEventListener('focusin', (e) => { const i = copies.findIndex((c) => c.contains(e.target)); if (i >= 0 && i !== active && e.target.matches(':focus-visible')) scrollTo({ top: yAt(i, i ? .55 : 0), behavior: 'instant' }); });
+
+for (const name of VIEW.slice(1)) { await wait(name === 'light' ? 2200 : 120); await setView(name).catch(() => {}); }
+</script>
+</body>
+</html>

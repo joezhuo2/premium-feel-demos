@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf8><title>Depth and speed</title><style>body{margin:0;background:#000;color:#fff;font:500 14px system-ui}canvas{position:fixed;inset:0;width:100%;height:100%}.bar{position:fixed;left:50%;bottom:40px;translate:-50% 0;width:520px;height:56px;border-radius:99px;display:flex;align-items:center;justify-content:space-around}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js"}}</script><canvas></canvas><div class=bar data-glass><span>Focus</span><span>Depth</span><span>Speed</span></div>
+<script type=module>
+import * as THREE from 'three'; import {createGlass} from './glass.js';
+const r=new THREE.WebGLRenderer({canvas:document.querySelector('canvas')});r.toneMapping=THREE.ACESFilmicToneMapping;
+const s=new THREE.Scene();s.background=new THREE.Color('#0a0402');const c=new THREE.PerspectiveCamera(40,1,.1,60);c.position.set(0,1.2,9);c.lookAt(0,.4,0);
+const m=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.28,0),new THREE.MeshStandardMaterial({color:'#7a5b48',roughness:.8,flatShading:true}),500),q=new THREE.Object3D();
+let n=1;const R=()=>(n=n*16807%2147483647)/2147483647;for(let i=0;i<500;i++){q.position.set((R()-.5)*16,-.9+R()*.3,-12+R()*19);q.rotation.set(R()*6,R()*6,0);q.scale.setScalar(.3+R()*1.6);q.updateMatrix();m.setMatrixAt(i,q.matrix);}s.add(m);
+s.add(new THREE.Mesh(new THREE.SphereGeometry(.55,48,48),new THREE.MeshBasicMaterial({color:new THREE.Color('#ff6a20').multiplyScalar(5)})));const l=new THREE.PointLight('#ff7a30',60,14);s.add(l);s.add(new THREE.HemisphereLight('#304060','#000',.5));
+const g=createGlass(r,{focus:9,aperture:.8});g.lens.z=location.hash=='#speed'?.5:0;
+r.setPixelRatio(1);function f(){r.setSize(innerWidth,innerHeight,false);c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();g.render(s,c,performance.now()/1e3)}f();setTimeout(f,300);
+</script>

@@ -1,0 +1,63 @@
+1:"$Sreact.fragment"
+2:"static/chunks/8500-63a4afbeacab3b52.js"
+3:"static/chunks/2271-107d4263eeb15e32.js"
+4:"static/chunks/5213-f18884d06aa64318.js"
+5:"static/chunks/5829-b4b827eed139ac45.js"
+6:"static/chunks/1657-b176a6a8c5fabe38.js"
+7:"static/chunks/4676-08e6d17d17fd8723.js"
+8:"static/chunks/app/layout-af68f81d56225966.js"
+9:I[70460,["8500","$2","2271","$3","5213","$4","5829","$5","1657","$6","4676","$7","7177","$8"],"ThemeProvider"]
+b:I[836,["8500","$2","2271","$3","5213","$4","5829","$5","1657","$6","4676","$7","7177","$8"],"IntroLoader"]
+c:I[611,["8500","$2","2271","$3","5213","$4","5829","$5","1657","$6","4676","$7","7177","$8"],"ScrollToTop"]
+d:I[41543,["8500","$2","2271","$3","5213","$4","5829","$5","1657","$6","4676","$7","7177","$8"],"SmoothScroll"]
+e:I[20924,["8500","$2","2271","$3","5213","$4","5829","$5","1657","$6","4676","$7","7177","$8"],"TopBar"]
+f:"static/chunks/2387-f37cee16582dd9d1.js"
+10:"static/chunks/8060-71c2698f819c2934.js"
+11:"static/chunks/2244-a1fa7f3989728852.js"
+12:"static/chunks/4531-d1b4733a9dcb4ca8.js"
+13:"static/chunks/3168-4bbcc89eb69baf07.js"
+14:"static/chunks/app/page-bbbd7fb43840839c.js"
+15:I[24676,["8500","$2","2271","$3","5213","$4","1657","$6","4676","$7","2387","$f","8060","$10","2244","$11","4531","$12","3168","$13","8974","$14"],"GlossProvider"]
+16:I[57121,[],""]
+17:I[74581,[],""]
+18:I[18015,["8500","$2","2271","$3","5213","$4","1657","$6","4676","$7","2387","$f","8060","$10","2244","$11","4531","$12","3168","$13","8974","$14"],"Scramble"]
+19:I[98500,["8500","$2","2271","$3","5213","$4","5829","$5","1657","$6","4676","$7","7177","$8"],""]
+1d:I[29528,["8500","$2","2271","$3","5213","$4","1657","$6","4676","$7","2387","$f","8060","$10","2244","$11","4531","$12","3168","$13","8974","$14"],"TokenRain"]
+27:"ViewportBoundary"
+28:I[90484,[],"$27"]
+29:"MetadataBoundary"
+2a:I[90484,[],"$29"]
+2b:"$Sreact.suspense"
+:HL["/_next/static/css/fda4a83e88c2292e.css","style"]
+a:["$","style",null,{"children":".intro-loader { display: none; }"}]
+1b:X
+1c:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[[["$","section",null,{"className":"relative h-[calc(100svh-3rem)] min-h-[520px] overflow-hidden bg-bg","children":[["$","$L1d",null,{}],["$","div",null,{"aria-hidden":"true","className":"pointer-events-none absolute inset-0","style":{"background":"linear-gradient(to top, var(--bg) 0%, color-mix(in srgb, var(--bg) 82%, transparent) 40%, transparent 72%)"}}],["$","div",null,{"className":"absolute inset-x-0 bottom-0","children":["$","div",null,{"className":"mx-auto w-full max-w-5xl space-y-5 px-4 pb-8 sm:px-6 sm:pb-12","children":[["$","h1",null,{"className":"font-serif text-[2.75rem] leading-tight sm:text-7xl","children":["$","$L18",null,{"text":"llm-inference-engine","durationMs":1600}]}],["$","p",null,{"className":"max-w-xl text-muted","children":"TinyLlama 1.1B served from scratch in C++ and CUDA: a paged KV cache, continuous batching, hand-written kernels and CUDA Graphs."}],["$","dl",null,{"className":"flex flex-wrap gap-x-8 gap-y-3 tabular-nums","children":[["$","div","tokens/s at batch 16",{"children":[["$","dt",null,{"className":"text-xs text-muted","children":"tokens/s at batch 16"}],["$","dd",null,{"className":"text-xl text-accent tabular-nums","children":["$","$L18",null,{"text":"1690","numeric":true,"delayMs":300,"durationMs":1400}]}]]}],["$","div","batch 16 over batch 1",{"children":[["$","dt",null,{"className":"text-xs text-muted","children":"batch 16 over batch 1"}],["$","dd",null,{"className":"text-xl text-accent tabular-nums","children":["$","$L18",null,{"text":"12.1x","numeric":true,"delayMs":420,"durationMs":1400}]}]]}],["$","div","over HuggingFace, one run",{"children":["$L1e","$L1f"]}],"$L20"]}],"$L21","$L22"]}]}]]}],"$L23"],["$L24"],"$L25"]}],"p":"$@26","v":null,"s":"$1b"}}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/fda4a83e88c2292e.css","precedence":"next"}]],["$","html",null,{"lang":"en","suppressHydrationWarning":true,"className":"__variable_7c7bf3 __variable_eb6a5a __variable_223c39","children":["$","body",null,{"suppressHydrationWarning":true,"className":"flex min-h-dvh flex-col bg-bg text-text","children":["$","$L9",null,{"attribute":"data-theme","defaultTheme":"dark","enableSystem":false,"disableTransitionOnChange":true,"children":[["$","noscript",null,{"children":"$a"}],["$","a",null,{"href":"#content","className":"sr-only z-50 rounded border border-border bg-surface px-3 py-2 tabular-nums text-sm text-accent focus:not-sr-only focus:fixed focus:left-4 focus:top-2","children":"skip to content"}],["$","$Lb",null,{}],["$","$Lc",null,{}],["$","$Ld",null,{}],["$","$Le",null,{}],["$","main",null,{"id":"content","tabIndex":-1,"className":"flex-1 scroll-mt-12","children":["$","$L15",null,{"children":["$","$L16",null,{"parallelRouterKey":"children","template":["$","$L17",null,{}],"notFound":[["$","div",null,{"className":"mx-auto w-full max-w-5xl space-y-6 px-4 py-20 sm:px-6","children":[["$","div",null,{"className":"tabular-nums text-xs text-muted","children":"error 404"}],["$","h1",null,{"className":"font-serif text-4xl leading-tight sm:text-5xl","children":["$","$L18",null,{"text":"page not found","durationMs":1600}]}],["$","p",null,{"className":"max-w-2xl text-muted","children":"Nothing is served at this address. It may have moved when the site was reorganized."}],["$","ul",null,{"className":"flex flex-wrap gap-x-6 gap-y-2 tabular-nums text-sm","children":[["$","li","/",{"children":["$","$L19",null,{"href":"/","className":"link-underline text-accent","children":"overview"}]}],["$","li","/results",{"children":["$","$L19",null,{"href":"/results","className":"link-underline text-accent","children":"results"}]}],["$","li","/kernels",{"children":["$","$L19",null,{"href":"/kernels","className":"link-underline text-accent","children":"kernels"}]}],["$","li","/dashboard",{"children":["$","$L19",null,{"href":"/dashboard","className":"link-underline text-accent","children":"dashboard"}]}]]}]]}],[]]}]}]}],["$","footer",null,{"className":"mx-auto w-full max-w-5xl border-t border-border px-4 py-6 tabular-nums text-xs text-muted sm:px-6","children":["measured on ","NVIDIA GeForce RTX 5060 Laptop GPU"," · commit ","1b3ea87d"," ·"," ","2026-12-21",["$","span",null,{"hidden":true,"children":[" · ",["$","$L19",null,{"href":"/every-byte","className":"link-underline","children":"read the kernels as Every Byte, a 3D book"}]," · ",["$","$L19",null,{"href":"/kernels/short-path","className":"link-underline","children":"if you have an hour: the one-hour path"}]]}]]}]]}]}]}]]}],"p":"$@1a","v":null,"s":"$1b"},"c":"$Q1c"},"h":{"r":["$","$1","h",{"children":[null,["$","$L28",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L2a",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$2b",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"llm-inference-engine"}],["$","meta","1",{"name":"description","content":"An inference engine for TinyLlama and Qwen2.5, written from scratch in C++ and CUDA: paged KV cache, continuous batching, CUDA Graphs."}],["$","meta","2",{"property":"og:title","content":"llm-inference-engine"}],["$","meta","3",{"property":"og:description","content":"An inference engine for TinyLlama and Qwen2.5, written from scratch in C++ and CUDA: paged KV cache, continuous batching, CUDA Graphs."}],["$","meta","4",{"property":"og:site_name","content":"llm-inference-engine"}],["$","meta","5",{"property":"og:image","content":"http://localhost:3000/og/overview.png"}],["$","meta","6",{"property":"og:image:type","content":"image/png"}],["$","meta","7",{"property":"og:image:width","content":"1200"}],["$","meta","8",{"property":"og:image:height","content":"630"}],["$","meta","9",{"property":"og:image:alt","content":"llm-inference-engine: a TinyLlama inference engine in C++ and CUDA"}],["$","meta","10",{"property":"og:type","content":"website"}],["$","meta","11",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","12",{"name":"twitter:title","content":"llm-inference-engine"}],["$","meta","13",{"name":"twitter:description","content":"An inference engine for TinyLlama and Qwen2.5, written from scratch in C++ and CUDA: paged KV cache, continuous batching, CUDA Graphs."}],"$L2c","$L2d","$L2e","$L2f","$L30","$L31","$L32"]}]}],null]}],null]}],"p":"$@33","v":null,"s":"$1b"}},"a":"$@34","u":"$@35","b":"6eqVg1FcsIJbMcg3Ulww2"}
+36:I[24676,["8500","$2","2271","$3","5213","$4","1657","$6","4676","$7","2387","$f","8060","$10","2244","$11","4531","$12","3168","$13","8974","$14"],"Term"]
+37:I[64531,["8500","$2","2271","$3","5213","$4","1657","$6","4676","$7","2387","$f","8060","$10","2244","$11","4531","$12","3168","$13","8974","$14"],"BuildTimeline"]
+38:I[90484,[],"OutletBoundary"]
+3a:I[86869,[],"IconMark"]
+:HL["/_next/static/css/999bd33888229f48.css","style"]
+1e:["$","dt",null,{"className":"text-xs text-muted","children":"over HuggingFace, one run"}]
+1f:["$","dd",null,{"className":"text-xl text-accent tabular-nums","children":["$","$L18",null,{"text":"1.8x","numeric":true,"delayMs":540,"durationMs":1400}]}]
+20:["$","div","ms per token at batch 1",{"children":[["$","dt",null,{"className":"text-xs text-muted","children":"ms per token at batch 1"}],["$","dd",null,{"className":"text-xl text-accent tabular-nums","children":["$","$L18",null,{"text":"7.11","numeric":true,"delayMs":660,"durationMs":1400}]}]]}]
+21:["$","p",null,{"className":"max-w-2xl text-xs text-muted","children":"measured on RTX 5060 Laptop GPU, commit 1b3ea87d, 2026-12-21, all in one run of scripts/reproduce.sh: 32 requests, 64 prompt tokens, 64 output tokens, greedy, seed 0, median of 3 run(s); HuggingFace ran once here; its CPU-bound loop has given 318 to 548 tok/s at batch 16 over every run of this workload so far, 3.1x to 5.3x"}]
+22:["$","div",null,{"className":"flex flex-wrap items-end justify-between gap-4 tabular-nums text-xs text-muted","children":[["$","p",null,{"className":"max-w-md","children":"each falling word is a token the engine generated in a recorded run; heavier rain means more tokens per second, pink marks a request's first token"}],["$","a",null,{"href":"#built","className":"pressable hover-grow inline-flex origin-right items-center gap-2 text-text","children":["how it was built",["$","span",null,{"aria-hidden":"true","className":"text-accent","children":"↓"}]]}]]}]
+23:["$","section",null,{"id":"built","aria-labelledby":"built-heading","className":"scroll-mt-16 pt-20","children":[["$","div",null,{"className":"mx-auto w-full max-w-5xl px-4 sm:px-6","children":["$","div",null,{"className":"space-y-3","children":[["$","h2",null,{"id":"built-heading","className":"font-serif text-4xl leading-tight sm:text-5xl","children":["$","$L18",null,{"text":"built from scratch","trigger":"view","durationMs":1000}]}],["$","p",null,{"className":"max-w-2xl text-muted","children":["Thirteen weeks",", one pull request at a time: from summing a vector on the GPU to beating ",["$","$L36",".1/.$1",{"k":"llamacpp","children":"llama.cpp"}],". Every step was checked against a slower version that was already known to be right."]}]]}]}],["$","$L37",null,{}]]}]
+24:["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/999bd33888229f48.css","precedence":"next"}]
+25:["$","$L38",null,{"children":["$","$2b",null,{"name":"Next.MetadataOutlet","children":"$@39"}]}]
+2c:["$","meta","14",{"name":"twitter:image","content":"http://localhost:3000/og/overview.png"}]
+2d:["$","meta","15",{"name":"twitter:image:alt","content":"llm-inference-engine: a TinyLlama inference engine in C++ and CUDA"}]
+2e:["$","meta","16",{"name":"twitter:image:type","content":"image/png"}]
+2f:["$","meta","17",{"name":"twitter:image:width","content":"1200"}]
+30:["$","meta","18",{"name":"twitter:image:height","content":"630"}]
+31:["$","link","19",{"rel":"icon","href":"/icon.svg?823484df312909c3","type":"image/svg+xml","sizes":"any"}]
+32:["$","$L3a","20",{}]
+1b:300
+39:null
+35:true
+1b:C
+34:0
+1a:"$undefined"
+33:"$undefined"
+26:"$undefined"

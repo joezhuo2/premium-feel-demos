@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en" style="background:#1e2024">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Halo: a native code editor that opens in 322 ms</title>
+<meta name="description" content="Halo is a code editor laid out like VS Code, written in Rust and shipped as one file. No Electron, no web view. Free for Windows, macOS and Linux.">
+<meta name="theme-color" content="#1e2024">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Halo opens in 322 ms">
+<meta property="og:description" content="A code editor laid out like VS Code, written in Rust and shipped as one file.">
+<meta property="og:image" content="img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/switzer.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/window-dark.webp" as="image" fetchpriority="high">
+<link rel="preload" href="img/window-light.webp" as="image" fetchpriority="high">
+<script>
+  const root = document.documentElement;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.classList.add(still ? 'still' : 'moving');
+  try { root.dataset.opening = still ? 'none' : sessionStorage.opened ? 'again' : 'first'; } catch { root.dataset.opening = 'first'; }
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#download">Skip to download</a>
+
+<header class="nav" data-tone="dark">
+  <a class="brand" href="#top" aria-label="Halo, back to the top">
+    <svg viewBox="0 0 512 512" aria-hidden="true"><path class="hex" d="M453.08 256 354.54 426.68H157.46L58.92 256 157.46 85.32H354.54Z"/><g class="star"><path id="petal" d="M256 256A120.32 120.32 0 0 1 376.32 376.32A120.32 120.32 0 0 1 256 256Z"/><use href="#petal" transform="rotate(90 256 256)"/><use href="#petal" transform="rotate(180 256 256)"/><use href="#petal" transform="rotate(270 256 256)"/></g></svg>
+    Halo
+  </a>
+  <nav class="links" aria-label="Sections">
+    <i aria-hidden="true"></i>
+    <a href="#line">One line</a>
+    <a href="#memory">Memory</a>
+    <a href="#file">The file</a>
+    <a href="#themes">Themes</a>
+  </nav>
+  <a class="btn btn-quiet" href="#download">Download</a>
+</header>
+
+<main id="top">
+
+<section class="pin stage" id="stage" aria-label="One line of code, followed through Halo">
+  <span class="spot" id="line" data-at=".38"></span>
+  <div class="hold">
+    <div class="side dark">
+      <div class="gap">
+        <div class="copy">
+          <h1><span class="line"><span>Halo opens</span></span> <span class="line"><span>in <button class="replay" type="button" aria-label="322 ms. Open it again">322 ms</button>.</span></span></h1>
+          <p class="lead">A code editor laid out like VS Code, written in Rust and shipped as one file.</p>
+          <div class="actions">
+            <a class="btn btn-main js-download" href="https://github.com/joezhuo2/halo/releases/latest">
+              <span data-face="rest"><svg viewBox="0 0 16 16" aria-hidden="true"><g class="go"><path d="M8 2v7.5M4.8 6.6 8 9.8l3.2-3.2"/></g><path d="M2.5 13.5h11"/></svg><span class="js-label">Download</span> <small class="js-size">Free</small></span>
+              <span data-face="busy">Opening<b class="tick"></b></span>
+              <span data-face="done">Opening the download<b class="tick"></b></span>
+              <span data-face="fail">Not opened</span>
+            </a>
+            <a class="btn btn-quiet js-out" href="https://github.com/joezhuo2/halo"><span data-face="rest">GitHub</span><span data-face="busy">Opening<b class="tick"></b></span><span data-face="done">Opening<b class="tick"></b></span><span data-face="fail">Not opened</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="band">
+        <figure class="pic window"><img src="img/window-dark.webp" width="2880" height="1800" alt="The Halo window: explorer and outline on the left, a Rust file in the editor, a terminal below" fetchpriority="high"></figure>
+        <div class="cap" data-for="find"><h2>Find the line.</h2><p><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>F</kbd> searches the whole folder, by text, regex or code pattern.</p></div>
+        <figure class="pic find"><img src="img/find-dark.webp" width="2280" height="1248" alt="Find in Files for “period”, with three results in two files"></figure>
+        <div class="cap" data-for="fix"><h2>Fix it.</h2><p>Completion, hover, rename and quick fixes come from your own language servers.</p></div>
+        <figure class="pic fix">
+          <img src="img/fix-1-dark.webp" width="2040" height="1248" alt="Line 6 in the editor, being changed from 12.0 to 12.42">
+          <img src="img/fix-2-dark.webp" width="2040" height="1248" alt="">
+          <img src="img/fix-3-dark.webp" width="2040" height="1248" alt="">
+        </figure>
+        <div class="cap" data-for="test"><h2>Test it.</h2><p>cargo, pytest, go, Jest and Vitest run from the side bar.</p></div>
+        <figure class="pic test"><img src="img/test-dark.webp" width="2280" height="1248" alt="The Testing view: three passed, none failed"></figure>
+        <div class="cap" data-for="diff"><h2>Commit it.</h2><p>Diff, stage, commit graph and pull requests, all in the same window.</p></div>
+        <figure class="pic diff"><img src="img/diff-dark.webp" width="2580" height="1248" alt="The change side by side: 12.0 on the left, 12.42 on the right"></figure>
+        <figure class="pic graph"><img src="img/graph-dark.webp" width="1002" height="993" alt="The commit graph with the new commit on top"></figure>
+      </div>
+      <i class="thread"></i>
+    </div>
+    <div class="side light" aria-hidden="true"><div class="inner"></div></div>
+    <i class="caret left" aria-hidden="true"></i>
+    <i class="caret right" aria-hidden="true"></i>
+  </div>
+</section>
+
+<section class="pin memory" id="memory" data-land=".92">
+  <div class="hold">
+    <div class="side dark">
+      <h2>All the memory <br>Halo needs.</h2>
+      <p class="weight halo">108.6 MB</p>
+      <canvas class="ruler" aria-hidden="true"></canvas>
+    </div>
+    <div class="side light"><div class="inner">
+      <h2>And all that VS Code <br>needs, next to it.</h2>
+      <p class="weight code">1,233.7 MB</p>
+      <canvas class="ruler" aria-hidden="true"></canvas>
+      <p class="note">Private working set, 20 s after opening the same small folder. VS Code 1.147 with its extensions off, Halo 0.2.0.</p>
+    </div></div>
+    <i class="caret right" aria-hidden="true"></i>
+  </div>
+</section>
+
+<section class="rest">
+  <h2>There is no browser inside.</h2>
+  <i class="caret right" aria-hidden="true"></i>
+</section>
+
+<section class="pin file" id="file" data-land=".42">
+  <div class="hold">
+    <div class="side dark">
+      <canvas class="bytes" role="img" aria-label="Every byte of the Halo program drawn as dots. Program code fills the upper half, and a bright band across the middle is text."></canvas>
+      <div class="title"><h2>This is that file.</h2><p>41,860,096 bytes. Each dot is 32 of them, and the bright band is text.</p></div>
+      <div class="end"><h2>It knows its own name.</h2><p>The band holds a dictionary of 121,323 words, for the spell checker. Halo’s hex editor is reading it out of Halo’s own program file.</p></div>
+    </div>
+    <div class="side light"><div class="inner">
+      <div class="title"><h2>Halo is one file.</h2><p>Editor, terminal, Git, debugger and spell checker.</p></div>
+      <figure class="pic"><img src="img/review-light.webp" width="2880" height="1800" loading="lazy" alt="The Halo window in the light theme, with a change ready to commit"></figure>
+    </div></div>
+    <i class="caret right" aria-hidden="true"></i>
+  </div>
+</section>
+
+<section class="commands" id="commands">
+  <div class="text">
+    <h2>Every action has a name.</h2>
+    <p class="lead">Press <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> and type it, or give it a key of your own.</p>
+    <button class="btn btn-quiet play" type="button" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M5 3v10"/><path class="b" d="M11 3v10"/></svg><span>Pause</span></button>
+  </div>
+  <figure class="pic"><video src="img/commands.mp4" poster="img/commands.webp" width="2880" height="1800" muted loop playsinline preload="none" aria-label="A recording of Halo: eight cursors rename a variable, then two typed commands split the editor and switch the theme"></video></figure>
+</section>
+
+<section class="themes" id="themes" data-theme="light">
+  <h2>Dark, light, high contrast, or any VS Code theme.</h2>
+  <div class="tabs" role="tablist" aria-label="Color theme">
+    <i aria-hidden="true"></i>
+    <button role="tab" id="t-dark" aria-controls="shown" aria-selected="false" tabindex="-1" data-pick="dark">Dark</button>
+    <button role="tab" id="t-light" aria-controls="shown" aria-selected="true" data-pick="light">Light</button>
+    <button role="tab" id="t-hc-dark" aria-controls="shown" aria-selected="false" tabindex="-1" data-pick="hc-dark">High contrast dark</button>
+    <button role="tab" id="t-hc-light" aria-controls="shown" aria-selected="false" tabindex="-1" data-pick="hc-light">High contrast light</button>
+  </div>
+  <figure class="pic" id="shown" role="tabpanel" aria-labelledby="t-light">
+    <img src="img/theme-light.webp" width="2880" height="1800" loading="lazy" alt="Halo with a Rust file and a Markdown preview side by side">
+    <i class="caret" aria-hidden="true"></i>
+  </figure>
+  <h3>Also in the file</h3>
+  <ul class="rows">
+    <li class="row"><b>AI panel</b><span>Claude, Codex, Gemini and OpenCode, in tabs</span></li>
+    <li class="row"><b>Debugger</b><span>Breakpoints, watch and call stack for any DAP adapter</span></li>
+    <li class="row"><b>Notebooks</b><span>Jupyter files, run cell by cell</span></li>
+    <li class="row"><b>Remote</b><span>SSH, WSL and dev containers</span></li>
+    <li class="row"><b>Pull requests</b><span>List, review and check out through gh</span></li>
+    <li class="row"><b>Databases</b><span>PostgreSQL, MySQL and SQLite, from the side bar</span></li>
+    <li class="row"><b>Live Share</b><span>Edit the same files with other people</span></li>
+    <li class="row"><b>Vim keys</b><span>Switch them on from the command list</span></li>
+  </ul>
+  <a class="btn btn-quiet js-out" href="https://github.com/joezhuo2/halo/blob/main/features.md"><span data-face="rest">Read all features</span><span data-face="busy">Opening<b class="tick"></b></span><span data-face="done">Opening GitHub<b class="tick"></b></span><span data-face="fail">Not opened</span></a>
+</section>
+
+<section class="download" id="download">
+  <div class="text">
+    <h2>Now open it<b class="tick"></b></h2>
+    <a class="btn btn-main js-download" href="https://github.com/joezhuo2/halo/releases/latest">
+      <span data-face="rest"><svg viewBox="0 0 16 16" aria-hidden="true"><g class="go"><path d="M8 2v7.5M4.8 6.6 8 9.8l3.2-3.2"/></g><path d="M2.5 13.5h11"/></svg><span class="js-label">Download</span> <small class="js-size">Free</small></span>
+      <span data-face="busy">Opening<b class="tick"></b></span>
+      <span data-face="done">Opening the download<b class="tick"></b></span>
+      <span data-face="fail">Not opened</span>
+    </a>
+  </div>
+  <div class="files">
+    <div class="rows" id="files">
+      <a class="row" href="https://github.com/joezhuo2/halo/releases/download/v0.2.22/halo-0.2.22-windows-x64-setup.exe" data-os="win"><b>Windows</b><span>Installer</span><em>11.1 MB</em></a>
+      <a class="row" href="https://github.com/joezhuo2/halo/releases/download/v0.2.22/halo-0.2.22-windows-x64.exe"><b>Windows</b><span>Portable, nothing to install</span><em>41.9 MB</em></a>
+      <a class="row" href="https://github.com/joezhuo2/halo/releases/download/v0.2.22/halo-0.2.22-macos-arm64.dmg" data-os="mac"><b>macOS</b><span>Apple silicon</span><em>13.0 MB</em></a>
+      <a class="row" href="https://github.com/joezhuo2/halo/releases/download/v0.2.22/halo-0.2.22-macos-x64.dmg"><b>macOS</b><span>Intel</span><em>14.7 MB</em></a>
+      <a class="row" href="https://github.com/joezhuo2/halo/releases/download/v0.2.22/halo-0.2.22-linux-x64.tar.gz" data-os="linux"><b>Linux</b><span>x64</span><em>14.9 MB</em></a>
+    </div>
+    <details>
+      <summary><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>Windows and macOS warn on the first start</summary>
+      <p>Halo is not signed yet. On Windows, choose More info, then Run anyway. On macOS, choose Done, then Open Anyway under System Settings, Privacy &amp; Security. Every release lists its checksums, and the builds come from the public release workflow.</p>
+    </details>
+    <details>
+      <summary><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>How the 322 ms were measured</summary>
+      <p>From starting the program until the editor is drawn, with a folder, two files and a terminal to restore: the median of 5 or 6 starts of Halo 0.2.22 on a Ryzen AI 9 HX 370 with Windows 11. The first start after an update takes longer, because Windows scans the new file. <a href="https://github.com/joezhuo2/halo/blob/main/performance.md">All measurements</a></p>
+    </details>
+  </div>
+  <footer>
+    <a href="https://github.com/joezhuo2/halo">Source</a>
+    <a href="https://github.com/joezhuo2/halo/blob/main/CHANGELOG.md">Changelog</a>
+    <a href="https://github.com/joezhuo2/halo/issues">Issues</a>
+    <span>Version 0.2.22, MIT license</span>
+  </footer>
+</section>
+
+</main>
+<script src="controls.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

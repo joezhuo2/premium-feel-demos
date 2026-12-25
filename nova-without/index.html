@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova: every coding agent you run, in one window</title>
+<meta name="description" content="Nova is a native desktop app for running many AI coding agents at once. See which one needs you, answer it, and get back to work.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="product/icon.png">
+<link rel="preload" as="image" href="product/constellation.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Literata:opsz,wght@7..72,300..500&display=swap" rel="stylesheet">
+<style>
+@property --reveal { syntax: "<percentage>"; inherits: false; initial-value: 110%; }
+
+:root {
+  color-scheme: dark;
+  --text: #ECEEF4;
+  --dim: #C4C6CC;
+  --faint: #A5A7AD;
+  --line: rgb(255 255 255 / .13);
+  --act: #FF7A1A;
+  --act-hover: #FF9142;
+  --gutter: clamp(20px, 5.5vw, 80px);
+  --gap-section: clamp(104px, 13vw, 184px);
+  --serif: "Literata", Georgia, serif;
+  --sans: "Inter", system-ui, sans-serif;
+  --mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 96px; background: #000; -webkit-text-size-adjust: 100%; }
+body { background: #000; color: var(--dim); font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+::selection { background: var(--act); color: #000; }
+img, video, canvas { display: block; }
+a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; text-decoration-color: var(--faint); }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--act); outline-offset: 3px; border-radius: 7px; }
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; color: var(--text); text-wrap: balance; }
+h1 { font-size: clamp(2.45rem, 4.4vw, 4.4rem); line-height: 1.06; letter-spacing: -.028em; }
+h2 { font-size: clamp(2.05rem, 3.5vw, 3.3rem); line-height: 1.12; letter-spacing: -.022em; }
+h3 { font-size: 1.3rem; line-height: 1.3; letter-spacing: -.008em; }
+p { text-wrap: pretty; }
+kbd { font: 400 .82em/1 var(--mono); color: var(--text); background: rgb(255 255 255 / .1); border-radius: 5px; padding: .28em .5em; white-space: nowrap; }
+
+.wrap { max-width: 1440px; margin-inline: auto; padding-inline: var(--gutter); }
+.section { padding-top: var(--gap-section); }
+.lede { max-width: 54ch; margin-top: 22px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border-radius: 10px; font-weight: 600; font-size: 1rem; text-decoration: none; white-space: nowrap; transition: background-color .12s, transform .12s; }
+.btn:active { transform: translateY(1px); }
+.btn-act { background: var(--act); color: #140800; }
+.btn-act:hover { background: var(--act-hover); }
+.btn-plain { color: var(--text); background: rgb(255 255 255 / .09); }
+.btn-plain:hover { background: rgb(255 255 255 / .16); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.nav { position: fixed; inset: 0 0 auto; z-index: 10; transition: background-color .2s; }
+.nav.stuck { background: rgb(0 0 0 / .86); backdrop-filter: blur(14px); }
+.nav .wrap { display: flex; align-items: center; gap: 32px; height: 72px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 500 1.3rem/1 var(--serif); color: var(--text); text-decoration: none; margin-right: auto; }
+.brand img { width: 30px; height: 30px; }
+.nav a:not(.btn, .brand) { font-size: .94rem; text-decoration: none; padding: 10px 0; }
+.nav a:not(.btn, .brand):hover { color: var(--text); }
+.nav .btn { min-height: 42px; padding: 0 18px; font-size: .94rem; }
+
+.hero { position: relative; height: 100svh; min-height: 660px; max-height: 1000px; overflow: hidden; }
+.hero-scene { --w: min(96vw, 1500px, 154svh); position: absolute; width: var(--w); left: calc(72vw - var(--w) / 2); top: 50%; translate: 0 -50%; mask-image: linear-gradient(90deg, transparent 8%, #000 27%), linear-gradient(transparent .5%, #000 8%, #000 97%, transparent); mask-composite: intersect; }
+.hero-scene img { width: 100%; height: auto; mask-image: radial-gradient(circle at 50% 50.2%, #000 calc(var(--reveal) - 22%), transparent var(--reveal)); animation: reveal 2.1s .15s var(--ease) backwards; }
+@keyframes reveal { from { --reveal: 0%; } to { --reveal: 110%; } }
+.hero .wrap { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-top: 40px; }
+.hero h1 { max-width: 9em; width: min(100%, 43vw); }
+.hero .lede { max-width: 29em; width: min(100%, 35vw); margin-block: 28px 34px; }
+.fine { font-size: .88rem; color: var(--faint); }
+.hero .fine { margin-top: 20px; max-width: 30em; }
+
+.crop { position: relative; overflow: hidden; aspect-ratio: var(--cw) / var(--ch); }
+.crop img { position: absolute; width: calc(1920 / var(--cw) * 100%); height: auto; aspect-ratio: 1920 / 1200; left: calc(var(--cx) / var(--cw) * -100%); top: calc(var(--cy) / var(--ch) * -100%); max-width: none; }
+
+.read { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 56px; padding: 0; list-style: none; }
+.read canvas { width: calc(100% + 32px); height: 170px; margin-left: -32px; }
+.read h3 { margin-top: 14px; }
+.read p { margin-top: 8px; font-size: 1rem; }
+
+.demo { display: grid; grid-template-columns: minmax(0, 960px) minmax(220px, 1fr); gap: 40px; margin-top: 52px; align-items: center; }
+.demo video { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 14px; background: #000; box-shadow: 0 0 0 1px var(--line); }
+.chapters { list-style: none; padding: 0; }
+.chapters button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 3.4em 1fr; width: 100%; min-height: 52px; align-items: center; padding: 10px 14px; border-radius: 10px; cursor: pointer; color: var(--faint); font-size: 1rem; line-height: 1.4; transition: color .12s, background-color .12s; }
+.chapters button:hover { color: var(--text); background: rgb(255 255 255 / .06); }
+.chapters button[aria-current="true"] { color: var(--text); background: rgb(255 255 255 / .1); }
+.chapters button:focus-visible { outline: 2px solid var(--act); outline-offset: 2px; }
+.chapters time { font-variant-numeric: tabular-nums; }
+.demo-note { margin-top: 18px; }
+
+.answer { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+.answer .crop { margin-left: calc(var(--gutter) * -.6); mask-image: linear-gradient(90deg, transparent, #000 16%), linear-gradient(transparent, #000 12%, #000 94%, transparent); mask-composite: intersect; }
+.keys { margin-top: 36px; }
+.keys div { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 13px 0; border-top: 1px solid var(--line); }
+.keys dd { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+.chat { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+.chat .crop { border-radius: 14px; }
+.chat-points { margin-top: 36px; display: grid; gap: 26px; }
+.chat-points p { margin-top: 5px; font-size: 1rem; }
+
+.cost { margin-top: 60px; }
+.cost-row { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 32px; align-items: center; padding: 6px 0; }
+.cost-row h3 { font-size: 1.55rem; }
+.cost-row p { font-size: .98rem; line-height: 1.5; margin-top: 4px; }
+.track { position: relative; height: 124px; }
+.track canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cost-row > div:first-child { position: relative; z-index: 1; }
+.track-label { position: absolute; top: 50%; translate: 0 -50%; left: calc(44px + (100% - 234px) * var(--v) + 18px); color: var(--text); white-space: nowrap; line-height: 1.35; font-size: .96rem; }
+.track-label b { display: block; font: 400 1.7rem/1.2 var(--serif); letter-spacing: -.015em; }
+.cost-note { margin-top: 36px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px clamp(32px, 5vw, 80px); max-width: 1000px; }
+
+.adopt { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
+.providers { font: 400 clamp(1.35rem, 2.05vw, 1.85rem)/1.55 var(--serif); color: var(--text); letter-spacing: -.01em; }
+.providers + p { margin-top: 24px; }
+.more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px 48px; margin-top: clamp(64px, 7vw, 96px); padding-top: 44px; border-top: 1px solid var(--line); }
+.more p { margin-top: 8px; font-size: 1rem; }
+
+.end { padding-block: clamp(120px, 15vw, 210px) clamp(96px, 11vw, 150px); display: grid; justify-items: center; text-align: center; }
+.end img { width: 136px; height: 136px; margin-bottom: 30px; mask-image: radial-gradient(closest-side, #000 62%, transparent 98%); }
+.end .lede { margin-bottom: 34px; }
+.end .actions { justify-content: center; }
+.install { margin-top: 44px; display: grid; gap: 6px; max-width: 62ch; }
+code { font: 400 .92em var(--mono); color: var(--text); }
+
+footer { border-top: 1px solid var(--line); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-block: 28px; font-size: .9rem; color: var(--faint); }
+footer nav { display: flex; gap: 24px; }
+
+@media (max-width: 1100px) {
+  .demo { grid-template-columns: 1fr; gap: 20px; }
+  .chapters { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .read { grid-template-columns: 1fr 1fr; gap: 48px 32px; }
+}
+
+@media (max-width: 900px) {
+  body { font-size: 16.5px; }
+  .nav .wrap { height: 64px; gap: 20px; }
+  .nav a:not(.btn, .brand) { display: none; }
+  .hero { height: auto; min-height: 0; max-height: none; padding-top: 104px; }
+  .hero .wrap { height: auto; padding-top: 0; }
+  .hero h1, .hero .lede { width: 100%; }
+  .hero-scene { --w: max(214vw, 560px); position: relative; left: calc(50vw - var(--w) / 2); top: 0; translate: none; margin-top: -4vw; aspect-ratio: 1920 / 1010; overflow: hidden; mask-image: linear-gradient(transparent 1%, #000 9%, #000 92%, transparent); }
+  .answer, .chat, .adopt { grid-template-columns: 1fr; }
+  .answer .crop { margin-inline: calc(var(--gutter) * -.6) calc(var(--gutter) * -.5); }
+  .more { grid-template-columns: 1fr 1fr; gap: 36px 32px; }
+  .cost-row { grid-template-columns: 1fr; gap: 0; padding: 14px 0; }
+  .track { height: 96px; }
+}
+
+@media (max-width: 560px) {
+  .answer .crop { --cx: 690 !important; --cw: 890 !important; --cy: 400 !important; --ch: 540 !important; }
+  .read { gap: 36px 20px; }
+  .read h3 { margin-top: 10px; font-size: 1.15rem; }
+  .read p { font-size: .95rem; line-height: 1.5; }
+  .chapters, .more, .cost-note { grid-template-columns: 1fr; }
+  .track-label { left: calc(26px + (100% - 146px) * var(--v) + 12px); font-size: .88rem; }
+  .track-label b { font-size: 1.35rem; }
+  .hero .btn { flex: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero-scene img { animation: none; }
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="product/icon.png" alt="" width="30" height="30">Nova</a>
+    <a href="#demo">Demo</a>
+    <a href="#savings">Savings</a>
+    <a href="#providers">Providers</a>
+    <a href="https://github.com/joezhuo2/nova">GitHub</a>
+    <a class="btn btn-plain" href="https://github.com/joezhuo2/nova/releases/latest">Download</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap">
+      <h1>Run a dozen agents.<br>See the one that needs you.</h1>
+      <p class="lede">Nova is a native desktop app that puts your coding agents in one window. Each agent is a strand of light, and its tip glows amber when it is waiting for your answer.</p>
+      <div class="actions">
+        <a class="btn btn-act" href="https://github.com/joezhuo2/nova/releases/latest">Download Nova</a>
+        <a class="btn btn-plain" href="#demo">Watch the demo</a>
+      </div>
+      <p class="fine">For Windows, macOS on Apple silicon and Linux x64. Open source under MIT.</p>
+    </div>
+    <div class="hero-scene"><img src="product/constellation.webp" width="1920" height="1200" alt="Nova's Orbit scene: strands of light for twelve agents in four project folders, one glowing amber, one glowing red, with the control bar below"></div>
+  </section>
+
+  <section class="section wrap" id="read">
+    <h2>Read them all at a glance</h2>
+    <p class="lede">In a row of terminals, every tab looks the same until you open it. In Nova, every strand tells you what its agent is doing. This is the key.</p>
+    <ul class="read">
+      <li>
+        <canvas data-key="amber" aria-hidden="true"></canvas>
+        <h3>Amber needs you</h3>
+        <p>A permission, a question or a plan to approve.</p>
+      </li>
+      <li>
+        <canvas data-key="red" aria-hidden="true"></canvas>
+        <h3>Red has failed</h3>
+        <p>The agent stopped with an error.</p>
+      </li>
+      <li>
+        <canvas data-key="model" aria-hidden="true"></canvas>
+        <h3>Colour is the model</h3>
+        <p>Fable gold, Opus orange, Sonnet blue, Haiku white. Change any of them.</p>
+      </li>
+      <li>
+        <canvas data-key="length" aria-hidden="true"></canvas>
+        <h3>Length is the context</h3>
+        <p>The longer the strand, the more of its window an agent has used.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section wrap" id="demo">
+    <h2>Watch 36 seconds of it</h2>
+    <div class="demo">
+      <video src="product/demo.mp4" width="960" height="540" muted loop playsinline controls preload="metadata" aria-label="Screen recording of Nova: zooming into the strands, opening a chat, using its menu, and answering permission requests"></video>
+      <ol class="chapters">
+        <li><button type="button" data-t="0"><time>0:00</time>Fly in to the strands</button></li>
+        <li><button type="button" data-t="5.5"><time>0:05</time>Hover one for its status</button></li>
+        <li><button type="button" data-t="8.5"><time>0:08</time>Open its chat and tool calls</button></li>
+        <li><button type="button" data-t="17"><time>0:17</time>Find diff, Git and CI in the menu</button></li>
+        <li><button type="button" data-t="20.5"><time>0:20</time>Answer permission requests</button></li>
+        <li><button type="button" data-t="29.5"><time>0:29</time>Pull back to see them all</button></li>
+      </ol>
+    </div>
+    <p class="fine demo-note">The recording and screenshots show the real app with the placeholder agents from <code>nova --demo</code>.</p>
+  </section>
+
+  <section class="section wrap answer">
+    <div class="crop" style="--cx:530;--cy:370;--cw:1040;--ch:570"><img src="product/card.webp" alt="A card over the strands: Review the auth middleware needs permission to run the test suite, with Allow and Deny buttons" loading="lazy"></div>
+    <div>
+      <h2>Say yes without hunting for the terminal</h2>
+      <p class="lede">Hover a strand to see what the agent wants to run, then allow or deny it on the spot. On Windows, the notification has the same two buttons, so you can answer while Nova is hidden in the tray.</p>
+      <dl class="keys">
+        <div><dt>Go to the next agent that needs you</dt><dd><kbd>Alt+U</kbd></dd></div>
+        <div><dt>Allow or deny</dt><dd><kbd>Ctrl+Y</kbd><kbd>Ctrl+N</kbd></dd></div>
+        <div><dt>Start a chat from any app</dt><dd><kbd>Ctrl+Alt+Space</kbd></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section wrap chat">
+    <div>
+      <h2>Open a strand and finish the job</h2>
+      <div class="chat-points">
+        <div><h3>Review hunk by hunk</h3><p>Accept or reject each part of a pending edit. Click a line to comment, then send your comments to the agent.</p></div>
+        <div><h3>Stay in the chat</h3><p>Files, diffs and a terminal sit beside the messages. On Windows, so does a live preview of your dev server.</p></div>
+        <div><h3>Let the pull request land</h3><p>Nova can send failing CI back to the agent, pass on review comments, and merge once the checks are green.</p></div>
+      </div>
+    </div>
+    <div class="crop" style="--cx:320;--cy:117;--cw:1280;--ch:938"><img src="product/chat.webp" alt="A chat in Nova titled Add rate limiting to the API, with a formatted reply, a Rust code block, a table and a stats row" loading="lazy"></div>
+  </section>
+
+  <section class="section wrap" id="savings">
+    <h2>Spend a third less on the same work</h2>
+    <p class="lede">More agents means more tokens. Pick a mode when you start a chat, and the agent reads less, takes fewer steps and replies shorter.</p>
+    <div class="cost">
+      <div class="cost-row">
+        <div><h3>No mode</h3><p>Quality 97.3%</p></div>
+        <div class="track" style="--v:1"><canvas data-v="1" data-c="150,156,168" aria-hidden="true"></canvas><div class="track-label"><b>Full cost</b>the baseline</div></div>
+      </div>
+      <div class="cost-row">
+        <div><h3>Eco</h3><p>Quality 98.1%<br>For everyday work</p></div>
+        <div class="track" style="--v:.67"><canvas data-v=".67" data-c="255,196,84" aria-hidden="true"></canvas><div class="track-label"><b>33% less cost</b>42% less time</div></div>
+      </div>
+      <div class="cost-row">
+        <div><h3>Feather</h3><p>Quality 96.3%<br>For small, clear tasks</p></div>
+        <div class="track" style="--v:.43"><canvas data-v=".43" data-c="255,196,84" aria-hidden="true"></canvas><div class="track-label"><b>57% less cost</b>64% less time</div></div>
+      </div>
+    </div>
+    <div class="cost-note fine">
+      <p>Strand length shows cost. Measured on nine coding tasks with Claude models, 63 runs each way per mode. Eco’s higher score is within normal variation, so read it as no loss. Savings on other providers are not measured.</p>
+      <p>Use no mode for security reviews and changes that are hard to undo. Both modes check their work less.</p>
+    </div>
+  </section>
+
+  <section class="section wrap" id="providers">
+    <div class="adopt">
+      <div>
+        <h2>The agents you already run are already in it</h2>
+        <p class="lede">Claude Code sessions you start in a terminal show up in Nova as strands. Watch them while they run. Once one is idle, send it a message to carry on inside Nova. That forks the session, so the original transcript stays untouched.</p>
+      </div>
+      <div>
+        <p class="providers">Claude Code, Codex, Gemini, GitHub Copilot, opencode, Kiro, Qwen, Antigravity, Grok, and local models through Ollama or your own server.</p>
+        <p>Each provider runs through its own CLI and sign-in. When a chat nears its context limit, hand it to another model with a summary of the work so far.</p>
+      </div>
+    </div>
+    <div class="more">
+      <div><h3>One chat to run the others</h3><p>Give a project’s coordinator the goal. It splits the work into threads, reviews them and tells you when one needs you.</p></div>
+      <div><h3>Agents on other machines</h3><p>On Windows, run Claude chats on an SSH host or a WSL distro, with their files, diffs and terminal.</p></div>
+      <div><h3>Your limits, in view</h3><p>Rings on the bar show the 5-hour and weekly windows filling, with the time until each one resets.</p></div>
+      <div><h3>Away from your desk</h3><p>Continue a Claude chat from your phone, or schedule a prompt to start a new agent every morning.</p></div>
+      <div><h3>No space theme required</h3><p>Console is the same app as a flat window with a session list and split panes. Press <kbd>Alt+Shift+O</kbd> to switch live.</p></div>
+      <div><h3>Native and private</h3><p>Written in Rust and drawn on the GPU. Nova talks to the agent CLIs on your PC and keeps no session data of its own.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap end">
+    <img src="product/icon.png" alt="" width="136" height="136" loading="lazy">
+    <h2>Put your terminals in orbit</h2>
+    <p class="lede">Install Nova, start an agent, and close the window. It keeps working while Nova waits in the tray.</p>
+    <div class="actions">
+      <a class="btn btn-act" href="https://github.com/joezhuo2/nova/releases/latest">Download Nova</a>
+      <a class="btn btn-plain" href="https://github.com/joezhuo2/nova">View the source</a>
+    </div>
+    <div class="install fine">
+      <p>Nova drives the Claude Code CLI. If it is missing or signed out, Nova installs it and signs you in on first start.</p>
+      <p>On macOS and Linux, unpack the <code>.tar.gz</code> and run <code>./nova</code>. There is no tray there, and <a href="https://github.com/joezhuo2/nova/blob/HEAD/docs/macos-linux.md">a few features are Windows only</a>.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Nova is open source under the MIT license.</p>
+    <nav aria-label="Footer">
+      <a href="https://github.com/joezhuo2/nova">GitHub</a>
+      <a href="https://github.com/joezhuo2/nova/releases">Releases</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+const nav = document.querySelector('.nav');
+const onScroll = () => nav.classList.toggle('stuck', scrollY > 24);
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+const video = document.querySelector('.demo video');
+const chapters = [...document.querySelectorAll('.chapters button')];
+let userPaused = false;
+let autoPausing = false;
+const play = () => video.play().catch(() => {});
+new IntersectionObserver(([e]) => {
+  if (e.isIntersecting) {
+    if (!calm.matches && !userPaused) play();
+  } else if (!video.paused) {
+    autoPausing = true;
+    video.pause();
+  }
+}, { threshold: .4 }).observe(video);
+video.addEventListener('pause', () => {
+  if (!autoPausing) userPaused = true;
+  autoPausing = false;
+});
+video.addEventListener('play', () => { userPaused = false; });
+video.addEventListener('timeupdate', () => {
+  const now = chapters.findLast(b => video.currentTime >= +b.dataset.t - .05);
+  chapters.forEach(b => b.setAttribute('aria-current', b === now));
+});
+chapters.forEach(b => b.addEventListener('click', () => {
+  video.currentTime = +b.dataset.t;
+  play();
+}));
+
+const GOLD = '255,211,107', OPUS = '255,138,60', SONNET = '156,196,255', HAIKU = '234,244,255';
+const AMBER = '255,200,87', RED = '255,62,52';
+const KEYS = {
+  amber: [{ c: OPUS, to: [.76, .36], tip: AMBER }],
+  red: [{ c: SONNET, to: [.76, .36], tip: RED }],
+  model: [{ c: GOLD, to: [.92, .14] }, { c: OPUS, to: [.98, .38] }, { c: SONNET, to: [.98, .64] }, { c: HAIKU, to: [.92, .88] }],
+  length: [{ c: GOLD, to: [.96, .12] }, { c: GOLD, to: [.7, .62] }, { c: GOLD, to: [.42, .94] }],
+};
+
+const strands = [...document.querySelectorAll('canvas')].map((el, i) => ({
+  el, i, ctx: el.getContext('2d'), v: +el.dataset.v, c: el.dataset.c, key: KEYS[el.dataset.key], grow: calm.matches ? 1 : 0, start: 0, seen: false,
+}));
+
+function glow(ctx, x, y, r, stops) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  stops.forEach(([at, colour]) => g.addColorStop(at, colour));
+  ctx.fillStyle = g;
+  ctx.fillRect(x - r, y - r, r * 2, r * 2);
+}
+
+function drawBundle(ctx, x0, y0, x1, y1, c, t, seed, tip, pulse) {
+  const len = Math.hypot(x1 - x0, y1 - y0);
+  if (len < 2) return;
+  ctx.save();
+  ctx.translate(x0, y0);
+  ctx.rotate(Math.atan2(y1 - y0, x1 - x0));
+  const fade = ctx.createLinearGradient(0, 0, len, 0);
+  fade.addColorStop(0, 'rgba(255,255,255,1)');
+  fade.addColorStop(Math.min(.3, 70 / len), `rgba(${c},.95)`);
+  if (tip) {
+    fade.addColorStop(.72, `rgba(${c},.85)`);
+    fade.addColorStop(.86, `rgba(${tip},1)`);
+    fade.addColorStop(.94, 'rgba(255,250,235,.95)');
+    fade.addColorStop(1, `rgba(${tip},0)`);
+  } else {
+    fade.addColorStop(1 - Math.min(.3, 70 / len), `rgba(${c},.85)`);
+    fade.addColorStop(1, `rgba(${c},0)`);
+  }
+  const bow = Math.sin(t * .4 + seed * 1.7) * 3 + (seed % 2 ? 6 : -6);
+  const curve = (k, u) => bow * Math.sin(u * Math.PI) + k * (.7 + 1.7 * u * u) + Math.sin(u * 5 + k * 1.3 + t * .5) * 5 * u * (1 - u);
+  ctx.strokeStyle = fade;
+  for (const [width, alpha] of [[14, .035], [5, .09], [1.4, .85]]) {
+    ctx.lineWidth = width;
+    ctx.globalAlpha = alpha;
+    for (let k = -3; k <= 3; k++) {
+      ctx.beginPath();
+      for (let p = 0; p <= 40; p++) ctx[p ? 'lineTo' : 'moveTo'](len * (1 - (k * k * 3 % 7) * .008) * p / 40, curve(k, p / 40));
+      ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+  if (tip) {
+    const a = calm.matches ? 1 : .8 + .2 * Math.sin(t * 2.4);
+    glow(ctx, len * .92, curve(0, .92), 52, [[0, `rgba(${tip},${.8 * a})`], [.16, `rgba(${tip},${.46 * a})`], [.36, `rgba(${tip},${.2 * a})`], [.6, `rgba(${tip},${.07 * a})`], [.82, `rgba(${tip},${.015 * a})`], [1, `rgba(${tip},0)`]]);
+  }
+  const u = (t * .22 + seed * .37) % 1.5;
+  if (pulse && u < 1) {
+    const a = Math.sin(u * Math.PI);
+    ctx.translate(len * u, curve(0, u));
+    ctx.scale(1, .32);
+    glow(ctx, 0, 0, 30, [[0, `rgba(255,255,255,${.85 * a})`], [.3, `rgba(${c},${.35 * a})`], [1, `rgba(${c},0)`]]);
+  }
+  ctx.restore();
+}
+
+function drawStrand(s, t) {
+  const { el, ctx } = s;
+  const w = el.clientWidth, h = el.clientHeight, dpr = Math.min(devicePixelRatio, 2);
+  if (el.width !== Math.round(w * dpr) || el.height !== Math.round(h * dpr)) {
+    el.width = Math.round(w * dpr);
+    el.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.globalCompositeOperation = 'lighter';
+  const small = innerWidth <= 560;
+  const pulse = !calm.matches && s.grow === 1;
+  const x0 = small ? 26 : 44;
+  const y0 = s.key ? h * .74 : h / 2;
+  if (s.key) {
+    s.key.forEach(({ c, to, tip }, n) => {
+      const x1 = x0 + (w * to[0] - x0) * s.grow, y1 = y0 + (h * to[1] - y0) * s.grow;
+      drawBundle(ctx, x0, y0, x1, y1, c, t, s.i + n, tip, pulse && !tip);
+    });
+  } else {
+    drawBundle(ctx, x0, y0, x0 + (w - (small ? 146 : 234)) * s.v * s.grow, y0, s.c, t, s.i, null, pulse);
+  }
+  const r = small ? 26 : 42;
+  glow(ctx, x0, y0, r, [[0, 'rgba(255,255,255,1)'], [.14, 'rgba(255,238,220,.95)'], [.32, 'rgba(255,122,26,.34)'], [.6, 'rgba(255,122,26,.09)'], [1, 'rgba(255,122,26,0)']]);
+}
+
+let raf = 0;
+function frame(ms) {
+  raf = 0;
+  const live = strands.filter(s => s.seen);
+  for (const s of live) {
+    if (s.grow < 1) {
+      s.start ||= ms + s.i % 4 * 140;
+      const p = Math.min(1, Math.max(0, (ms - s.start) / 1300));
+      s.grow = calm.matches ? 1 : 1 - (1 - p) ** 4;
+    }
+    drawStrand(s, calm.matches ? 0 : ms / 1000);
+  }
+  if (live.length && !calm.matches) raf = requestAnimationFrame(frame);
+}
+const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
+const watcher = new IntersectionObserver(entries => {
+  for (const e of entries) strands.find(s => s.el === e.target).seen = e.isIntersecting;
+  wake();
+}, { threshold: .15 });
+strands.forEach(s => watcher.observe(s.el));
+addEventListener('resize', wake);
+</script>
+</body>
+</html>

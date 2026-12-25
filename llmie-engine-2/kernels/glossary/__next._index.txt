@@ -1,0 +1,34 @@
+1:"$Sreact.fragment"
+2:"static/chunks/8500-63a4afbeacab3b52.js"
+3:"static/chunks/2271-107d4263eeb15e32.js"
+4:"static/chunks/5213-f18884d06aa64318.js"
+5:"static/chunks/5829-b4b827eed139ac45.js"
+6:"static/chunks/3115-c72cf5c3376dcf32.js"
+7:"static/chunks/4676-08e6d17d17fd8723.js"
+8:"static/chunks/app/layout-a3789fddc4e91c75.js"
+9:I[70460,["8500","$2","2271","$3","5213","$4","5829","$5","3115","$6","4676","$7","7177","$8"],"ThemeProvider"]
+b:I[836,["8500","$2","2271","$3","5213","$4","5829","$5","3115","$6","4676","$7","7177","$8"],"IntroLoader"]
+c:I[611,["8500","$2","2271","$3","5213","$4","5829","$5","3115","$6","4676","$7","7177","$8"],"ScrollToTop"]
+d:I[41543,["8500","$2","2271","$3","5213","$4","5829","$5","3115","$6","4676","$7","7177","$8"],"SmoothScroll"]
+e:I[20924,["8500","$2","2271","$3","5213","$4","5829","$5","3115","$6","4676","$7","7177","$8"],"TopBar"]
+f:"static/chunks/8375-0828aa91e36396b1.js"
+10:"static/chunks/2387-f37cee16582dd9d1.js"
+11:"static/chunks/8060-71c2698f819c2934.js"
+12:"static/chunks/5390-de32ff82935910c9.js"
+13:"static/chunks/4531-a2512b98520c9e04.js"
+14:"static/chunks/app/page-981a8cd47129fad1.js"
+15:I[24676,["8500","$2","2271","$3","5213","$4","8375","$f","3115","$6","4676","$7","2387","$10","8060","$11","5390","$12","4531","$13","8974","$14"],"GlossProvider"]
+16:I[57121,[],""]
+17:I[74581,[],""]
+18:"static/chunks/app/(content)/kernels/glossary/page-bf223ae1c14e3bdf.js"
+19:I[18015,["8500","$2","2293","$18"],"Scramble"]
+1a:I[98500,["8500","$2","2293","$18"],""]
+:HL["/_next/static/css/5eaacdc18081949f.css","style"]
+a:["$","style",null,{"children":".intro-loader { display: none; }"}]
+1c:X
+0:{"t":{"t":{"s":"","h":24,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/5eaacdc18081949f.css","precedence":"next"}]],["$","html",null,{"lang":"en","suppressHydrationWarning":true,"style":{"background":"var(--bg, #191813)"},"className":"__variable_7c7bf3 __variable_eb6a5a __variable_223c39","children":["$","body",null,{"suppressHydrationWarning":true,"className":"flex min-h-dvh flex-col bg-bg text-text","children":["$","$L9",null,{"attribute":"data-theme","defaultTheme":"dark","enableSystem":false,"disableTransitionOnChange":true,"children":[["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(() => {\n  const root = document.documentElement;\n  try { if (sessionStorage.opened) root.dataset.opened = \"\"; sessionStorage.opened = 1; } catch {}\n  const on = [\"pointerdown\", \"wheel\", \"keydown\", \"touchstart\"];\n  const end = () => { document.getAnimations().forEach((a) => [\"open-fall\", \"roll-in\"].includes(a.animationName) && a.finish()); done(); };\n  const done = () => { root.dataset.opened = \"\"; on.forEach((e) => removeEventListener(e, end)); };\n  on.forEach((e) => addEventListener(e, end, { passive: true }));\n  setTimeout(done, 2500);\n})()"}}],["$","noscript",null,{"children":"$a"}],["$","a",null,{"href":"#content","className":"sr-only z-50 rounded border border-border bg-surface px-3 py-2 tabular-nums text-sm text-accent focus:not-sr-only focus:fixed focus:left-4 focus:top-2","children":"skip to content"}],["$","$Lb",null,{}],["$","$Lc",null,{}],["$","$Ld",null,{}],["$","$Le",null,{}],["$","main",null,{"id":"content","tabIndex":-1,"className":"flex-1 scroll-mt-12","children":["$","$L15",null,{"children":["$","$L16",null,{"parallelRouterKey":"children","template":["$","$L17",null,{}],"notFound":[["$","div",null,{"className":"mx-auto w-full max-w-5xl space-y-6 px-4 py-20 sm:px-6","children":[["$","div",null,{"className":"tabular-nums text-xs text-muted","children":"error 404"}],["$","h1",null,{"className":"font-serif text-4xl leading-tight sm:text-5xl","children":["$","$L19",null,{"text":"page not found","durationMs":1600}]}],["$","p",null,{"className":"max-w-2xl text-muted","children":"Nothing is served at this address. It may have moved when the site was reorganized."}],["$","ul",null,{"className":"flex flex-wrap gap-x-6 gap-y-2 tabular-nums text-sm","children":[["$","li","/",{"children":["$","$L1a",null,{"href":"/","className":"link-underline text-accent","children":"overview"}]}],["$","li","/results",{"children":["$","$L1a",null,{"href":"/results","className":"link-underline text-accent","children":"results"}]}],["$","li","/kernels",{"children":["$","$L1a",null,{"href":"/kernels","className":"link-underline text-accent","children":"kernels"}]}],["$","li","/dashboard",{"children":["$","$L1a",null,{"href":"/dashboard","className":"link-underline text-accent","children":"dashboard"}]}]]}]]}],[]]}]}]}],["$","footer",null,{"className":"mx-auto w-full max-w-5xl border-t border-border px-4 py-6 tabular-nums text-xs text-muted sm:px-6","children":["measured on ","NVIDIA GeForce RTX 5060 Laptop GPU"," · commit ","1b3ea87d"," ·"," ","2026-12-21",["$","span",null,{"hidden":true,"children":[" · ",["$","$L1a",null,{"href":"/every-byte","className":"link-underline","children":"read the kernels as Every Byte, a 3D book"}]," · ",["$","$L1a",null,{"href":"/kernels/short-path","className":"link-underline","children":"if you have an hour: the one-hour path"}]]}]]}]]}]}]}]]}],"p":"$@1b","v":null,"s":"$1c"}}},"a":"$@1d","u":"$@1e","b":"Xf7tXrvZ_h6BVdha4Ev8h"}
+1c:300
+1e:true
+1c:C
+1d:0
+1b:"$undefined"

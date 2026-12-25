@@ -1,0 +1,62 @@
+1:"$Sreact.fragment"
+2:"static/chunks/8500-63a4afbeacab3b52.js"
+3:"static/chunks/2271-107d4263eeb15e32.js"
+4:"static/chunks/5213-f18884d06aa64318.js"
+5:"static/chunks/5829-b4b827eed139ac45.js"
+6:"static/chunks/1657-b176a6a8c5fabe38.js"
+7:"static/chunks/4676-08e6d17d17fd8723.js"
+8:"static/chunks/app/layout-af68f81d56225966.js"
+9:I[70460,["8500","$2","2271","$3","5213","$4","5829","$5","1657","$6","4676","$7","7177","$8"],"ThemeProvider"]
+b:I[836,["8500","$2","2271","$3","5213","$4","5829","$5","1657","$6","4676","$7","7177","$8"],"IntroLoader"]
+c:I[611,["8500","$2","2271","$3","5213","$4","5829","$5","1657","$6","4676","$7","7177","$8"],"ScrollToTop"]
+d:I[41543,["8500","$2","2271","$3","5213","$4","5829","$5","1657","$6","4676","$7","7177","$8"],"SmoothScroll"]
+e:I[20924,["8500","$2","2271","$3","5213","$4","5829","$5","1657","$6","4676","$7","7177","$8"],"TopBar"]
+f:"static/chunks/2387-f37cee16582dd9d1.js"
+10:"static/chunks/8060-71c2698f819c2934.js"
+11:"static/chunks/2244-a1fa7f3989728852.js"
+12:"static/chunks/4531-d1b4733a9dcb4ca8.js"
+13:"static/chunks/3168-4bbcc89eb69baf07.js"
+14:"static/chunks/app/page-bbbd7fb43840839c.js"
+15:I[24676,["8500","$2","2271","$3","5213","$4","1657","$6","4676","$7","2387","$f","8060","$10","2244","$11","4531","$12","3168","$13","8974","$14"],"GlossProvider"]
+16:I[57121,[],""]
+17:I[74581,[],""]
+18:"static/chunks/740-cd4005e4a1603a72.js"
+19:"static/chunks/2171-150365fc7f8f61ac.js"
+1a:"static/chunks/2582-9e814354d66f730a.js"
+1b:"static/chunks/app/(content)/dashboard/page-8dd42a69fab7975e.js"
+1c:I[18015,["740","$18","2271","$3","2171","$19","1657","$6","2582","$1a","5486","$1b"],"Scramble"]
+1d:I[98500,["8500","$2","2271","$3","5213","$4","5829","$5","1657","$6","4676","$7","7177","$8"],""]
+26:I[52582,["740","$18","2271","$3","2171","$19","1657","$6","2582","$1a","5486","$1b"],"Dashboard"]
+27:I[90484,[],"OutletBoundary"]
+28:"$Sreact.suspense"
+2b:"ViewportBoundary"
+2c:I[90484,[],"$2b"]
+2d:"MetadataBoundary"
+2e:I[90484,[],"$2d"]
+:HL["/_next/static/css/fda4a83e88c2292e.css","style"]
+a:["$","style",null,{"children":".intro-loader { display: none; }"}]
+1f:X
+24:X
+24:C
+25:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","div",null,{"className":"space-y-4","children":[["$","header",null,{"className":"space-y-2","children":[["$","h1",null,{"className":"font-serif text-4xl leading-tight sm:text-5xl","children":["$","$L1c",null,{"text":"dashboard","durationMs":1600}]}],["$","p",null,{"className":"max-w-3xl text-muted","children":"The engine serving requests one scheduler step at a time: who ran, which KV blocks they held, what they wrote."}]]}],["$","$L26",null,{"label":"2026-11-22 on RTX 5060 Laptop GPU, commit 828a30b8: 24 chat requests at 4/s, max batch 16, 8 reached, CUDA Graphs, prefix cache"}]]}],null,["$","$L27",null,{"children":["$","$28",null,{"name":"Next.MetadataOutlet","children":"$@29"}]}]]}],"p":"$@2a","v":null,"s":"$1f"}}]]
+22:[["children",{"s":"dashboard","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L16",null,{"parallelRouterKey":"children","template":["$","$L17",null,{}]}]]}],"p":"$@23","v":"$24","s":"$1f"},"c":"$Q25"}]]
+20:[["children",{"s":"(content)","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","div",null,{"className":"mx-auto w-full max-w-5xl px-4 py-10 sm:px-6","children":["$","$L16",null,{"parallelRouterKey":"children","template":["$","$L17",null,{}]}]}]]}],"p":"$@21","v":null,"s":"$1f"},"c":"$Q22"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/fda4a83e88c2292e.css","precedence":"next"}]],["$","html",null,{"lang":"en","suppressHydrationWarning":true,"className":"__variable_7c7bf3 __variable_eb6a5a __variable_223c39","children":["$","body",null,{"suppressHydrationWarning":true,"className":"flex min-h-dvh flex-col bg-bg text-text","children":["$","$L9",null,{"attribute":"data-theme","defaultTheme":"dark","enableSystem":false,"disableTransitionOnChange":true,"children":[["$","noscript",null,{"children":"$a"}],["$","a",null,{"href":"#content","className":"sr-only z-50 rounded border border-border bg-surface px-3 py-2 tabular-nums text-sm text-accent focus:not-sr-only focus:fixed focus:left-4 focus:top-2","children":"skip to content"}],["$","$Lb",null,{}],["$","$Lc",null,{}],["$","$Ld",null,{}],["$","$Le",null,{}],["$","main",null,{"id":"content","tabIndex":-1,"className":"flex-1 scroll-mt-12","children":["$","$L15",null,{"children":["$","$L16",null,{"parallelRouterKey":"children","template":["$","$L17",null,{}],"notFound":[["$","div",null,{"className":"mx-auto w-full max-w-5xl space-y-6 px-4 py-20 sm:px-6","children":[["$","div",null,{"className":"tabular-nums text-xs text-muted","children":"error 404"}],["$","h1",null,{"className":"font-serif text-4xl leading-tight sm:text-5xl","children":["$","$L1c",null,{"text":"page not found","durationMs":1600}]}],["$","p",null,{"className":"max-w-2xl text-muted","children":"Nothing is served at this address. It may have moved when the site was reorganized."}],["$","ul",null,{"className":"flex flex-wrap gap-x-6 gap-y-2 tabular-nums text-sm","children":[["$","li","/",{"children":["$","$L1d",null,{"href":"/","className":"link-underline text-accent","children":"overview"}]}],["$","li","/results",{"children":["$","$L1d",null,{"href":"/results","className":"link-underline text-accent","children":"results"}]}],["$","li","/kernels",{"children":["$","$L1d",null,{"href":"/kernels","className":"link-underline text-accent","children":"kernels"}]}],["$","li","/dashboard",{"children":["$","$L1d",null,{"href":"/dashboard","className":"link-underline text-accent","children":"dashboard"}]}]]}]]}],[]]}]}]}],["$","footer",null,{"className":"mx-auto w-full max-w-5xl border-t border-border px-4 py-6 tabular-nums text-xs text-muted sm:px-6","children":["measured on ","NVIDIA GeForce RTX 5060 Laptop GPU"," · commit ","1b3ea87d"," ·"," ","2026-12-21",["$","span",null,{"hidden":true,"children":[" · ",["$","$L1d",null,{"href":"/every-byte","className":"link-underline","children":"read the kernels as Every Byte, a 3D book"}]," · ",["$","$L1d",null,{"href":"/kernels/short-path","className":"link-underline","children":"if you have an hour: the one-hour path"}]]}]]}]]}]}]}]]}],"p":"$@1e","v":null,"s":"$1f"},"c":"$Q20"},"h":{"r":["$","$1","h",{"children":[null,["$","$L2c",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L2e",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$28",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"dashboard · llm-inference-engine"}],["$","meta","1",{"name":"description","content":"An inference engine for TinyLlama and Qwen2.5, written from scratch in C++ and CUDA: paged KV cache, continuous batching, CUDA Graphs."}],["$","meta","2",{"property":"og:title","content":"dashboard · llm-inference-engine"}],["$","meta","3",{"property":"og:description","content":"An inference engine for TinyLlama and Qwen2.5, written from scratch in C++ and CUDA: paged KV cache, continuous batching, CUDA Graphs."}],["$","meta","4",{"property":"og:site_name","content":"llm-inference-engine"}],["$","meta","5",{"property":"og:image","content":"http://localhost:3000/og/overview.png"}],["$","meta","6",{"property":"og:image:type","content":"image/png"}],["$","meta","7",{"property":"og:image:width","content":"1200"}],["$","meta","8",{"property":"og:image:height","content":"630"}],["$","meta","9",{"property":"og:image:alt","content":"llm-inference-engine: a TinyLlama inference engine in C++ and CUDA"}],["$","meta","10",{"property":"og:type","content":"website"}],["$","meta","11",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","12",{"name":"twitter:title","content":"dashboard · llm-inference-engine"}],["$","meta","13",{"name":"twitter:description","content":"An inference engine for TinyLlama and Qwen2.5, written from scratch in C++ and CUDA: paged KV cache, continuous batching, CUDA Graphs."}],"$L2f","$L30","$L31","$L32","$L33","$L34","$L35"]}]}],null]}],null]}],"p":"$@36","v":null,"s":"$1f"}},"a":"$@37","u":"$@38","b":"6eqVg1FcsIJbMcg3Ulww2"}
+39:I[86869,[],"IconMark"]
+29:null
+2f:["$","meta","14",{"name":"twitter:image","content":"http://localhost:3000/og/overview.png"}]
+30:["$","meta","15",{"name":"twitter:image:alt","content":"llm-inference-engine: a TinyLlama inference engine in C++ and CUDA"}]
+31:["$","meta","16",{"name":"twitter:image:type","content":"image/png"}]
+32:["$","meta","17",{"name":"twitter:image:width","content":"1200"}]
+33:["$","meta","18",{"name":"twitter:image:height","content":"630"}]
+34:["$","link","19",{"rel":"icon","href":"/icon.svg?823484df312909c3","type":"image/svg+xml","sizes":"any"}]
+35:["$","$L39","20",{}]
+1f:300
+38:true
+1f:C
+37:0
+23:"$undefined"
+21:"$undefined"
+1e:"$undefined"
+36:"$undefined"
+2a:"$undefined"

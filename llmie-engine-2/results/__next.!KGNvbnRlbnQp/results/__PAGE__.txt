@@ -1,0 +1,40 @@
+2:"$Sreact.fragment"
+3:I[57121,[],""]
+4:I[74581,[],""]
+b:"$Sreact.view_transition"
+c:"static/chunks/740-cd4005e4a1603a72.js"
+d:"static/chunks/8500-63a4afbeacab3b52.js"
+e:"static/chunks/2271-107d4263eeb15e32.js"
+f:"static/chunks/5213-f18884d06aa64318.js"
+10:"static/chunks/9163-fc62a055484ed487.js"
+11:"static/chunks/3115-c72cf5c3376dcf32.js"
+12:"static/chunks/4676-08e6d17d17fd8723.js"
+13:"static/chunks/2387-f37cee16582dd9d1.js"
+14:"static/chunks/5390-de32ff82935910c9.js"
+15:"static/chunks/app/(content)/results/page-2e0d7a27954a417c.js"
+16:I[18015,["740","$c","8500","$d","2271","$e","5213","$f","9163","$10","3115","$11","4676","$12","2387","$13","5390","$14","8928","$15"],"Scramble"]
+17:I[24676,["740","$c","8500","$d","2271","$e","5213","$f","9163","$10","3115","$11","4676","$12","2387","$13","5390","$14","8928","$15"],"Term"]
+18:I[27207,["740","$c","8500","$d","2271","$e","5213","$f","9163","$10","3115","$11","4676","$12","2387","$13","5390","$14","8928","$15"],"ResultsStory"]
+19:I[90484,[],"OutletBoundary"]
+1a:"$Sreact.suspense"
+1d:"ViewportBoundary"
+1e:I[90484,[],"$1d"]
+1f:"MetadataBoundary"
+20:I[90484,[],"$1f"]
+21:I[86869,[],"IconMark"]
+6:X
+9:X
+9:C
+a:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$2","c",{"children":[["$","$b",null,{"enter":{"nav-forward":"nav-forward","nav-back":"nav-back","default":"none"},"exit":"$a:0:1:d:r:props:children:0:props:enter","default":"none","children":["$","div",null,{"className":"space-y-20","children":[["$","header",null,{"className":"space-y-4","children":[["$","h1",null,{"className":"font-serif text-4xl leading-tight sm:text-5xl","children":["$","$L16",null,{"text":"results","durationMs":1600}]}],["$","p",null,{"className":"max-w-2xl text-muted","children":["What the engine measures on ","RTX 5060 Laptop GPU",", against HuggingFace transformers and ",["$","$L17",".2/.$1",{"k":"llamacpp","children":"llama.cpp"}],", under load against ",["$","$L17",".2/.$3",{"k":"vllm","children":"vLLM"}],", and in seven tests against ",["$","$L17",".2/.$5",{"k":"vllm","children":"vLLM"}]," and SGLang. Scroll through the steps; hover or focus a chart for its exact values. Every number is read from ",["$","code",".3",{"className":"font-mono text-text","children":"results/"}]," and"," ",["$","a",".6",{"href":"https://github.com/joezhuo2/LLM-Inference-Engine/blob/main/results.md","className":"link-underline text-accent","children":"results.md"}]," ","when the site is built."]}]]}],["$","$L18",null,{}]]}]}],null,["$","$L19",null,{"children":["$","$1a",null,{"name":"Next.MetadataOutlet","children":"$@1b"}]}]]}],"p":"$@1c","v":null,"s":"$6"}}]]
+7:[["children",{"s":"results","h":96,"d":{"r":["$","$2","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@8","v":"$9","s":"$6"},"c":"$Qa"}]]
+1:[["children",{"s":"(content)","h":64,"d":{"r":["$","$2","c",{"children":[null,["$","div",null,{"className":"mx-auto w-full max-w-5xl px-4 py-10 sm:px-6","children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]}]]}],"p":"$@5","v":null,"s":"$6"},"c":"$Q7"}]]
+0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L1e",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#191813"}]]}],["$","$L20",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1a",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"results · llm-inference-engine"}],["$","meta","1",{"name":"description","content":"Throughput, time per token, the decode step profile and the roofline of the engine against HuggingFace and llama.cpp, serving under load against vLLM, and seven tests against vLLM and SGLang, all measured on one laptop GPU."}],["$","meta","2",{"property":"og:title","content":"results · llm-inference-engine"}],["$","meta","3",{"property":"og:description","content":"Throughput, time per token, the decode step profile and the roofline of the engine against HuggingFace and llama.cpp, serving under load against vLLM, and seven tests against vLLM and SGLang, all measured on one laptop GPU."}],["$","meta","4",{"property":"og:site_name","content":"llm-inference-engine"}],["$","meta","5",{"property":"og:image","content":"http://localhost:3000/og/results.png"}],["$","meta","6",{"property":"og:image:type","content":"image/png"}],["$","meta","7",{"property":"og:image:width","content":"1200"}],["$","meta","8",{"property":"og:image:height","content":"630"}],["$","meta","9",{"property":"og:image:alt","content":"results: the engine against HuggingFace and llama.cpp"}],["$","meta","10",{"property":"og:type","content":"article"}],["$","meta","11",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","12",{"name":"twitter:title","content":"results · llm-inference-engine"}],["$","meta","13",{"name":"twitter:description","content":"Throughput, time per token, the decode step profile and the roofline of the engine against HuggingFace and llama.cpp, serving under load against vLLM, and seven tests against vLLM and SGLang, all measured on one laptop GPU."}],["$","meta","14",{"name":"twitter:image","content":"http://localhost:3000/og/results.png"}],["$","meta","15",{"name":"twitter:image:alt","content":"results: the engine against HuggingFace and llama.cpp"}],["$","meta","16",{"name":"twitter:image:type","content":"image/png"}],["$","meta","17",{"name":"twitter:image:width","content":"1200"}],["$","meta","18",{"name":"twitter:image:height","content":"630"}],["$","link","19",{"rel":"icon","href":"/icon.svg?823484df312909c3","type":"image/svg+xml","sizes":"any"}],["$","$L21","20",{}]]}]}],null]}],null]}],"p":"$@22","v":null,"s":"$6"}},"a":"$@23","u":"$@24","b":"Xf7tXrvZ_h6BVdha4Ev8h"}
+1b:null
+24:true
+6:300
+6:C
+23:0
+8:"$undefined"
+5:"$undefined"
+22:"$undefined"
+1c:"$undefined"

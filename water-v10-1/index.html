@@ -1,0 +1,1480 @@
+<!doctype html>
+<html lang="en" data-tone="dark" data-at="top" style="background:#0b0f0f">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarnholt, mineral water in a glass bottle</title>
+<meta name="description" content="Natural mineral water from Nordland, Norway, in a clear glass bottle without a paper label. Still or sparkling, six bottles for $48.">
+<meta name="theme-color" content="#0b0f0f">
+<meta property="og:title" content="Tarnholt. Mineral water. No label.">
+<meta property="og:description" content="Natural mineral water from Nordland, Norway, in a clear glass bottle. The name is raised in the glass.">
+<meta property="og:image" content="https://example.com/tarnholt/img/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e6d23c'/%3E%3Cpath d='M13 4h6v3h-1v5c0 2 3 2 3 5v11H11V17c0-3 3-3 3-5V7h-1z' fill='%230c1110'/%3E%3C/svg%3E">
+<script>
+try { document.documentElement.dataset.opening = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : sessionStorage.opened ? 'again' : 'first'; } catch { document.documentElement.dataset.opening = 'first'; }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600;700;800&family=Sofia+Sans:wght@400;600;700&display=swap">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"><link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.min.js">
+<style>
+:root {
+  --ground: #07070a;
+  --ink: 236 238 244;
+  --fill: #ff7a1a;
+  --on-fill: #1c0b00;
+  --edge: 255 226 196;
+  --ring: 148 60 0;
+  --radius: 12px;
+  --text: 'Instrument Sans', system-ui, sans-serif;
+}
+
+.btn {
+  position: relative; display: inline-flex; vertical-align: middle; align-items: center; justify-content: center; gap: 10px;
+  height: 48px; padding: 0 20px; border: 0; border-radius: var(--radius);
+  font: 600 15px/1 var(--text); letter-spacing: -.005em; white-space: nowrap; text-decoration: none; cursor: pointer;
+  transition: transform .18s cubic-bezier(.2,.7,.2,1), box-shadow .25s, background-color .18s;
+  text-align: center;
+}
+.btn svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.btn small { font: 500 13px/1 var(--text); opacity: .72; padding-left: 10px; border-left: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+.btn:active { transform: translateY(1px) scale(.985); }
+.btn:focus-visible, .nav a:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 2px; }
+.btn[disabled], .btn[aria-disabled=true] { opacity: .45; pointer-events: none; }
+
+.btn-main {
+  color: var(--on-fill);
+  background: linear-gradient(rgb(255 255 255/.16), rgb(255 255 255/0) 55%, rgb(0 0 0/.08)), var(--fill);
+  box-shadow: 0 0 0 1px rgb(var(--ring)/.55), inset 0 1px 0 rgb(var(--edge)/.6), 0 1px 2px rgb(0 0 0/.3), 0 10px 24px -10px var(--fill);
+}
+.btn-main:active { box-shadow: 0 0 0 1px rgb(var(--ring)/.7), inset 0 2px 4px rgb(0 0 0/.22), 0 1px 1px rgb(0 0 0/.2); }
+.btn-quiet { color: rgb(var(--ink)); background: rgb(var(--ink)/.07); box-shadow: inset 0 0 0 1px rgb(var(--ink)/.1); }
+.btn { isolation: isolate; }
+@media (hover: hover) {
+  .btn:hover { transform: translateY(-2px); }
+  .btn:hover:active { transform: translateY(1px) scale(.985); }
+  .btn-main:hover { box-shadow: 0 0 0 1px rgb(var(--ring)/.6), inset 0 1px 0 rgb(var(--edge)/.85), 0 1px 2px rgb(0 0 0/.3), 0 16px 34px -10px var(--fill); }
+  .btn-quiet:hover { background: rgb(var(--ink)/.1); }
+  .btn:hover svg .go { animation: go .45s cubic-bezier(.22,1,.36,1); }
+  .nav .links a:hover { color: rgb(var(--ink)); }
+}
+@keyframes go { 0% { transform: none; } 45% { transform: translateY(3px); } 100% { transform: none; } }
+
+.rows { --pad: 16px; position: relative; margin: 0 calc(var(--pad) * -1); padding: 0; list-style: none; }
+.rows > .row { position: relative; display: grid; align-items: center; min-height: 56px; padding: 12px var(--pad); color: inherit; text-decoration: none; }
+.rows > .row + .row::before { content: ''; position: absolute; top: 0; left: var(--pad); right: var(--pad); height: 1px; background: rgb(var(--ink)/.14); transition: opacity .18s; }
+.rows > .mark { position: absolute; top: 0; left: 0; border-radius: var(--radius); background: rgb(var(--ink)/.07); pointer-events: none; opacity: 0; transition: transform .28s cubic-bezier(.22,1,.36,1), height .28s cubic-bezier(.22,1,.36,1), opacity .18s; }
+.rows > .row:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: -2px; border-radius: var(--radius); }
+@media (hover: hover) { .rows > .row:hover::before, .rows > .row:hover + .row::before { opacity: 0; } }
+
+.nav {
+  position: relative; display: flex; align-items: center; width: max-content; height: 52px; padding: 0 6px 0 16px; border-radius: calc(var(--radius) + 4px);
+  color: rgb(var(--ink)); background: var(--bar, color-mix(in srgb, var(--ground) 86%, rgb(var(--ink))));
+  box-shadow: 0 0 0 1px rgb(var(--ink)/.1), inset 0 1px 0 rgb(255 255 255/.09), 0 12px 32px -12px rgb(0 0 0/.45);
+}
+.nav .brand { display: flex; align-items: center; gap: 9px; margin-right: 18px; color: inherit; text-decoration: none; }
+.nav .links { position: relative; display: flex; }
+.nav .links a { position: relative; padding: 0 12px; border-radius: calc(var(--radius) - 3px); font: 500 14px/36px var(--text); color: rgb(var(--ink)/.7); text-decoration: none; transition: color .18s; }
+.nav .links a[aria-current] { color: rgb(var(--ink)); }
+.nav .links i { position: absolute; top: 0; left: 0; pointer-events: none; border-radius: calc(var(--radius) - 3px); background: rgb(var(--ink)/.09); transition: transform .32s cubic-bezier(.22,1,.36,1), width .32s cubic-bezier(.22,1,.36,1), opacity .18s; }
+.nav > .btn { height: 40px; padding: 0 16px; margin-left: 14px; border-radius: calc(var(--radius) - 2px); font-size: 14px; }
+
+.btn:has(> [data-face]) { overflow: clip; }
+.btn > [data-face] { position: absolute; display: inline-flex; align-items: center; gap: inherit; opacity: 0; visibility: hidden; scale: .7; filter: blur(4px); transition: opacity .2s, visibility .2s, filter .2s, scale .38s cubic-bezier(.22,1,.36,1); }
+.btn:not([data-state]) > [data-face=rest], .btn[data-state=rest] > [data-face=rest], .btn[data-state=busy] > [data-face=busy], .btn[data-state=done] > [data-face=done], .btn[data-state=fail] > [data-face=fail] { position: static; opacity: 1; visibility: visible; scale: 1; filter: none; }
+.btn .draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.btn[data-state=done] .draw { stroke-dashoffset: 0; transition: stroke-dashoffset .4s .12s cubic-bezier(.22,1,.36,1); }
+.btn[data-state=busy] .spin { transform-origin: center; animation: spin .8s linear infinite; }
+.btn[data-state=fail] { animation: shake .36s; }
+@keyframes spin { to { rotate: 1turn; } }
+@keyframes shake { 25% { translate: -4px; } 60% { translate: 3px; } 85% { translate: -1px; } }
+
+details { display: flow-root; }
+details > :not(summary) { opacity: 0; translate: 0 -6px; transition: opacity .18s, translate .3s cubic-bezier(.22,1,.36,1); }
+details[data-open] > :not(summary) { opacity: 1; translate: 0 0; transition-duration: .3s, .42s; }
+details summary svg { transition: rotate .32s cubic-bezier(.22,1,.36,1); }
+details[data-open] summary svg { rotate: 90deg; }
+
+.fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .36s cubic-bezier(.22,1,.36,1), visibility .36s; }
+.fold.on { grid-template-rows: 1fr; visibility: visible; }
+.fold > * { min-height: 0; overflow: clip; }
+
+dialog.grow { opacity: 0; scale: .97; transition: opacity .18s, scale .18s, display .18s allow-discrete, overlay .18s allow-discrete; }
+dialog.grow[open] { opacity: 1; scale: 1; transition-duration: .2s, .34s, .34s, .34s; transition-timing-function: cubic-bezier(.22,1,.36,1); }
+dialog.grow::backdrop { opacity: 0; transition: opacity .2s, display .2s allow-discrete, overlay .2s allow-discrete; }
+dialog.grow[open]::backdrop { opacity: 1; }
+@starting-style { dialog.grow[open] { opacity: 0; scale: .9; } dialog.grow[open]::backdrop { opacity: 0; } }
+
+@media (max-width: 720px) {
+  .btn { height: 52px; }
+  .nav { width: auto; justify-content: space-between; }
+  .nav > .btn { height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .btn svg .go, .btn[data-state=fail] { animation: none !important; } .btn, .btn *, .nav *, .rows *, .fold, details *, dialog.grow, dialog.grow::backdrop { transition-duration: .01ms !important; } }
+
+@property --c { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --peel { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+:root {
+  --schist: #0b0f0f; --marble: #e4e9e8; --paper: #e6d23c; --paper-back: #f3eebf; --print: #0c1110;
+  --ground: var(--schist); --ink: 232 238 237; --fill: var(--paper); --on-fill: var(--print); --radius: 0px; --m: 48px;
+  --text: 'Sofia Sans', system-ui, sans-serif; --display: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+  --big: clamp(56px, min(13.4vw, 23vh), 230px); --head: clamp(52px, min(9.2vw, 16vh), 168px);
+  color-scheme: dark; scrollbar-color: #5c6664 #0b0f0f;
+}
+:root[data-tone=light] { --ground: var(--marble); --ink: 16 23 22; color-scheme: light; scrollbar-color: #7d8987 #e4e9e8; }
+* { box-sizing: border-box; }
+body { margin: 0; background: transparent; color: rgb(var(--ink)); font: 400 18px/1.45 var(--text); -webkit-font-smoothing: antialiased; transition: color .5s; }
+::selection { background: var(--paper); color: var(--print); }
+h1, h2, p { margin: 0; }
+h1, h2, .kinds button { font: 800 var(--head)/.92 var(--display); letter-spacing: -.01em; text-transform: uppercase; }
+[id] { scroll-margin-top: 0; }
+:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 3px; }
+section:focus { outline: none; }
+
+.stage { position: fixed; inset: 0; background: var(--schist); overflow: clip; }
+.poster { position: absolute; top: 0; left: 50%; height: 100%; width: auto; max-width: none; translate: -50% 0; }
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+[data-live] #stage { opacity: 1; transition: opacity .3s; }
+
+main { position: relative; }
+section { position: relative; }
+#top { height: 125vh; } #name { height: 190vh; } #rock { height: 520vh; } #water { height: 400vh; } #kinds { height: 180vh; } #refill { height: 420vh; } #order { height: 150vh; }
+.hold { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+.line { display: block; overflow: clip; padding: .07em .04em .02em; margin: -.07em -.04em -.02em; }
+.line > span { display: block; }
+.say .line > span { translate: 0 112%; transition: translate .28s cubic-bezier(.5,0,.8,.4); }
+.say.on .line > span { translate: 0 0; transition: translate .8s cubic-bezier(.22,1,.36,1); }
+.say.on .line:nth-of-type(2) > span { transition-delay: .07s; } .say.on .line:nth-of-type(3) > span { transition-delay: .14s; } .say.on .line:nth-of-type(4) > span { transition-delay: .21s; }
+.say { visibility: hidden; transition: visibility 0s .3s; } .say.on { visibility: visible; transition: none; }
+.say p, p.say { opacity: 0; filter: blur(8px); translate: 0 12px; transition: opacity .2s, filter .2s, translate .2s, visibility 0s .3s; }
+.say.on p, p.say.on { opacity: 1; filter: none; translate: 0 0; transition: opacity .6s .25s, filter .6s .25s, translate .8s .25s cubic-bezier(.22,1,.36,1); }
+p { max-width: 34em; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.play { position: absolute; left: 50%; top: 8%; width: min(24vw, 44vh); height: 84%; translate: -50% 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: pan-y; }
+.play.wide { inset: 0; left: 0; top: 0; width: 100%; height: 100%; translate: 0 0; }
+.play:focus-visible { outline-offset: -6px; }
+
+#top h1 { position: absolute; inset: 0 var(--m); display: flex; align-items: center; justify-content: space-between; font-size: var(--big); line-height: .86; pointer-events: none; padding-bottom: 4vh; }
+.half.right { text-align: left; }
+#top .btn-main { position: absolute; right: var(--m); bottom: var(--m); }
+#top .btn-quiet { position: absolute; left: var(--m); bottom: var(--m); }
+#name h2 { position: absolute; right: var(--m); bottom: calc(var(--m) - .1em); width: 5.1em; pointer-events: none; }
+#rock .years { position: absolute; left: var(--m); top: 50%; translate: 0 -50%; pointer-events: none; }
+#year { display: inline-block; min-width: .80em; font: inherit; }
+#rock .spring { position: absolute; left: var(--m); bottom: var(--m); pointer-events: none; }
+#rock .spring p { margin-top: 20px; max-width: 24em; }
+#water h2 { position: absolute; left: var(--m); right: var(--m); top: clamp(76px, 10.5vh, 104px); text-align: center; font-size: clamp(44px, min(8vw, 12.5vh), 132px); pointer-events: none; }
+.band { position: absolute; left: 0; right: 0; top: 24%; bottom: 13%; visibility: hidden; } .band.on { visibility: visible; }
+.unit { position: absolute; left: 50%; bottom: 28px; translate: -50% 12px; width: max-content; max-width: calc(100% - 2 * var(--m)); font-size: 15px; text-align: center; } p.unit.on { translate: -50% 0; }
+#minerals { position: absolute; left: var(--from, 3.6%); width: var(--span, 92.8%); height: 100%; margin: 0; appearance: none; background: none; cursor: grab; touch-action: pan-y; } #minerals:active { cursor: grabbing; }
+#minerals::-webkit-slider-runnable-track { height: 100%; } #minerals::-webkit-slider-thumb { appearance: none; width: 12.5%; height: 100%; background: none; border: 0; }
+#minerals::-moz-range-thumb { width: 170px; height: 100%; background: none; border: 0; }
+#minerals:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 0; }
+.kinds { position: absolute; inset: auto var(--m) var(--m); display: grid; grid-template-columns: 1fr 1fr; align-items: end; }
+.kinds button { position: relative; justify-self: start; padding: 0; border: 0; background: none; color: #e9ecea; -webkit-text-stroke: 3px rgb(var(--ink)); paint-order: stroke fill; cursor: pointer; transition: color .28s; }
+.kinds button:nth-of-type(2) { justify-self: end; }
+.kinds button[aria-pressed=true] { color: rgb(var(--ink)); -webkit-text-stroke-color: transparent; }
+.kinds p { grid-column: 1 / -1; position: relative; max-width: none; height: 1.45em; margin-top: 8px; }
+.kinds p span { position: absolute; left: 0; opacity: 0; transition: opacity .2s; } .kinds p span + span { left: auto; right: 0; }
+.kinds p[data-on=still] span:first-child, .kinds p[data-on=sparkling] span:last-child { opacity: 1; transition: opacity .3s .1s; }
+#refill h2 { position: absolute; left: var(--m); right: var(--m); top: clamp(76px, 10.5vh, 104px); font-size: clamp(44px, min(7.1vw, 12.5vh), 132px); pointer-events: none; }
+#refill .back { position: absolute; left: var(--m); top: calc(clamp(76px, 10.5vh, 104px) + clamp(44px, min(7.1vw, 12.5vh), 132px) + 20px); max-width: 17em; pointer-events: none; }
+#order h2 { position: absolute; left: var(--m); right: var(--m); top: clamp(64px, 8.5vh, 92px); text-align: center; font-size: clamp(44px, min(8vw, 12.5vh), 132px); pointer-events: none; }
+.buy { position: absolute; left: 50%; bottom: 32px; translate: -50% 0; display: grid; justify-items: center; gap: 14px; width: max-content; max-width: calc(100% - 40px); }
+.buy p { display: flex; gap: 24px; font-size: 15px; }
+
+.btn { font-family: var(--text); font-weight: 700; font-size: 16px; height: 52px; padding: 0 22px; border-radius: 0; letter-spacing: 0; }
+.btn small { font: 700 16px/1 var(--text); opacity: 1; border-left: 1.5px solid currentColor; padding-left: 12px; }
+.btn-main { background: none; box-shadow: none; color: var(--print); }
+.btn-main:hover, .btn-main:active { box-shadow: none; }
+.btn-main::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top right, transparent calc(50% - .75px), var(--print) calc(50% - .75px)) right top / var(--c) var(--c) no-repeat, linear-gradient(var(--paper), var(--paper)); clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), calc(100% - var(--peel)) 100%, 0 100%); transition: --c .3s cubic-bezier(.22,1,.36,1), clip-path .5s cubic-bezier(.6,0,.2,1); }
+.btn-main::after { content: ''; position: absolute; right: 0; top: 0; width: var(--c); height: var(--c); z-index: 1; background: linear-gradient(to top right, var(--paper-back) calc(50% - 1.5px), var(--print) calc(50% - 1.5px), var(--print) 50%, transparent 50%); transition: --c .3s cubic-bezier(.22,1,.36,1), opacity .2s; }
+.btn-main { outline: 1.5px solid var(--print); outline-offset: -1.5px; }
+.btn-main:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 3px; }
+.btn-main[data-state=done] { color: rgb(var(--ink)); outline: 1.5px solid rgb(var(--ink)); }
+.btn-main[data-state=done]::before { clip-path: polygon(0 0, 0 0, 0 0, 0 0, 0 0); } .btn-main[data-state=done]::after { opacity: 0; }
+.btn-quiet { background: var(--ground); box-shadow: inset 0 0 0 1.5px rgb(var(--ink)); }
+@media (hover: hover) { .btn:hover { transform: none; } .btn-main:hover { --c: 18px; } .btn-quiet:hover { background: rgb(var(--ink)); color: var(--ground); } }
+.btn:active, .btn:hover:active { transform: translateY(2px); } .btn-main:active { --c: 26px; }
+
+.bar { position: fixed; z-index: 5; top: 24px; left: var(--m); right: var(--m); display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+.bar > * { pointer-events: auto; }
+[data-mark] { display: block; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linejoin: miter; stroke-miterlimit: 1.7; }
+.brand { display: block; padding: 9px 12px; margin: 0 -12px; color: rgb(var(--ink)); transition: opacity .25s, visibility .25s, color .5s; } .brand svg { height: 26px; }
+:is([data-at=top], [data-at=name], [data-at=order]) .brand { opacity: 0; visibility: hidden; }
+.tools { display: flex; align-items: flex-start; }
+.chapters { position: relative; width: 148px; }
+#chapter { position: relative; display: flex; align-items: center; justify-content: space-between; width: 100%; height: 44px; padding: 0 14px; border: 0; background: var(--ground); color: rgb(var(--ink)); box-shadow: inset 0 0 0 1.5px rgb(var(--ink)); font: 600 15px/1 var(--text); cursor: pointer; transition: background-color .3s, color .3s; }
+#chapter::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: currentColor; transform-origin: left; transform: scaleX(var(--read, 0)); }
+#chapter svg { width: 12px; fill: none; stroke: currentColor; stroke-width: 1.75; transition: rotate .3s cubic-bezier(.22,1,.36,1); } #chapter[aria-expanded=true] svg { rotate: 180deg; }
+@media (hover: hover) { #chapter:hover { background: rgb(var(--ink)); color: var(--ground); } }
+#chapters { position: absolute; top: 44px; left: 0; right: 0; display: grid; padding: 8px 0; background: var(--paper); color: var(--print); box-shadow: inset 0 0 0 1.5px var(--print); visibility: hidden; clip-path: inset(0 0 100% 0); transition: clip-path .2s cubic-bezier(.5,0,.8,.4), visibility 0s .2s; }
+#chapters.on { visibility: visible; clip-path: inset(0); transition: clip-path .4s cubic-bezier(.22,1,.36,1); }
+#chapters a { position: relative; padding: 0 14px; font: 600 15px/44px var(--text); color: inherit; text-decoration: none; transition: color .18s; }
+#chapters i { position: absolute; background: var(--print); pointer-events: none; transition: transform .28s cubic-bezier(.22,1,.36,1), opacity .18s; }
+#chapters:not(:hover) a[aria-current], #chapters a:hover { color: var(--paper); } #chapters a:focus-visible { outline: 2px solid var(--print); outline-offset: -4px; }
+.btn.small { height: 44px; margin-left: 12px; font-size: 15px; padding: 0 18px; transition: opacity .25s, visibility .25s; } :is([data-at=top], [data-at=order]) .btn.small { opacity: 0; visibility: hidden; }
+
+.sheet { display: none; position: fixed; inset: 0; z-index: 9; pointer-events: none; overflow: clip; }
+:is([data-opening=first], [data-opening=again]) .sheet { display: block; }
+.sheet-cut, .sheet-paper { position: absolute; inset: -60vmax; }
+.sheet-cut { rotate: -24deg; overflow: clip; translate: -100% 0; animation: open-cut 1.25s .42s cubic-bezier(.6,0,.25,1) backwards; }
+.sheet-paper { inset: 0; background: var(--paper); color: var(--print); translate: 100% 0; animation: open-hold 1.25s .42s cubic-bezier(.6,0,.25,1) backwards; }
+.sheet-paper svg { position: absolute; left: 50%; top: 50%; rotate: 24deg; translate: -50% -50%; height: min(66vh, 58vw); animation: open-print .5s cubic-bezier(.22,1,.36,1) backwards; }
+.sheet i { position: absolute; inset: -60vmax; rotate: -24deg; translate: -100% 0; animation: open-cut 1.25s .42s cubic-bezier(.6,0,.25,1) backwards; }
+.sheet i::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 24vmax; background: var(--paper-back); border-left: 1.5px solid var(--print); transform-origin: right; animation: open-flap 1.1s .42s cubic-bezier(.3,0,.3,1) backwards; }
+@keyframes open-cut { from { translate: 0 0 } } @keyframes open-hold { from { translate: 0 0 } } @keyframes open-flap { from { transform: scaleX(0) } } @keyframes open-print { from { scale: 1.12 } }
+@keyframes open-line { from { translate: 0 112% } } @keyframes open-word { from { opacity: 0; translate: 0 14px } } @keyframes open-in { from { scale: 1.06 } }
+:is([data-opening=first], [data-opening=again]) {
+  & #top h1 .line > span { animation: open-line .8s calc(.82s + var(--i) * 80ms) cubic-bezier(.22,1,.36,1) backwards; }
+  & #top .btn { animation: open-word .6s 1.25s cubic-bezier(.22,1,.36,1) backwards; } & #top .btn-main { animation-delay: 1.35s; } & .bar { animation: open-word .6s 1.4s backwards; }
+  & .stage { animation: open-in 1.7s .3s cubic-bezier(.22,1,.36,1) backwards; }
+}
+
+@media (max-aspect-ratio: 4/5) {
+  :root { --m: 20px; --big: clamp(56px, 24vw, 200px); --head: clamp(50px, 17.5vw, 150px); }
+  #top h1 { inset: 84px var(--m) auto; display: block; padding: 0; font-size: 17.6vw; line-height: .92; } #top .half { display: block; white-space: nowrap; } #top .line { display: inline-block; vertical-align: top; } #top .btn-main, #top .btn-quiet { bottom: calc(24px + env(safe-area-inset-bottom)); }
+  .play { width: 60vw; top: 30%; height: 56%; }
+  #name h2 { left: var(--m); right: auto; bottom: auto; top: 84px; width: auto; } #rock .years { top: 84px; translate: 0 0; } #rock .spring { top: 84px; bottom: auto; } #rock .spring p { margin-top: 12px; }
+  #water h2 { font-size: clamp(50px, 17.5vw, 150px); text-align: left; top: 84px; } .unit { font-size: 14px; width: calc(100% - 40px); }
+  .kinds { bottom: auto; top: 84px; } .kinds button { font-size: clamp(50px, 17vw, 150px); }
+  #refill h2 { top: 84px; } #refill .back { top: 174px; }
+  #order h2 { font-size: clamp(50px, 17.5vw, 150px); top: 76px; text-align: center; } .buy p { flex-direction: column; gap: 0; align-items: center; text-align: center; } .buy { bottom: calc(20px + env(safe-area-inset-bottom)); }
+  #rock { height: 420vh; } #water { height: 340vh; } #refill { height: 330vh; }
+  .bar { top: 16px; } .brand svg { height: 24px; }
+}
+@media (max-width: 400px) { .btn { padding: 0 16px; } }
+[data-still=true] .poster { opacity: .5; } [data-still=true] .sr:is(table) { position: static; width: auto; height: auto; clip-path: none; margin: 30vh var(--m) 0; } [data-still=true] .band, [data-still=true] .play { display: none; }
+@media (prefers-reduced-motion: reduce) { .say .line > span, .say p, p.say, .sheet, .btn *, .btn::before, .btn::after, #chapters, #chapters * { transition-duration: .01ms !important; transition-delay: 0s !important; } }
+
+</style>
+</head>
+<body>
+<div class="stage" aria-hidden="true">
+  <picture><source media="(max-aspect-ratio: 4/5)" srcset="img/hero-tall.webp"><img class="poster" src="img/hero.webp" alt="" fetchpriority="high"></picture>
+  <canvas id="stage"></canvas>
+</div>
+<div class="sheet" aria-hidden="true"><div class="sheet-cut"><div class="sheet-paper"><svg data-mark="tall"></svg></div></div><i></i></div>
+
+<header class="bar">
+  <a class="brand" href="#top" aria-label="Tarnholt, back to the start"><svg data-mark aria-hidden="true"></svg></a>
+  <div class="tools">
+    <div class="chapters">
+      <button id="chapter" type="button" aria-expanded="false" aria-controls="chapters"><span id="chapter-name">Contents</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2 6 8l4-3.8"/></svg></button>
+      <nav id="chapters" aria-label="Contents"><i></i><a href="#name">Name</a><a href="#rock">Rock</a><a href="#water">Minerals</a><a href="#kinds">Kinds</a><a href="#refill">Refills</a><a href="#order">Order</a></nav>
+    </div>
+    <a class="btn btn-main small" href="https://example.com/tarnholt" target="_blank" rel="noopener"><span data-face="rest">Order</span><span data-face="done">Opening</span></a>
+  </div>
+</header>
+
+<main>
+  <section id="top" data-scene>
+    <div class="hold">
+      <h1><span class="half"><span class="line"><span style="--i:0">Mineral</span></span> <span class="line"><span style="--i:1">water.</span></span></span> <span class="half right"><span class="line"><span style="--i:2">No</span></span> <span class="line"><span style="--i:3">label.</span></span></span></h1>
+      <button class="play" data-play="top" type="button" aria-label="Put a paper label on the bottle"></button>
+      <a class="btn btn-quiet" href="#water">What is in it</a>
+      <a class="btn btn-main" href="https://example.com/tarnholt" target="_blank" rel="noopener"><span data-face="rest">Order a case <small>$48</small></span><span data-face="done">Opening the shop</span></a>
+    </div>
+  </section>
+
+  <section id="name" data-scene data-land="0.5">
+    <div class="hold">
+      <button class="play wide" data-play="name" type="button" aria-label="Spin the bottle"></button>
+      <h2 class="say" data-from="0" data-to="1.12"><span class="line"><span>The name</span></span> <span class="line"><span>is raised</span></span> <span class="line"><span>in the glass.</span></span></h2>
+    </div>
+  </section>
+
+  <section id="rock" data-scene data-land="0.97">
+    <div class="hold">
+      <button class="play wide" data-play="rock" type="button" aria-label="Push a slab of rock, or wipe the cold glass"></button>
+      <h2 class="say years" data-from="0.02" data-to="0.70"><span class="line"><span>Rain takes</span></span> <span class="line"><span><b id="year">22</b> years</span></span> <span class="line"><span>through</span></span> <span class="line"><span>this rock.</span></span></h2>
+      <div class="say spring" data-from="0.90" data-to="1.3">
+        <h2><span class="line"><span>It surfaces</span></span> <span class="line"><span>at 4.8&thinsp;°C,</span></span> <span class="line"><span>all year.</span></span></h2>
+        <p>In Nordland, Norway, 640&thinsp;m above the sea. The bottles are filled 40&thinsp;m from the spring.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="water" data-scene data-land="0.85">
+    <div class="hold">
+      <h2 class="say" data-from="0" data-to="1.25"><span class="line"><span>What the label would say.</span></span></h2>
+      <div class="band" data-from="0.52" data-to="1.12"><input id="minerals" type="range" min="0" max="7" step="0.01" value="3" aria-label="Move the bottle along the minerals"></div>
+      <p class="say unit" data-from="0.52" data-to="1.0">Milligrams per litre. Dry residue 116, pH&nbsp;7.6 (Still).</p>
+      <table class="sr"><caption>Minerals in milligrams per litre</caption><tbody><tr><th>Bicarbonate</th><td>113</td></tr><tr><th>Calcium</th><td>28</td></tr><tr><th>Silica</th><td>11</td></tr><tr><th>Sulfate</th><td>7</td></tr><tr><th>Magnesium</th><td>6</td></tr><tr><th>Sodium</th><td>4</td></tr><tr><th>Chloride</th><td>3</td></tr><tr><th>Potassium</th><td>1</td></tr></tbody></table>
+    </div>
+  </section>
+
+  <section id="kinds" data-scene data-land="0.5">
+    <div class="hold">
+      <h2 class="sr">Still or sparkling</h2>
+      <button class="play" data-play="kinds" type="button" aria-label="Tap the bottle"></button>
+      <div class="kinds say" data-from="-0.25" data-to="1.3">
+        <button type="button" data-kind="still" aria-pressed="true"><span class="line"><span>Still</span></span></button>
+        <button type="button" data-kind="sparkling" aria-pressed="false"><span class="line"><span>Sparkling</span></span></button>
+        <p id="kind-note" data-on="still"><span>Nothing added.</span><span>5.5&thinsp;g of carbon dioxide per litre.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="refill" data-scene data-land="0.12">
+    <div class="hold">
+      <button class="play wide" data-play="refill" type="button" aria-label="Knock on the row of bottles"></button>
+      <h2 class="say" data-from="0" data-to="1.3"><span class="line"><span>Washed and refilled, up to 30 times.</span></span></h2>
+      <p class="say back" data-from="0.92" data-to="1.3">Empty bottles go back in their case, with your next delivery.</p>
+    </div>
+  </section>
+
+  <section id="order" data-scene>
+    <div class="hold">
+      <h2 class="say" data-from="-0.5" data-to="3"><span class="line"><span>Six bottles to your door.</span></span></h2>
+      <button class="play wide" data-play="order" type="button" aria-label="Change what is in the case" aria-describedby="pack"></button>
+      <div class="buy">
+        <a class="btn btn-main" href="https://example.com/tarnholt" target="_blank" rel="noopener"><span data-face="rest">Order a case <small>$48</small></span><span data-face="done">Opening the shop</span></a>
+        <p><span id="pack" aria-live="polite">Three of each</span><span>$2 deposit per bottle, paid back on return.</span></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const FACE = 'Sofia Sans Extra Condensed';
+function slideMark(list, mark, { hover = false } = {}) {
+  let over = null, shown = false;
+  const items = () => [...list.children].filter((item) => item !== mark);
+  const place = (instant) => {
+    const on = over || list.querySelector('[aria-current], [aria-selected=true]');
+    if (!on) { mark.style.opacity = 0; shown = false; return; }
+    const jump = instant || !shown;
+    if (jump) mark.style.transition = 'none';
+    mark.style.width = on.offsetWidth + 'px';
+    mark.style.height = on.offsetHeight + 'px';
+    mark.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`;
+    if (jump) { mark.offsetWidth; mark.style.transition = ''; }
+    mark.style.opacity = 1;
+    shown = true;
+  };
+  const sizes = new ResizeObserver(() => place(true));
+  sizes.observe(list);
+  items().forEach((item) => sizes.observe(item));
+  new MutationObserver(() => place(false)).observe(list, { subtree: true, attributeFilter: ['aria-current', 'aria-selected'] });
+  if (hover) {
+    const go = (item) => { if (item !== over) { over = item; place(false); } };
+    list.addEventListener('pointerover', (e) => { const item = items().find((i) => i.contains(e.target)); if (item && e.pointerType !== 'touch') go(item); });
+    list.addEventListener('pointerleave', () => go(null));
+  }
+  place(true);
+}
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+function coastScroll({ speed = 7 } = {}) {
+  const root = document.documentElement;
+  let goal = 0, at = 0, job = 0, last = 0;
+  const stop = () => { cancelAnimationFrame(job); job = 0; };
+  const free = (e) => {
+    if (document.querySelector('dialog:modal') || /hidden|clip/.test(getComputedStyle(root).overflowY + getComputedStyle(document.body).overflowY)) return false;
+    for (let el = e.target; el && el !== document.body && el !== root; el = el.parentElement) {
+      if (el.scrollHeight <= el.clientHeight || !/auto|scroll/.test(getComputedStyle(el).overflowY)) continue;
+      if (e.deltaY < 0 ? el.scrollTop > 0 : el.scrollTop < el.scrollHeight - el.clientHeight - 1) return false;
+    }
+    return true;
+  };
+  const step = (now) => {
+    if (Math.abs(scrollY - at) > 2) { stop(); return; }
+    at += (goal - at) * (1 - Math.exp(-Math.min(.05, Math.max(0, now - last) / 1000) * speed)); last = now;
+    if (Math.abs(goal - at) < .5) at = goal;
+    scrollTo({ top: at, behavior: 'instant' });
+    job = at === goal ? 0 : requestAnimationFrame(step);
+  };
+  addEventListener('wheel', (e) => {
+    if (calm.matches || e.defaultPrevented || !e.cancelable || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !free(e)) return;
+    e.preventDefault();
+    if (!job) { goal = at = scrollY; last = performance.now(); }
+    const px = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
+    goal = Math.max(0, Math.min(root.scrollHeight - innerHeight, goal + px));
+    if (!job) job = requestAnimationFrame(step);
+  }, { passive: false });
+  for (const type of ['pointerdown', 'touchstart', 'keydown', 'popstate']) addEventListener(type, stop, { passive: true });
+}
+
+function travelLinks() {
+  let job = 0;
+  const stop = () => cancelAnimationFrame(job);
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'popstate']) addEventListener(type, stop, { passive: true });
+  const spot = (to) => {
+    const inside = to.dataset.land ? to.dataset.land * (to.offsetHeight - innerHeight) : -(parseFloat(getComputedStyle(to).scrollMarginTop) || 0);
+    return Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, to.getBoundingClientRect().top + scrollY + inside));
+  };
+  addEventListener('click', (e) => {
+    const link = e.target.closest?.('a[href^="#"]');
+    if (!link || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const to = document.getElementById(decodeURIComponent(link.hash.slice(1))) || (link.hash === '#top' && document.body);
+    if (!to) return;
+    e.preventDefault(); stop();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    const from = scrollY, ms = calm.matches ? 0 : Math.min(1400, 450 + Math.abs(spot(to) - from) * .16), began = performance.now();
+    const step = (now) => {
+      const t = ms ? Math.min(1, Math.max(0, now - began) / ms) : 1, k = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+      scrollTo({ top: from + (spot(to) - from) * k, behavior: 'instant' });
+      if (t < 1) { job = requestAnimationFrame(step); return; }
+      if (to.tabIndex < 0 && !to.hasAttribute('tabindex')) to.tabIndex = -1;
+      to.focus({ preventScroll: true });
+    };
+    job = requestAnimationFrame(step);
+  });
+}
+
+function foldDetails(selector = 'details') {
+  const boxes = [...document.querySelectorAll(selector)], groups = new Map(boxes.map((box) => [box, box.getAttribute('name')])), turn = new Map();
+  boxes.forEach((box) => {
+    let open = box.open, run = null;
+    box.removeAttribute('name'); box.toggleAttribute('data-open', open);
+    const go = (to) => {
+      if (to === open) return;
+      const from = box.offsetHeight;
+      run?.cancel(); open = to; box.toggleAttribute('data-open', to);
+      box.open = to; const end = box.offsetHeight; box.open = true;
+      if (calm.matches) { box.open = to; return; }
+      Object.assign(box.style, { overflow: 'clip', boxSizing: 'border-box' });
+      const mine = run = box.animate({ height: [from + 'px', end + 'px'] }, { duration: Math.min(500, 280 + Math.abs(end - from) * .5), easing: 'cubic-bezier(.32,.72,0,1)' });
+      mine.onfinish = () => { run = null; box.open = to; Object.assign(box.style, { overflow: '', boxSizing: '' }); };
+    };
+    turn.set(box, go);
+    box.querySelector('summary').addEventListener('click', (e) => {
+      e.preventDefault(); const to = !open;
+      if (to && groups.get(box)) boxes.forEach((other) => other !== box && groups.get(other) === groups.get(box) && turn.get(other)(false));
+      go(to);
+    });
+    box.addEventListener('toggle', () => { if (!run && box.open !== open) box.toggleAttribute('data-open', open = box.open); });
+  });
+}
+
+function follow(apply, { start = 0, speed = 12 } = {}) {
+  let now = start, to = start, last = 0, job = 0;
+  const step = (t) => {
+    const dt = Math.min(.05, Math.max(0, t - last) / 1000); last = t;
+    now += (to - now) * (1 - Math.exp(-dt * self.speed));
+    if (Math.abs(to - now) < .0005) now = to;
+    job = now === to ? 0 : requestAnimationFrame(step);
+    apply(now);
+  };
+  const self = {
+    speed,
+    to(value, instant = calm.matches) {
+      to = value;
+      if (instant) { cancelAnimationFrame(job); job = 0; apply(now = to); } else if (!job && now !== to) { last = performance.now(); job = requestAnimationFrame(step); }
+    },
+  };
+  apply(now);
+  return self;
+}
+
+function glideSlider(input, { handle, result }) {
+  const min = +(input.min || 0), at = () => (input.value - min) / ((input.max || 100) - min);
+  const knob = follow(handle, { start: at(), speed: 14 }), picture = follow(result, { start: at(), speed: 9 });
+  input.addEventListener('pointerdown', () => { knob.speed = 14; });
+  input.addEventListener('pointermove', (e) => { if (e.buttons) knob.speed = 45; });
+  input.addEventListener('keydown', () => { knob.speed = 14; });
+  input.addEventListener('input', () => { knob.to(at()); picture.to(at()); });
+  return (value, instant) => { input.value = value; knob.speed = 14; knob.to(at(), instant); picture.to(at(), instant); };
+}
+
+function morph(btn, state) {
+  const from = btn.offsetWidth, css = getComputedStyle(btn), old = [css.marginLeft, css.marginRight];
+  btn.getAnimations().filter((a) => a.id === 'morph').forEach((a) => a.cancel());
+  if (!btn.__slot) { btn.ariaLive = 'polite'; btn.__slot = { width: from, left: parseFloat(old[0]), right: parseFloat(old[1]) }; }
+  btn.dataset.state = state;
+  const slot = btn.__slot, to = btn.offsetWidth, half = state === 'rest' ? 0 : (slot.width - to) / 2;
+  btn.style.marginLeft = half ? slot.left + half + 'px' : ''; btn.style.marginRight = half ? slot.right + half + 'px' : '';
+  if (state === 'rest') btn.__slot = null;
+  if (calm.matches || from === to) return;
+  const end = getComputedStyle(btn);
+  btn.animate({ width: [from + 'px', to + 'px'], marginLeft: [old[0], end.marginLeft], marginRight: [old[1], end.marginRight] }, { id: 'morph', duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' });
+}
+
+async function act(btn, work = () => {}, rest = 1800) {
+  if (btn.__acting) return;
+  btn.__acting = true;
+  let ok = true;
+  const job = Promise.resolve().then(work).catch(() => { ok = false; });
+  if (await Promise.race([job.then(() => false), wait(140).then(() => true)])) { morph(btn, 'busy'); await Promise.all([job, wait(450)]); }
+  morph(btn, ok ? 'done' : 'fail');
+  await wait(rest);
+  morph(btn, 'rest'); btn.__acting = false;
+}
+
+const HEAD = `
+precision highp float; precision highp sampler2D;
+uniform vec3 uCam; uniform mat4 uPV; uniform vec2 uRes; uniform float uTime, uDay, uPool, uBackZ, uWarm; uniform vec3 uSun; uniform vec2 uPoolAt, uLamp; uniform float uWide;
+uniform sampler2D tScene, tRock, tLight, tMirror;
+float sat(float x){ return clamp(x, 0., 1.); }
+float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+vec2 hash2(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * noise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3; a *= .5; } return s; }
+float rect(vec2 p, vec2 c, vec2 h, float s){ vec2 d = abs(p - c) - h; return smoothstep(s, -s, max(d.x, d.y)); }
+vec3 poolIn(vec2 q, float wide){
+  vec2 d = (q - uPoolAt) / vec2(1.9, 2.5);
+  float g = exp(-dot(d, d) * 1.5);
+  vec2 e = (q - vec2(5.2, .2)) / vec2(3.6, 1.7);
+  vec3 dark = (vec3(.50, .74, .80) * g * .74 + vec3(.028, .046, .049) * exp(-dot(d, d) * .22)) * uPool + vec3(.075, .044, .025) * exp(-dot(e, e) * .8) * uWarm + vec3(.007, .008, .008);
+  float edge = smoothstep(mix(11., 44., wide), mix(5.2, 30., wide), abs(q.x)) * smoothstep(-3.5, 1.5, q.y + 1.2);
+  float ray = q.x * .80 + q.y * .60, shaft = smoothstep(-2.5, -.6, ray) * smoothstep(4.3, 2.6, ray);
+  vec3 lite = mix(vec3(.030, .042, .046), mix(vec3(.36, .435, .45), vec3(.80, .80, .765), shaft), edge) * mix(1.04, .86, sat(q.y / 7.));
+  return mix(dark, lite, uDay);
+}
+vec3 pool(vec2 q){ return poolIn(q, 0.); }
+`;
+
+const ROCK = `
+vec3 rock(vec3 p, vec3 n, vec3 v, float kind, float wet, vec3 lit, float spec){
+  vec3 a = abs(n);
+  bool top = a.y > .7;
+  vec2 u = top ? p.xz * .21 : vec2(atan(p.x, p.z) * .24 + .3, p.y * .62);
+  vec4 t = texture(tRock, u), f = texture(tRock, u * 4.7 + .37);
+  if (top) { t.r = t.g; f.r = f.g; }
+  float e = .0016;
+  vec4 k = top ? vec4(0, 1, 0, 0) : vec4(1, 0, 0, 0);
+  vec2 g = vec2(dot(k, texture(tRock, u + vec2(e, 0.))) - t.r, dot(k, texture(tRock, u + vec2(0., e))) - t.r) + .5 * vec2(dot(k, texture(tRock, u * 4.7 + .37 + vec2(e, 0.))) - f.r, dot(k, texture(tRock, u * 4.7 + .37 + vec2(0., e))) - f.r);
+  vec3 tx = top ? vec3(1, 0, 0) : normalize(vec3(p.z, 0., -p.x) + 1e-4), ty = top ? vec3(0, 0, 1) : vec3(0, 1, 0);
+  vec3 m = normalize(n - (tx * g.x + ty * g.y) * mix(5.5, 1.8, kind));
+  float h = t.r * .65 + f.r * .35;
+  if (top) h = mix(.5, h, .55);
+  vec3 schist = mix(vec3(.012, .013, .012), vec3(.082, .078, .068), smoothstep(.3, .85, h));
+  schist = mix(schist, vec3(.17, .095, .05), smoothstep(.62, .8, t.a) * .35);
+  float vein = smoothstep(.45, .95, t.b) * .55 + smoothstep(.6, 1., f.b) * .18;
+  vec3 marble = mix(vec3(.80, .82, .80), vec3(.30, .37, .385), vein) * mix(.9, 1.06, f.a) * mix(1., .72 + .5 * h, top ? 0. : 1.);
+  vec3 alb = mix(schist, marble, kind) * mix(1., mix(.5, .8, kind), wet);
+  vec3 l = uSun, hv = normalize(l - v);
+  float nl = max(dot(m, l), 0.) * .85 + .15 * max(dot(n, l), 0.);
+  vec3 sun = mix(vec3(.75, .95, 1.), vec3(1., .985, .96), uDay);
+  vec3 sky = mix(vec3(.10, .13, .14) * (.35 + uPool), vec3(.62, .66, .67), uDay) * (.6 + .4 * m.y);
+  vec3 col = alb * (sun * nl * lit * mix(3.1, mix(.95, .80, uDay), kind) + sky * mix(1., .52, kind * uDay));
+  float gl = pow(max(dot(m, hv), 0.), mix(26., 90., wet)) * mix(.35, 1.6, wet) * mix(1., .35, kind);
+  col += sun * gl * lit * spec * .5;
+  vec2 fl = floor(u * 900.); vec2 r = hash2(fl) * 2. - 1.;
+  vec3 mm = normalize(n + (tx * r.x + ty * r.y) * .9);
+  float sp = step(.93, hash(fl + 9.)) * smoothstep(.45, .7, t.g) * pow(max(dot(mm, hv), 0.), 40.);
+  col += sun * sp * lit * 2.2 * spec * (1. - kind);
+  return col;
+}
+`;
+
+const VERT = `
+varying vec3 vW, vN; varying vec2 vUv;
+void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`;
+
+const FLOOR = HEAD + ROCK + `
+varying vec3 vW, vN; varying vec2 vUv; uniform float uKind, uWetFloor;
+void main(){
+  vec3 v = normalize(vW - uCam);
+  vec2 q = vW.xz, uv = (q - vec2(-3., -2.)) / vec2(6., 6.);
+  vec4 L = texture(tLight, uv);
+  float inb = rect(uv, vec2(.5), vec2(.47), .03);
+  float sh = 1. - L.g * inb * .93; vec3 lit = vec3(sh) + L.r * inb * vec3(1., 1.02, .98);
+  float fr2 = vW.x * .72 - vW.z * .62; lit *= mix(1., .42 + .95 * smoothstep(-2.9, -1.4, fr2) * smoothstep(3.4, 2.1, fr2), uDay * uKind);
+  float far = length(q - vec2(uPoolAt.x * .3, -1.2));
+  lit *= mix(exp(-far * far * .055) * (.18 + uPool), 1., uDay);
+  vec3 col = rock(vW, vec3(0, 1, 0), v, uKind, uWetFloor, lit, 1.);
+  vec2 su = gl_FragCoord.xy / uRes;
+  vec4 t = texture(tRock, q * .21), t2 = texture(tRock, q * .98 + .37);
+  vec2 wob = vec2(t2.g - .5, t.g - .5) * .010;
+  float fr = .03 + .97 * pow(1. - max(-v.y, 0.), 5.);
+  vec3 r = reflect(v, normalize(vec3(wob.x * 5., 1., wob.y * 5.)));
+  float tw = (-7. - vW.z) / min(r.z, -.02);
+  vec3 back = pool((vW + r * tw).xy);
+  vec4 mir = textureLod(tMirror, su + wob * vec2(1., 2.2), .6);
+  float gloss = mix(.45, 1., smoothstep(.35, .7, t.g * .6 + t2.g * .4)) * uWetFloor;
+  vec3 ref = mix(back, mir.rgb / max(mir.a, .001), mir.a);
+  col += ref * min(fr * 1.7 + .05, .8) * gloss * mix(1., .55, uDay);
+  float haze = smoothstep(3., 6.9, -vW.z) * uDay;
+  col = mix(col, poolIn(vec2(vW.x, 0.), uWide), haze);
+  gl_FragColor = vec4(col, 1.);
+}`;
+
+const WALL = HEAD + ROCK + `
+varying vec3 vW, vN; varying vec2 vUv;
+void main(){
+  vec3 b = poolIn(vec2(vW.x, max(vW.y, -1.5)), uWide);
+  vec2 u = mat2(.974, .225, -.225, .974) * vW.xy * vec2(.03, .10) + .2;
+  float h = textureLod(tRock, u, 3.5).r, h2 = textureLod(tRock, u * 3.3, 4.5).r, e = .012;
+  float d = (textureLod(tRock, u + vec2(0., e), 3.5).r - h) * 2.2 + (textureLod(tRock, u * 3.3 + vec2(0., e * 2.), 4.5).r - h2) * 1.1;
+  float rough = mix((.72 + .5 * smoothstep(.2, .85, h)) * (1. + clamp(d, -.4, .5)), 1. + (h - .5) * .05, uDay);
+  rough = mix(1., rough, .28 * (1. - .7 * uDay));
+  gl_FragColor = vec4(b * rough, 1.);
+}`;
+
+const SLAB = HEAD + ROCK + `
+varying vec3 vW, vN; varying vec2 vUv; uniform float uKind, uWetY, uSeed;
+void main(){
+  vec3 v = normalize(vW - uCam), n = normalize(cross(dFdx(vW), dFdy(vW)));
+  if (dot(n, v) > 0.) n = -n;
+  vec3 vn = normalize(vN); if (dot(vn, v) > 0.) vn = -vn;
+  n = normalize(mix(n, vn, .72));
+  vec3 p = vec3(vW.x, vW.y + uSeed * 1.13, vW.z);
+  float edge = noise(vW.xz * 3. + uSeed) * .5 - .25;
+  float wet = smoothstep(-.12, .12, vW.y - uWetY - edge);
+  float ao = mix(.35, 1., smoothstep(0., .25, vUv.y) * smoothstep(1., .8, vUv.y));
+  float side = max(0., dot(n, normalize(vec3(-.75, .25, .55))));
+  vec3 col = rock(p, n, v, uKind, wet, vec3(.55 + .45 * step(.5, n.y)), .8) * ao;
+  vec3 alb = mix(vec3(.12, .115, .10), vec3(.8, .83, .82), uKind) * (.35 + texture(tRock, vec2(atan(p.x, p.z) * .24 + .3, p.y * .62)).r * 1.2);
+  col += alb * side * mix(vec3(.55, .75, .82) * 1.3, vec3(.42), uDay) * ao * mix(1., .55, uKind * (1. - uDay)) * mix(1., .75, wet);
+  float front = smoothstep(.16, 0., abs(vW.y - uWetY - edge)) * step(-1., uWetY);
+  col += vec3(.55, .85, .95) * front * .28 * (1. - uDay * .6);
+  col *= mix(1., .16, smoothstep(-.28, -1.1, vW.y)) ;
+  gl_FragColor = vec4(col, 1.);
+}`;
+
+const PAPER = HEAD + `
+varying vec3 vW, vN; varying vec2 vUv; uniform sampler2D tPrint; uniform vec3 uPaper; uniform float uFade;
+void main(){
+  vec3 v = normalize(vW - uCam), n = normalize(vN); bool back = dot(n, v) > 0.; if (back) n = -n;
+  vec4 ink = texture(tPrint, vUv);
+  float fib = noise(vUv * vec2(420., 520.)) * .5 + noise(vUv * vec2(90., 1400.)) * .5;
+  vec3 c = back ? mix(uPaper, vec3(.92, .93, .86), .72) : mix(uPaper, vec3(.012, .016, .015), ink.r);
+  c *= .94 + .1 * fib;
+  float key = max(dot(n, normalize(vec3(-.55, .35, .75))), 0.), sky = .5 + .5 * n.y;
+  vec3 lit = mix(vec3(.20, .24, .25) + key * vec3(.92, .95, .92) + sky * .08, vec3(.62) + key * .42 + sky * .06, uDay);
+  float thru = max(dot(-n, uSun), 0.) * .22;
+  gl_FragColor = vec4(c * (lit + thru), uFade);
+}`;
+
+const PLAIN = HEAD + `
+varying vec3 vW, vN; varying vec2 vUv; uniform vec3 uColor; uniform float uGrain;
+void main(){
+  vec3 v = normalize(vW - uCam), n = normalize(vN); if (dot(n, v) > 0.) n = -n;
+  float g = fbm(vec2(vUv.x * 5., vUv.y * 46.) + floor(vW.xz * 1.3) * 3.) * uGrain;
+  vec3 c = uColor * (1. - .55 * g + .3 * uGrain);
+  float key = max(dot(n, normalize(vec3(-.55, .35, .75))), 0.);
+  float rim = pow(1. - max(dot(n, -v), 0.), 4.);
+  gl_FragColor = vec4(c * (mix(.2, .62, uDay) + key * .75) + rim * pool(vec2(0., 2.)) * .18, 1.);
+}`;
+
+const BOTTLE_V = `
+varying vec3 vO; varying vec3 vW;
+#ifdef USE_INSTANCING
+varying mat4 vInv;
+#endif
+void main(){ vO = position; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+
+const TRACE = `
+uniform sampler2D tSdf;
+vec4 S(vec3 p){ return textureLod(tSdf, vec2(length(p.xz) * 2., (p.y + .1) / 3.4), 0.); }
+vec3 grad(vec3 p, vec4 k){
+  float r = max(length(p.xz), 1e-4), e = .005, y = (p.y + .1) / 3.4;
+  float dr = dot(k, textureLod(tSdf, vec2((r + e) * 2., y), 0.) - textureLod(tSdf, vec2(max(r - e, 0.) * 2., y), 0.));
+  float dy = dot(k, textureLod(tSdf, vec2(r * 2., y + e / 3.4), 0.) - textureLod(tSdf, vec2(r * 2., y - e / 3.4), 0.));
+  return normalize(vec3(p.x / r * dr, dy + 1e-6, p.z / r * dr));
+}
+`;
+
+const BOTTLE_F = HEAD + TRACE + `
+varying vec3 vO, vW;
+uniform mat4 uModel, uInv; uniform sampler2D tRelief, tWipe; uniform float uLevel, uFog, uFizz, uSolid, uFlash, uAlpha; uniform vec2 uTilt; uniform vec3 uTint;
+const float RA = 1.02, RY0 = .74, RY1 = 1.66;
+vec2 reliefUv(vec3 p){ return vec2(atan(p.x, p.z) / (2. * RA) + .5, (p.y - RY0) / (RY1 - RY0)); }
+float gLod = 0.;
+float reliefAt(vec2 u){ return (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1.) ? 0. : textureLod(tRelief, u, gLod).r; }
+vec3 skin(vec3 p, vec3 n){
+  if (uSolid > .5) return n;
+  vec2 u = reliefUv(p); float r = max(length(p.xz), .01), th = atan(p.x, p.z);
+  vec3 tu = vec3(p.z, 0., -p.x) / r, tv = vec3(0, 1, 0);
+  vec2 g = vec2(0.);
+  if (r > .36) {
+    vec2 e = vec2(1.6 / 2048., 1.6 / 1024.) * exp2(gLod);
+    g = vec2(reliefAt(u + vec2(e.x, 0.)) - reliefAt(u - vec2(e.x, 0.)), reliefAt(u + vec2(0., e.y)) - reliefAt(u - vec2(0., e.y)));
+    g *= .021 / vec2(2. * e.x * 2. * RA * r, 2. * e.y * (RY1 - RY0));
+  }
+  vec2 w = vec2((p.x * .83 + p.z * .55) * 4.2, p.y * 1.3); float d = .05;
+  float k = noise(w * 2.2), kx = noise(w * 2.2 + vec2(d, 0.)), ky = noise(w * 2.2 + vec2(0., d));
+  g += vec2(kx - k, ky - k) / d * .016;
+  float seam = abs(abs(th) - 1.5708) * r; g.x += smoothstep(.008, 0., seam) * .16;
+  return normalize(n - tu * g.x - tv * g.y);
+}
+float box(vec3 o, vec3 d, float x, vec2 c, vec2 h, float s){ float t = (x - o.x) / d.x; if (t < 0.) return 0.; vec3 q = o + d * t; return rect(q.zy, c, h, s); }
+vec3 env(vec3 o, vec3 d, float lod){
+  float tw = d.z < -.001 ? (uBackZ - o.z) / d.z : 1e4, tf = d.y < -.001 ? -o.y / d.y : 1e4;
+  if (tw < 0.) tw = 1e4;
+  float t = min(tw, tf); vec3 c;
+  if (t < 60.) {
+    vec3 q = o + d * t; vec4 s = uPV * vec4(q, 1.); vec2 u = s.xy / s.w * .5 + .5;
+    vec2 m = min(u, 1. - u); float w = s.w > 0. ? smoothstep(0., .05, min(m.x, m.y)) : 0.;
+    vec3 a = tf < tw ? mix(vec3(.02, .024, .024) * (1. + 3. * uPool), vec3(.40, .44, .45) * smoothstep(8., 2., length(q.xz)), uDay) : pool(q.xy) * mix(1., smoothstep(6.5, 3.2, abs(q.x)) * .9 + .1, uDay);
+    c = w > 0. ? mix(a, textureLod(tScene, u, lod).rgb, w) : a;
+  } else {
+    float f = sat(d.y * .5 + .5);
+    c = mix(mix(vec3(.004, .005, .005), vec3(.05, .065, .07), f), mix(vec3(.02, .03, .034), vec3(.34, .40, .41), f), uDay);
+  }
+  float I = mix(1., .30, uDay);
+  c += vec3(.80, .96, 1.) * box(o, d, -4.6, vec2(-.6, 2.6) + uLamp, vec2(1.1, 2.7), .25) * 4.2 * I * uFlash;
+  c += vec3(1., .80, .62) * box(o, d, 4.6, vec2(-1.3, 2.2) + uLamp * vec2(-1., 1.), vec2(.55, 2.3), .2) * 2.2 * I * uFlash;
+  float up = d.y > .01 ? (7. - o.y) / d.y : -1.;
+  if (up > 0.) { vec3 q = o + d * up; c += vec3(.85, .95, 1.) * rect(q.xz, vec2(-.6, -1.6), vec2(1.6, 1.2), .5) * 1.5 * I; }
+  return c;
+}
+float fres(float c, float n){ float r = (1. - n) / (1. + n); r *= r; return r + (1. - r) * pow(1. - sat(c), 5.); }
+vec3 bubbles(vec3 a, vec3 d, float len){
+  vec3 dir = normalize(vec3(d.x, 0., d.z)), side = vec3(dir.z, 0., -dir.x); vec3 sum = vec3(0.);
+  for (int i = 0; i < 6; i++) {
+    float c = (float(i) - 2.5) * .105, t = (c - dot(a, dir)) / dot(d, dir); if (t < 0. || t > len) continue;
+    vec3 q = a + d * t; float k = i % 2 == 0 ? 15. : 27., sp = (.20 + .05 * float(i)) * (i % 2 == 0 ? 1.25 : .9);
+    vec2 u = vec2(dot(q, side) + sin(q.y * 7. + uTime * 1.7 + float(i)) * .007, q.y - uTime * sp) * k + float(i) * 17.3, id = floor(u), h = hash2(id);
+    if (h.x > .10 + .34 * uFizz) continue;
+    float rad = mix(.12, .30, h.y); vec2 f = fract(u) - (rad + (1. - 2. * rad) * hash2(id + 4.7));
+    float r = length(f) / rad; if (r > 1.) continue;
+    float ring = smoothstep(.55, .92, r) * smoothstep(1., .93, r);
+    float hi = smoothstep(.34, .1, length(f / rad - vec2(-.38, .42))) + .55 * smoothstep(.4, .1, length(f / rad - vec2(.3, -.5)));
+    sum += mix(vec3(.9, 1., 1.05) * (ring * .55 + hi * 1.3), vec3(-.42, -.38, -.36) * ring + hi * .5, uDay);
+  }
+  return sum * uFizz;
+}
+vec3 drops(vec3 p, out float cover){
+  vec3 n = vec3(0.); cover = 0.; float r = .38, th = atan(p.x, p.z);
+  for (int i = 0; i < 3; i++) {
+    float k = i == 0 ? 9. : i == 1 ? 17. : 31.; vec2 u = vec2(th * r, p.y) * k + float(i) * 5.1, id = floor(u), h = hash2(id);
+    if (h.x < (i == 0 ? .80 : i == 1 ? .66 : .52)) continue;
+    float rad = mix(.12, .40, h.y * h.y); vec2 f = fract(u) - mix(vec2(rad), vec2(1. - rad), hash2(id + 3.1)); f.y *= .86;
+    float d = length(f) / rad; if (d > 1.) continue;
+    n.xy = f / rad * .95; cover = smoothstep(1., .9, d);
+  }
+  return n;
+}
+void main(){
+  vec3 cam = (uInv * vec4(uCam, 1.)).xyz, rd = normalize(vO - cam), p = vO;
+  mat3 R = mat3(uModel); gLod = max(0., log2(length(vW - uCam) * .425 / uRes.y * 1200.));
+  vec4 kO = uSolid > .5 ? vec4(0, 0, 1, 0) : vec4(1, 0, 0, 0);
+  for (int i = 0; i < 3; i++) p += rd * dot(kO, S(p));
+  vec3 g0 = grad(p, kO), n = skin(p, g0);
+  float fogA = 0., drop = 0.; 
+  if (uFog > .001 && uSolid < .5) {
+    vec2 wu = vec2(atan(p.x, p.z) / 3.6 + .5, p.y / 3.);
+    float wipe = textureLod(tWipe, wu, 0.).r;
+    float amt = uFog * smoothstep(2.5, 2.25, p.y) * smoothstep(.02, .3, p.y);
+    float ragged = smoothstep(.2, .8, amt * (1. - wipe * .97) + (noise(p.xy * 5.) - .5) * .12);
+    vec3 dn = drops(p, drop); drop *= smoothstep(.1, .6, amt) * (1. - smoothstep(.2, .8, wipe) * .85);
+    fogA = ragged * (1. - drop) * .80;
+    float r = max(length(p.xz), .01); vec3 tu = vec3(p.z, 0., -p.x) / r;
+    n = normalize(n + (tu * dn.x + vec3(0, 1, 0) * dn.y) * drop);
+  }
+  if (dot(n, rd) > -.02) n = normalize(n - rd * (dot(n, rd) + .02));
+  float F = fres(-dot(n, rd), 1.5);
+  vec3 wp = (uModel * vec4(p, 1.)).xyz, refl, col;
+  vec3 d = refract(rd, n, 1. / 1.5), thr = vec3(1.), add = vec3(0.), so = vec3(0.), sd = vec3(0., 1., 0.), sw = vec3(0.); p += d * .004;
+  bool cav = false, done = false; float eps = .0012; int turns = 0;
+  for (int i = 0; i < 88; i++) {
+    vec4 s = S(p);
+    if (!cav) {
+      float a = -dot(kO, s), b = uSolid > .5 ? 1. : s.y;
+      if (a < eps) {
+        vec3 m = grad(p, kO); m = skin(p, m); vec3 o = refract(d, -m, 1.5);
+        if (dot(o, o) < .5 && turns < 5) { d = reflect(d, -m); if (dot(d, m) > 0.) d = reflect(d, m); p -= m * .006; turns++; continue; }
+        if (dot(o, o) > .5) { thr *= 1. - fres(dot(d, m), 1.5); d = o; }
+        done = true; break;
+      }
+      if (b < eps) {
+        vec3 m = grad(p, vec4(0, 1, 0, 0)); float lv = uLevel + dot(uTilt, p.xz), nn = p.y < lv ? 1.333 : 1.;
+        vec3 o = refract(d, m, 1.5 / nn); float c = -dot(d, m);
+        if (dot(o, o) < .5) { d = reflect(d, m); p += m * .006; turns++; continue; }
+        float f = nn > 1.1 ? .004 : fres(c, 1.5);
+        if (turns == 0 && nn < 1.1 && sw.g == 0.) { sw = f * thr; so = p; sd = reflect(d, m); }
+        thr *= 1. - f; d = o; p += d * .005 - m * .003; cav = true; continue;
+      }
+      float st = max(min(a, b), .0016); thr *= exp(-st * uTint); p += d * st;
+    } else {
+      float w = -s.y, lv = uLevel + dot(uTilt, p.xz), h = p.y - lv, sl = d.y - dot(uTilt, d.xz);
+      float tp = abs(sl) > 1e-4 ? -h / sl : 1e4;
+      if (w < eps) {
+        vec3 m = grad(p, vec4(0, 1, 0, 0)); float nn = h < 0. ? 1.333 : 1.;
+        vec3 o = refract(d, -m, nn / 1.5); if (dot(o, o) < .5) o = d;
+        thr *= 1. - fres(dot(d, m), 1.5 / nn); d = o; p += d * .005 + m * .003; cav = false; continue;
+      }
+      float st = max(w, .0016);
+      if (tp > 0. && tp <= st) {
+        p += d * tp; vec3 m = normalize(vec3(-uTilt.x, 1., -uTilt.y)); bool below = h < 0.;
+        vec3 mm = below ? -m : m; vec3 o = refract(d, mm, below ? 1.333 : .75);
+        if (dot(o, o) < .5) d = reflect(d, mm); else { float f = fres(-dot(d, mm), 1.333); if (sw.g == 0.) { sw = thr * f; so = p; sd = reflect(d, mm); } thr *= 1. - f; d = o; }
+        p += d * .004; continue;
+      }
+      if (h < 0. && uFizz > .01 && turns >= 0) { float L = 0.; if (add.r > -90.) { vec3 bb = bubbles(p, d, st); add += thr * bb * .9; } }
+      if (h < 0.) thr *= exp(-st * vec3(.10, .025, .02));
+      p += d * st;
+    }
+  }
+  vec3 wo = (uModel * vec4(p, 1.)).xyz, wd = normalize(R * d);
+  vec3 ro[3]; vec3 rv[3]; vec3 got[3];
+  ro[0] = wo; rv[0] = wd; ro[1] = wp; rv[1] = normalize(R * reflect(rd, n)); ro[2] = (uModel * vec4(so, 1.)).xyz; rv[2] = normalize(R * sd);
+  for (int i = 0; i < 3; i++) got[i] = i == 2 && sw.g == 0. ? vec3(0.) : env(ro[i], rv[i], i == 0 ? 0. : 1.);
+  refl = got[1]; col = got[0] * thr + got[2] * sw + max(add, vec3(-.5));
+  if (fogA > 0.) {
+    vec2 u = gl_FragCoord.xy / uRes;
+    vec3 soft = .5 * textureLod(tScene, u, 5.5).rgb + .5 * textureLod(tScene, vec2(1. - u.x, u.y), 6.5).rgb;
+    vec3 f = soft * mix(.55, .34, uDay) + mix(vec3(.10, .13, .14), vec3(.25, .325, .35), uDay) * (.65 + .5 * max(0., dot(g0, normalize(vec3(-.6, .4, .6)))));
+    col = mix(col, f, fogA);
+  }
+  col = max(col, 0.) * (1. - F) + refl * F;
+  gl_FragColor = vec4(col, uAlpha);
+}`;
+
+const SHADOW_F = HEAD + TRACE + `
+varying vec2 vUv; uniform vec3 uAt;
+void main(){
+  vec3 p = vec3(-3. + vUv.x * 6., .002, -2. + vUv.y * 6.) - uAt; float t = .01, k = 1.;
+  for (int i = 0; i < 40; i++) { vec3 q = p + uSun * t; float o = length(q.xz) > .49 || q.y > 3.2 ? max(length(q.xz) - .40, .05) : min(S(q).r, S(q).b); k = min(k, .5 + .5 * o / (.03 * t + .006)); if (k < 0. || q.y > 3.4) break; t += max(abs(o), .012); }
+  float c = length(p.xz), ao = smoothstep(.62, .3, c) * .55;
+  gl_FragColor = vec4(0., max(1. - sat(k), ao), 0., 1.);
+}`;
+
+const PHOTON_V = `
+precision highp float; uniform sampler2D tSdf; uniform vec3 uSun, uAt; uniform float uLevel; attribute vec4 seed; varying float vE;
+vec4 S(vec3 p){ return textureLod(tSdf, vec2(length(p.xz) * 2., (p.y + .1) / 3.4), 0.); }
+vec3 grad(vec3 p, vec4 k){
+  float r = max(length(p.xz), 1e-4), e = .005, y = (p.y + .1) / 3.4;
+  float dr = dot(k, textureLod(tSdf, vec2((r + e) * 2., y), 0.) - textureLod(tSdf, vec2(max(r - e, 0.) * 2., y), 0.));
+  float dy = dot(k, textureLod(tSdf, vec2(r * 2., y + e / 3.4), 0.) - textureLod(tSdf, vec2(r * 2., y - e / 3.4), 0.));
+  return normalize(vec3(p.x / r * dr, dy + 1e-6, p.z / r * dr));
+}
+void main(){
+  vE = 0.; gl_Position = vec4(9.); gl_PointSize = 2.;
+  vec3 sun = normalize(uSun + (vec3(seed.z, seed.w, fract(seed.z * 7.31)) - .5) * .035), f = normalize(vec3(sun.z, 0., -sun.x)), u = cross(sun, f);
+  vec3 h = vec3(0., 1.42, 0.) + f * (seed.x - .5) * .80 + u * (seed.y - .5) * 3.0 + sun * 2.4, d = -sun; bool hit = false;
+  for (int i = 0; i < 48; i++) { float o = S(h).r; if (length(h.xz) > .48) o = max(length(h.xz) - .40, .02); if (o < .0015) { hit = true; break; } h += d * o; if (h.y < 0.) break; }
+  if (!hit) return;
+  vec3 n = grad(h, vec4(1, 0, 0, 0)); d = refract(d, n, 1. / 1.5); h += d * .004; bool cav = false; int turns = 0; bool ok = false;
+  for (int i = 0; i < 80; i++) {
+    vec4 s = S(h);
+    if (!cav) {
+      if (-s.r < .0012) { vec3 m = grad(h, vec4(1, 0, 0, 0)), o = refract(d, -m, 1.5); if (dot(o, o) < .5) { if (turns++ > 3) return; d = reflect(d, -m); h -= m * .006; continue; } d = o; ok = true; break; }
+      if (s.g < .0012) { vec3 m = grad(h, vec4(0, 1, 0, 0)), o = refract(d, m, 1.5 / (h.y < uLevel ? 1.333 : 1.)); if (dot(o, o) < .5) { d = reflect(d, m); h += m * .006; continue; } d = o; h += d * .005 - m * .003; cav = true; continue; }
+      h += d * max(min(-s.r, s.g), .0016);
+    } else {
+      if (-s.g < .0012) { vec3 m = grad(h, vec4(0, 1, 0, 0)), o = refract(d, -m, (h.y < uLevel ? 1.333 : 1.) / 1.5); if (dot(o, o) > .5) d = o; h += d * .005 + m * .003; cav = false; continue; }
+      h += d * max(-s.g, .0016);
+    }
+  }
+  if (!ok || d.y > -.02) return;
+  h += d * (h.y / -d.y); vec2 q = (h.xz + uAt.xz - vec2(-3., -2.)) / 6.;
+  vE = 1.; gl_Position = vec4(q * 2. - 1., 0., 1.);
+}`;
+const PHOTON_F = `precision highp float; varying float vE; uniform float uGain; void main(){ gl_FragColor = vec4(vE * uGain, 0., 0., 1.); }`;
+
+const SDF_F = `
+precision highp float; varying vec2 vUv; uniform sampler2D tPoly; uniform vec3 uCount;
+float poly(vec2 p, int row, int n){
+  float d = 1e3, s = 1.; vec2 a = texelFetch(tPoly, ivec2(n - 1, row), 0).xy;
+  for (int i = 0; i < n; i++) {
+    vec2 b = texelFetch(tPoly, ivec2(i, row), 0).xy, e = a - b, w = p - b;
+    if (max(a.x, b.x) > .0005) { vec2 q = w - e * clamp(dot(w, e) / max(dot(e, e), 1e-9), 0., 1.); d = min(d, dot(q, q)); }
+    bvec3 c = bvec3(p.y >= b.y, p.y < a.y, e.x * w.y > e.y * w.x); if (all(c) || all(not(c))) s = -s;
+    a = b;
+  }
+  return s * sqrt(d);
+}
+void main(){ vec2 p = vec2(max(vUv.x * .5, .0004), vUv.y * 3.4 - .1); gl_FragColor = vec4(poly(p, 0, int(uCount.x)), poly(p, 1, int(uCount.y)), poly(p, 2, int(uCount.z)), 1.); }`;
+
+const ROCK_F = HEAD + `
+varying vec2 vUv;
+void main(){
+  vec2 p = vUv * 9.; vec2 w = vec2(fbm(p * .7), fbm(p * .7 + 9.)) - .5;
+  float fol = fbm(vec2(p.x * .55 + w.x * 2., p.y * 5.5 + w.y * 5.)), fine = fbm(vec2(p.x * 5., p.y * 34. + w.y * 14.)), broad = fbm(p * .5 + 3.);
+  float R = sat((fol * .62 + fine * .38 - .24) * 1.9 * (.72 + .56 * broad));
+  float G = sat(fbm(p * 3. + 21.) * 1.5 - .15);
+  float v1 = 1. - abs(fbm(p * .55 + w * 1.7 + 31.) * 2. - .95) * 5., v2 = 1. - abs(fbm(p * 1.7 + w * 2.5 + 57.) * 2. - .95) * 7.;
+  float B = sat(max(v1, 0.) * .8 * smoothstep(.3, .7, broad) + max(v2, 0.) * .45 + fbm(p * .4 + 77.) * .35);
+  gl_FragColor = vec4(R, G, B, sat(fbm(p * 9. + 13.) * .6 + noise(vUv * 900.) * .4));
+}`;
+
+const GHOST_V = `
+varying vec3 vW, vN; varying float vA; attribute float aFade;
+void main(){ vA = aFade; vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix * instanceMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`;
+const GHOST_F = HEAD + `
+varying vec3 vW, vN; varying float vA; uniform float uLevel;
+void main(){
+  vec3 v = normalize(vW - uCam), n = normalize(vN); float f = abs(dot(n, v));
+  float rim = pow(1. - f, 2.2), line = smoothstep(.35, .1, f);
+  vec3 c = mix(vec3(.55, .64, .66), vec3(.05, .09, .10), line); float hi = pow(max(dot(reflect(v, n), normalize(vec3(-.8, .3, .35))), 0.), 60.);
+  float lvl = smoothstep(.02, 0., abs(vW.y - uLevel)) * .4;
+  gl_FragColor = vec4(c + hi, sat(rim * .75 + line * .35 + .06 + lvl + hi) * vA);
+}`;
+
+const FINAL_F = `
+precision highp float; varying vec2 vUv; uniform sampler2D tB, tA; uniform float uTime, uDay; uniform vec2 uRes;
+float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+vec3 curve(vec3 x){ vec3 k = max(x - .72, 0.) / .28; return min(x, .72) + .28 * (1. - exp(-k)); }
+void main(){
+  vec3 c = texture2D(tB, vUv).rgb;
+  if (uDay < 1.) { vec3 b = textureLod(tA, vUv, 3.).rgb * .4 + textureLod(tA, vUv, 4.5).rgb * .35 + textureLod(tA, vUv, 6.).rgb * .25; c += max(b - .25, 0.) * .16 * (1. - uDay); }
+  c = curve(c);
+  c = mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(1. / 2.4)) - .055, step(.0031308, c));
+  c += (h(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * .022;
+  gl_FragColor = vec4(c, 1.);
+}`;
+
+const LETTERS = {
+  T: (w, h, r) => `M0 0H${w}M${w / 2} 0V${h}`,
+  A: (w, h) => `M0 ${h}L${w * .5} 0L${w} ${h}M${w * .19} ${h * .64}H${w * .81}`,
+  R: (w, h, r) => `M0 ${h}V0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${h * .5 - r}A${r} ${r} 0 0 1 ${w - r} ${h * .5}H0M${w * .48} ${h * .5}L${w} ${h}`,
+  N: (w, h) => `M0 ${h}V0L${w} ${h}V0`,
+  H: (w, h) => `M0 0V${h}M${w} 0V${h}M0 ${h * .5}H${w}`,
+  O: (w, h, r) => `M${r} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${h - r}A${r} ${r} 0 0 1 ${w - r} ${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`,
+  L: (w, h) => `M0 0V${h}H${w}`,
+};
+const wordmark = (w, h, gap, r = w * .42) => [...'TARNHOLT'].map((c, i) => [LETTERS[c](w, h, r), i * (w + gap)]);
+const markWidth = (w, gap) => 8 * w + 7 * gap;
+const drawMark = (g, x, y, w, h, gap, line, color) => {
+  g.save(); g.translate(x, y); g.lineWidth = line; g.strokeStyle = color; g.lineCap = 'butt'; g.lineJoin = 'miter'; g.miterLimit = 1.7;
+  for (const [d, dx] of wordmark(w, h, gap)) { g.save(); g.translate(dx, 0); g.stroke(new Path2D(d)); g.restore(); }
+  g.restore();
+};
+
+const PAPER_HEX = '#e6d23c';
+const MINERALS = [['Bicarbonate', 113], ['Calcium', 28], ['Silica', 11], ['Sulfate', 7], ['Magnesium', 6], ['Sodium', 4], ['Chloride', 3], ['Potassium', 1]];
+const ease = { out: (t) => 1 - (1 - t) ** 3, inOut: (t) => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2, soft: (t) => t * t * (3 - 2 * t) };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (p, a, b) => ease.soft(clamp((p - a) / (b - a)));
+const mix = (a, b, t) => a + (b - a) * t;
+
+function createStage(canvas) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false, depth: false });
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.autoClear = true;
+  const half = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
+  const mip = { type: THREE.HalfFloatType, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true };
+  const A = new THREE.WebGLRenderTarget(4, 4, { ...mip, samples: 4 }), B = new THREE.WebGLRenderTarget(4, 4, { ...half, samples: 4 });
+  const M = new THREE.WebGLRenderTarget(4, 4, { ...mip });
+  const lightMap = new THREE.WebGLRenderTarget(512, 512, { ...mip, depthBuffer: false });
+  const v2 = (x = 0, y = 0) => ({ value: new THREE.Vector2(x, y) }), v3 = (x = 0, y = 0, z = 0) => ({ value: new THREE.Vector3(x, y, z) }), f = (value = 0) => ({ value });
+
+  const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quadScene = new THREE.Scene();
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; quadScene.add(quad);
+  const QV = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+  const shader = (vertexShader, fragmentShader, uniforms, extra = {}) => new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms, toneMapped: false, ...extra });
+  const pass = (material, target) => { quad.material = material; renderer.setRenderTarget(target); renderer.render(quadScene, quadCam); };
+
+  const arc = (cx, cy, r, a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const t = (a + (b - a) * i / n) * Math.PI / 180; return [cx + r * Math.cos(t), cy + r * Math.sin(t)]; });
+  const outer = [[0, .045], [.16, .035], [.26, .008], [.30, 0], ...arc(.33, .05, .05, -90, 0, 6), [.38, .3], [.38, 1.98], ...arc(.20, 1.98, .18, 0, 52, 12), ...arc(.4125, 2.253, .165 + .0, 232, 180, 8).map(([x, y]) => [Math.max(.147, x - .1), y]), [.147, 2.62], ...arc(.150, 2.665, .034, -80, 0, 5), [.184, 2.76], ...arc(.156, 2.77, .028, 0, 90, 5), [0, 2.798]];
+  const inner = (top) => [[0, .165], [.14, .152], [.24, .135], ...arc(.268, .20, .066, -80, 0, 7), [.336, .4], [.336, 1.98], ...arc(.196, 1.985, .14, 0, 52, 10), ...arc(.40, 2.25, .19, 232, 180, 8).map(([x, y]) => [Math.max(.104, x - .1), y]), [.104, 2.5], [.104, top], [0, top]];
+  const stop = [[0, 2.60], [.070, 2.60], ...arc(.078, 2.62, .018, -90, 0, 3), [.101, 2.80], [.101, 2.845], [.15, 2.85], ...arc(.172, 2.872, .022, -90, 0, 4), [.186, 2.95], [.194, 3.05], ...arc(.166, 3.066, .034, 0, 90, 5), [.09, 3.108], [0, 3.10]];
+  const bakeSdf = (top) => {
+    const rows = [outer, inner(top), stop], data = new Float32Array(96 * 3 * 4);
+    rows.forEach((row, j) => row.forEach(([x, y], i) => { data[(j * 96 + i) * 4] = x; data[(j * 96 + i) * 4 + 1] = y; }));
+    const poly = new THREE.DataTexture(data, 96, 3, THREE.RGBAFormat, THREE.FloatType); poly.needsUpdate = true;
+    const target = new THREE.WebGLRenderTarget(256, 1024, { ...half, depthBuffer: false });
+    pass(shader(QV, SDF_F, { tPoly: { value: poly }, uCount: v3(...rows.map((r) => r.length)) }), target);
+    return target.texture;
+  };
+  const sdf = bakeSdf(2.60), sdfOpen = bakeSdf(2.86);
+
+  const G = {
+    uCam: v3(), uPV: { value: new THREE.Matrix4() }, uRes: v2(4, 4), uTime: f(), uDay: f(), uPool: f(1), uWarm: f(1), uBackZ: f(-7), uSun: v3(-.32, .78, -.62), uPoolAt: v2(-.2, 2.1), uLamp: v2(), uWide: f(),
+    tScene: { value: A.texture }, tMirror: { value: M.texture }, tLight: { value: lightMap.texture }, tRock: { value: null },
+  };
+  G.uSun.value.normalize();
+  const rockMap = new THREE.WebGLRenderTarget(2048, 2048, { minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, depthBuffer: false, wrapS: THREE.MirroredRepeatWrapping, wrapT: THREE.MirroredRepeatWrapping, anisotropy: 8 });
+  pass(shader(QV, ROCK_F, { ...G }), rockMap);
+  G.tRock.value = rockMap.texture;
+
+  const canvasTexture = (w, h, draw, opts = {}) => {
+    const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d');
+    draw(g, w, h); const t = new THREE.CanvasTexture(c);
+    Object.assign(t, { anisotropy: 8, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, colorSpace: THREE.NoColorSpace }, opts); return t;
+  };
+  const relief = canvasTexture(2048, 1024, (g, w, h) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+    const lw = 150, gap = 78, total = markWidth(lw, gap), x = (w - total) / 2;
+    for (let i = 0; i <= 40; i++) { const t = i / 40, v = Math.round(255 * Math.sqrt(1 - (1 - t) ** 2)); drawMark(g, x, 60, lw, h - 120, gap, 68 - 64 * t, `rgb(${v},${v},${v})`); }
+  });
+
+  const ink = '#fff', labelFont = (px, weight = 700) => `${weight} ${px}px "${FACE}", "Arial Narrow", sans-serif`;
+  const labelArt = (g, w, h) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.strokeStyle = ink; g.fillStyle = ink;
+    g.lineWidth = 6; g.strokeRect(34, 34, w - 68, h - 68);
+    const lw = 66, gap = 34, total = markWidth(lw, gap);
+    drawMark(g, (w - total) / 2, h * .185, lw, h * .50, gap, 21, ink);
+    g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.font = labelFont(84);
+    g.fillText('NATURAL MINERAL WATER', 78, h * .125);
+    g.beginPath(); g.moveTo(34, h * .76); g.lineTo(w - 34, h * .76); g.stroke();
+    g.font = labelFont(120); g.fillText('STILL', 78, h * .885); g.textAlign = 'right'; g.fillText('750 ML', w - 78, h * .885);
+    g.font = labelFont(52, 600); g.textAlign = 'left'; g.fillText('TARNHOLT SPRING, NORDLAND, NORWAY', 78, h * .94);
+  };
+  const print = canvasTexture(1024, 1270, labelArt);
+  const stripArt = (g, w, h) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = g.strokeStyle = ink;
+    const cell = w / 8, u = h / 1.9; g.lineWidth = 5;
+    MINERALS.forEach(([name, n], i) => {
+      const x = i * cell, tall = n / 113 * u * .92;
+      if (i) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+      g.fillRect(x, h - tall - 0, cell, tall);
+      const inside = tall > u * .6; g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      const base = inside ? u * .66 : u * .66; g.font = labelFont(u * .60); g.fillText(String(n), x + cell / 2, base);
+      g.font = labelFont(u * .165); g.fillText(name.toUpperCase(), x + cell / 2, u * .165 + u * .035 - u * .02);
+    });
+  };
+  const stripPrint = canvasTexture(4096, 1216, stripArt);
+  const caseArt = (g, w, h) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.strokeStyle = g.fillStyle = ink; g.lineWidth = 6; g.strokeRect(24, 24, w - 48, h - 48);
+    const lw = 58, gap = 30; drawMark(g, 70, h * .2, lw, h * .6, gap, 19, ink);
+    g.font = labelFont(h * .36); g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.fillText('6 × 750 ML', w - 66, h * .8);
+    g.font = labelFont(h * .16, 600); g.fillText('NATURAL MINERAL WATER', w - 66, h * .335);
+  };
+  const casePrint = canvasTexture(1536, 400, caseArt);
+
+  const scene = new THREE.Scene(), glass = new THREE.Group(), mirror = new THREE.Scene();
+  scene.add(glass);
+  const camera = new THREE.PerspectiveCamera(24, 1, .1, 60);
+  const paperColor = { value: new THREE.Color().setStyle(PAPER_HEX, THREE.SRGBColorSpace) };
+
+  const floorU = { ...G, uKind: f(0), uWetFloor: f(1) };
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(110, 18, 1, 1).rotateX(-Math.PI / 2).translate(0, 0, 2), shader(VERT, FLOOR, floorU));
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(110, 24).translate(0, 6, -7), shader(VERT, WALL, { ...G }));
+  scene.add(floor, wall);
+
+  const dense = (row) => { const out = []; row.forEach((p, i) => { if (i) { const q = row[i - 1], n = Math.max(1, Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / .12)); for (let k = 1; k <= n; k++) out.push(new THREE.Vector2(mix(q[0], p[0], k / n), mix(q[1], p[1], k / n))); } else out.push(new THREE.Vector2(...p)); }); return out; };
+  const bodyGeo = new THREE.LatheGeometry(dense(outer), 128), stopGeo = new THREE.LatheGeometry(dense(stop), 64), ringGeo = new THREE.TorusGeometry(.155, .017, 12, 64).rotateX(Math.PI / 2);
+  const wipeCanvas = Object.assign(document.createElement('canvas'), { width: 256, height: 256 }), wipeG = wipeCanvas.getContext('2d');
+  wipeG.fillStyle = '#000'; wipeG.fillRect(0, 0, 256, 256);
+  const wipe = new THREE.CanvasTexture(wipeCanvas); wipe.generateMipmaps = false; wipe.minFilter = THREE.LinearFilter;
+  const tRelief = { value: relief }, tWipe = { value: wipe }, CLEAR = [.42, .10, .16], SMOKE = [5.2, 5.0, 4.7];
+  const ringMat = shader(VERT, PLAIN, { ...G, uColor: { value: new THREE.Color(.62, .68, .68) }, uGrain: f(0) });
+  const glassMat = (solid) => shader(BOTTLE_V, BOTTLE_F, {
+    ...G, tSdf: { value: sdf }, tRelief, tWipe, uModel: { value: new THREE.Matrix4() }, uInv: { value: new THREE.Matrix4() },
+    uLevel: f(2.22), uFog: f(), uFizz: f(), uSolid: f(solid ? 1 : 0), uFlash: f(1), uAlpha: f(1), uTilt: v2(), uTint: v3(...CLEAR),
+  });
+  const makeBottle = () => {
+    const root = new THREE.Group(), body = new THREE.Mesh(bodyGeo, glassMat(false)), cap = new THREE.Group(), head = new THREE.Mesh(stopGeo, glassMat(true)), ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.renderOrder = 3; ring.position.y = 2.822; cap.add(head, ring); root.add(body, cap); body.renderOrder = 3; head.renderOrder = 3;
+    return { root, body, cap, head, ring, smoke: 0, lift: 0, fizz: 0 };
+  };
+  const bottles = Array.from({ length: 6 }, makeBottle);
+  bottles.forEach((b) => glass.add(b.root));
+  const main = bottles[0];
+  const mBody = new THREE.Mesh(bodyGeo, main.body.material.clone()), mHead = new THREE.Mesh(stopGeo, main.head.material.clone());
+  for (const [a, b] of [[mBody, main.body], [mHead, main.head]]) { a.material.uniforms = { ...b.material.uniforms, uModel: { value: new THREE.Matrix4() }, uInv: { value: new THREE.Matrix4() } }; a.matrixAutoUpdate = false; mirror.add(a); }
+
+  const COLS = 64, LW = 1.0, LH = 1.24, LY = .60, LR = .386;
+  const paperMat = (map, extra = {}) => shader(VERT, PAPER, { ...G, tPrint: { value: map }, uPaper: paperColor, uFade: f(1) }, { side: THREE.DoubleSide, ...extra });
+  const labelMat = paperMat(print);
+  const spots = [[-1.05, .72, .42], [1.12, .30, -.5], [-1.25, -.55, -.3], [.86, 1.25, .75], [-.35, 1.62, -.12], [1.5, -.7, .2], [-1.75, .25, 1.1]];
+  const labels = spots.map((spot, i) => {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, COLS, 1), labelMat); mesh.visible = false; mesh.frustumCulled = false; scene.add(mesh);
+    return { mesh, spot, i, t: 0, stage: 'none', from: null };
+  });
+  const bend = (label, attached, curl, flat) => {
+    const pos = label.mesh.geometry.attributes.position, nor = label.mesh.geometry.attributes.normal, step = LW / COLS;
+    let phi = flat ? 0 : -LW / LR / 2, x = flat ? 0 : LR * Math.sin(phi), z = flat ? 0 : LR * Math.cos(phi);
+    const px = [], pz = [], ph = [];
+    for (let i = 0; i <= COLS; i++) {
+      px.push(x); pz.push(z); ph.push(phi);
+      const s = (i + .5) * step, k = flat ? -curl : s < attached ? 1 / LR : -curl * clamp((s - attached) / .12);
+      phi += k * step / 2; x += Math.cos(phi) * step; z -= Math.sin(phi) * step; phi += k * step / 2;
+    }
+    const mx = flat ? px[COLS / 2] : 0, mz = flat ? pz[COLS / 2] : 0, turn = flat ? (ph[COLS] + ph[0]) / 2 : 0, c = Math.cos(turn), sn = Math.sin(turn);
+    for (let i = 0; i <= COLS; i++) {
+      const dx = px[i] - mx, dz = pz[i] - mz, X = flat ? dx * c - dz * sn : dx, Z = flat ? dx * sn + dz * c : dz, a = ph[i] - turn;
+      for (const [row, y] of [[0, flat ? LH / 2 : LY + LH], [1, flat ? -LH / 2 : LY]]) { const j = row * (COLS + 1) + i; pos.setXYZ(j, X, y, Z); nor.setXYZ(j, Math.sin(a), 0, Math.cos(a)); }
+    }
+    pos.needsUpdate = nor.needsUpdate = true;
+    return { x: px[COLS / 2], z: pz[COLS / 2], turn: (ph[COLS] + ph[0]) / 2 };
+  };
+  const Q = THREE.Quaternion, X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Zed = new THREE.Vector3(0, 0, 1);
+  const flatPose = (label, t) => {
+    const m = label.mesh, wide = camera.aspect > .8, [px, pz, yaw] = label.spot, sx = px * (wide ? 1 : .42), sz = pz + (wide ? 0 : .35), a = label.from, e = ease.soft(t), end = new Q().setFromAxisAngle(Y, yaw).multiply(new Q().setFromAxisAngle(X, -Math.PI / 2)), start = new Q().setFromAxisAngle(Y, a.turn);
+    const swing = Math.sin(t * Math.PI) * Math.sin(t * 7);
+    m.position.set(mix(a.x, sx, ease.out(t)) + swing * .12, mix(LY + LH / 2, .012 + label.i * .004, clamp(t * t * 1.02)), mix(a.z, sz, ease.out(t)));
+    m.quaternion.copy(start).slerp(end, ease.soft(clamp(t * 1.12))).multiply(new Q().setFromAxisAngle(Zed, swing * .35));
+    bend(label, 0, mix(1.9, .16, e), true);
+  };
+  const setLabel = (label, stage, t) => {
+    const m = label.mesh; m.visible = stage !== 'none'; if (!m.visible) return;
+    if (stage === 'on') { m.position.set(main.root.position.x, 0, main.root.position.z); m.quaternion.identity(); m.rotation.y = 0; label.from = bend(label, LW * (1 - ease.soft(clamp(t))) + (t <= 0 ? 1 : 0), 2.3 * clamp(t * 3), false); label.from.x += main.root.position.x; label.from.z += main.root.position.z; }
+    if (stage === 'fall') flatPose(label, clamp(t));
+  };
+
+  const SL = 6.4, SR = .392, STRIP_V = `varying vec3 vW, vN; varying vec2 vUv; uniform float uU, uX0;
+  void main(){ vUv = uv; float s = uv.x * ${SL.toFixed(2)}, a = max(s - uU, 0.), r = ${SR.toFixed(3)} + a * .0022, al = a / ${SR.toFixed(3)};
+    vec3 p = s <= uU ? vec3(uX0 + s, uv.y * 1.9 + .01, -${SR.toFixed(3)}) : vec3(uX0 + uU + r * sin(al), uv.y * 1.9 + .01, -r * cos(al));
+    vN = s <= uU ? vec3(0., 0., 1.) : vec3(-sin(al), 0., cos(al)); vec4 w = modelMatrix * vec4(p, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+  const stripMat = shader(STRIP_V, PAPER, { ...G, tPrint: { value: stripPrint }, uPaper: paperColor, uFade: f(1), uU: f(0), uX0: f(-SL / 2) }, { side: THREE.DoubleSide });
+  const strip = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 700, 1), stripMat); strip.frustumCulled = false; strip.visible = false; scene.add(strip);
+  const mStrip = new THREE.Mesh(strip.geometry, stripMat); mStrip.scale.y = -1; mStrip.frustumCulled = false; mirror.add(mStrip);
+
+  const build = (h, base, spread, hole, rnd) => {
+    const N = 220, off = rnd() * 9, ph = [rnd() * 6, rnd() * 6, rnd() * 6], cuts = Array.from({ length: 9 }, () => [rnd() * 6.283, .86 + rnd() * .2]);
+    const rad = (a) => { let r = base * (1 + .05 * Math.sin(a * 3 + ph[0]) + .03 * Math.sin(a * 7 + ph[1])); for (const [c, d] of cuts) { const k = Math.cos(a - c); if (k > .3) r = Math.min(r, base * d / k); } return r + .012 * Math.sin(a * 31 + ph[2]) + .01 * Math.sin(a * 53 + off); };
+    const rows = [[hole, 0, 0], ['b', 0, .1], ['s', .06, .2], ['s', .22, .35], ['s', .4, .5], ['s', .6, .5], ['s', .8, .6], ['s', .95, .8], ['b', 1, .9], [hole, 1, 1]], P = [], U = [], I = [], sheet = rows.map(() => (rnd() - .5) * .05);
+    rows.forEach(([kind, v, uvv], r) => { for (let j = 0; j <= N; j++) {
+      const a = j / N * Math.PI * 2, R = typeof kind === 'number' ? kind : rad(a) + (kind === 's' ? sheet[r] + .012 * Math.sin(a * 23 + r * 2.1 + off) + .010 * Math.sin(a * 61 + r * 4 + off) : -.022);
+      P.push(Math.cos(a) * R * spread, v * h, Math.sin(a) * R); U.push(j / N, typeof kind === 'number' ? .5 : uvv);
+    } });
+    const last = rows.length - 2, index = (from, to) => { const out = []; for (let r = from; r < to; r++) for (let j = 0; j < N; j++) { const a = r * (N + 1) + j, b = a + N + 1; out.push(a, b, a + 1, b, b + 1, a + 1); } return out; };
+    const side = index(0, last), top = index(last, last + 1), geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setIndex([...side, ...top]); geo.computeVertexNormals();
+    geo.addGroup(0, side.length, 0); geo.addGroup(side.length, top.length, 1);
+    return geo;
+  };
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const wetY = f(-9), slabMat = (kind, n, wet = wetY) => shader(VERT, SLAB, { ...G, uKind: kind, uWetY: wet, uSeed: f(n) }, { side: THREE.DoubleSide });
+  const plinth = new THREE.Group(), topMat = shader(VERT, FLOOR, floorU, { side: THREE.DoubleSide }), sideMat = slabMat(floorU.uKind, 31, f(-9));
+  plinth.add(new THREE.Mesh(build(.34, 2.35, 1.22, .001, rnd).translate(0, -.34, 0), [sideMat, topMat]));
+  for (const [h, base, y, x] of [[.2, 2.5, -.56, .35], [.4, 2.9, -.98, -.3]]) { const m = new THREE.Mesh(build(h, base, 1.25, .001, rnd), sideMat); m.position.set(x, y, .1); m.rotation.y = y * 9; plinth.add(m); }
+  scene.add(plinth); floor.visible = false;
+  
+  const slabs = Array.from({ length: 22 }, (_, i) => ({ i, h: .10 + rnd() * .1 }));
+  const totalH = slabs.reduce((s, b) => s + b.h, 0); let yy = 0;
+  slabs.forEach((s) => {
+    s.h *= 3.4 / totalH; s.y = yy; yy += s.h; s.kind = s.i < 9 ? 1 : 0;
+    s.mesh = new THREE.Mesh(build(s.h * .985, 1.36 + rnd() * .3, 1, .41, rnd), slabMat(f(s.kind), s.i)); s.mesh.visible = false; s.push = 0; s.vel = 0; s.out = 0; s.angle = rnd() * 6; scene.add(s.mesh);
+  });
+
+  const ghostGeo = new THREE.LatheGeometry([...dense(outer.slice(3, -1)), ...dense(stop.slice(5))], 40), GHOSTS = 29;
+  const fades = new THREE.InstancedBufferAttribute(new Float32Array(GHOSTS), 1); ghostGeo.setAttribute('aFade', fades);
+  const ghosts = new THREE.InstancedMesh(ghostGeo, shader(GHOST_V, GHOST_F, { ...G, uLevel: f(2.22) }, { transparent: true, depthWrite: false }), GHOSTS); ghosts.frustumCulled = false; ghosts.visible = false; scene.add(ghosts);
+
+  const crate = new THREE.Group(), wood = shader(VERT, PLAIN, { ...G, uColor: { value: new THREE.Color(.075, .068, .06) }, uGrain: f(1) }, { side: THREE.DoubleSide });
+  const plank = (w, h, d) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wood);
+  const CW = 2.66, CD = 1.82, walls = { front: new THREE.Group(), back: new THREE.Group(), left: new THREE.Group(), right: new THREE.Group() };
+  for (const [k, w] of [['front', CW + .12], ['back', CW + .12], ['left', CD], ['right', CD]]) for (let i = 0; i < 2; i++) { const m = plank(w, .43, .06); m.position.y = .235 + i * .436; walls[k].add(m); }
+  walls.left.rotation.y = walls.right.rotation.y = Math.PI / 2; Object.values(walls).forEach((w) => crate.add(w)); crate.visible = false; scene.add(crate);
+  const caseLabel = new THREE.Mesh(new THREE.PlaneGeometry(2.1, .547, 24, 1), paperMat(casePrint)); caseLabel.visible = false; scene.add(caseLabel);
+
+  const PHOTONS = 240000, pg = new THREE.BufferGeometry(), sd = new Float32Array(PHOTONS * 4);
+  for (let i = 0; i < PHOTONS; i++) { sd[i * 4] = (i * .7548776662) % 1; sd[i * 4 + 1] = (i * .5698402909) % 1; sd[i * 4 + 2] = (i * .3819660113) % 1; sd[i * 4 + 3] = (i * .2451223338) % 1; }
+  pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3)); pg.setAttribute('seed', new THREE.BufferAttribute(sd, 4)); pg.setDrawRange(0, PHOTONS);
+  const at = v3(), level = f(2.22);
+  const photonU = { tSdf: { value: sdf }, uSun: G.uSun, uAt: at, uLevel: level, uGain: f(.115) };
+  const photons = new THREE.Points(pg, shader(PHOTON_V, PHOTON_F, photonU, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation, depthTest: false, depthWrite: false, transparent: true })); photons.frustumCulled = false;
+  const photonScene = new THREE.Scene().add(photons), shadowMat = shader(QV, SHADOW_F, { ...G, tSdf: { value: sdf }, uAt: at });
+  let lightKey = '';
+  const castLight = () => {
+    const key = [...G.uSun.value.toArray(), at.value.x, at.value.y, at.value.z, level.value].map((n) => n.toFixed(3)).join();
+    if (key === lightKey) return; lightKey = key;
+    pass(shadowMat, lightMap); renderer.autoClear = false; renderer.setRenderTarget(lightMap); renderer.render(photonScene, quadCam); renderer.autoClear = true;
+  };
+
+  const NIL = 'void main(){ gl_FragColor = vec4(0.); }', hide = { colorWrite: false, side: THREE.DoubleSide };
+  const depthMat = shader('void main(){ gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.); }', NIL, {}, hide), depthStrip = shader(STRIP_V, NIL, stripMat.uniforms, hide);
+  const occluders = [...labels.map((l) => l.mesh), strip, ...slabs.map((s) => s.mesh), caseLabel, ...Object.values(walls).flatMap((w) => w.children)], looks = occluders.map((m) => m.material), scenery = [floor, wall, plinth, ghosts];
+  const copy = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), shader(QV, 'varying vec2 vUv; uniform sampler2D tScene; void main(){ gl_FragColor = vec4(texture2D(tScene, vUv).rgb, 1.); }', { tScene: G.tScene }, { depthTest: false, depthWrite: false })); copy.frustumCulled = false; copy.renderOrder = -9; copy.visible = false; scene.add(copy);
+  const finalMat = shader(QV, FINAL_F, { ...G, tB: { value: B.texture }, tA: { value: A.texture } }, { depthTest: false, depthWrite: false });
+  let ratio = 1, W = 4, H = 4;
+  const size = (w, h, r) => { W = w; H = h; ratio = r; renderer.setPixelRatio(r); renderer.setSize(w, h, false); const x = Math.round(w * r), y = Math.round(h * r); A.setSize(x, y); B.setSize(x, y); M.setSize(x >> 1, y >> 1); G.uRes.value.set(x, y); camera.aspect = w / h; };
+
+  const flip = new THREE.Matrix4().makeScale(1, -1, 1);
+  const syncGlass = () => {
+    glass.updateMatrixWorld(true);
+    for (const b of bottles) for (const m of [b.body, b.head]) { m.material.uniforms.uModel.value.copy(m.matrixWorld); m.material.uniforms.uInv.value.copy(m.matrixWorld).invert(); }
+    for (const [m, s] of [[mBody, main.body], [mHead, main.head]]) { m.matrix.multiplyMatrices(flip, s.matrixWorld); m.matrixWorldNeedsUpdate = true; m.material.uniforms.uModel.value.copy(m.matrix); m.material.uniforms.uInv.value.copy(m.matrix).invert(); }
+  };
+  const render = (time) => {
+    G.uTime.value = time; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    G.uCam.value.copy(camera.position); G.uPV.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    at.value.copy(main.root.position); syncGlass(); castLight();
+    for (const b of bottles) { const open = b.lift > .02; b.body.material.uniforms.tSdf.value = open ? sdfOpen : sdf; b.head.material.uniforms.uTint.value.set(...CLEAR.map((c, i) => mix(c, SMOKE[i], b.smoke))); b.body.material.uniforms.uFizz.value = b.fizz; b.cap.position.y = b.lift; }
+    mStrip.visible = strip.visible; mBody.visible = mHead.visible = main.root.visible;
+    if (G.wantMirror !== false) { renderer.setRenderTarget(M); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(mirror, camera); }
+    for (const s of slabs) s.mesh.renderOrder = Math.abs(s.mesh.position.y + s.h / 2 - camera.position.y) * .01;
+    glass.visible = false; renderer.setRenderTarget(A); renderer.setClearColor(0, 1); renderer.render(scene, camera);
+    const was = scenery.map((m) => m.visible); scenery.forEach((m) => { m.visible = false; }); occluders.forEach((m) => { m.material = m === strip ? depthStrip : depthMat; });
+    glass.visible = copy.visible = true; renderer.setRenderTarget(B); renderer.render(scene, camera); copy.visible = false;
+    scenery.forEach((m, i) => { m.visible = was[i]; }); occluders.forEach((m, i) => { m.material = looks[i]; });
+    pass(finalMat, null);
+  };
+  const compile = async () => {
+    const all = [labels[0].mesh, strip, ...slabs.map((s) => s.mesh), ghosts, crate, caseLabel], was = all.map((m) => m.visible);
+    all.forEach((m) => { m.visible = true; });
+    renderer.setRenderTarget(B);
+    await Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(mirror, camera), renderer.compileAsync(photonScene, quadCam)]);
+    all.forEach((m, i) => { m.visible = was[i]; });
+  };
+  return { THREE, renderer, camera, G, scene, bottles, main, labels, setLabel, strip, stripMat, SL, slabs, ghosts, fades, crate, setMirror: (on) => { G.wantMirror = on; }, walls, caseLabel, CW, CD, floorU, floor, plinth, wetY, level, wipe, wipeG, render, size, compile, ratio: () => ratio };
+}
+
+const root = document.documentElement, $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
+const damp = (now, to, k, dt) => now + (to - now) * (1 - Math.exp(-dt * k));
+const once = (n) => 1 - Math.exp(-n);
+
+const sections = $$('[data-scene]'), names = sections.map((s) => s.id), chapter = $('#chapter'), chapterName = $('#chapter-name'), panel = $('#chapters'), bar = $('.bar');
+const logo = $$('[data-mark]');
+logo.forEach((svg) => { const w = 9, gap = 6.2, h = svg.dataset.mark ? 78 : 30; svg.setAttribute('viewBox', `-1.5 -1.5 ${markWidth(w, gap) + 3} ${h + 3}`); svg.innerHTML = wordmark(w, h, gap).map(([d, x]) => `<path d="${d}" transform="translate(${x})"/>`).join(''); });
+
+const year = $('#year'), slider = $('#minerals'), kinds = $$('[data-kind]');
+let boxes = [], vh = innerHeight, portrait = false, target = scrollY, now = scrollY, dirty = 0;
+const measure = () => { vh = innerHeight; portrait = innerWidth / innerHeight < .8; boxes = sections.map((s) => ({ top: s.offsetTop, h: s.offsetHeight })); };
+const place = (i, p) => boxes[i].top + p * Math.max(1, boxes[i].h - vh);
+const progress = (id, y) => { const b = boxes[names.indexOf(id)]; return clamp((y - b.top) / Math.max(1, b.h - vh)); };
+const arrive = (id, y) => clamp((y - boxes[names.indexOf(id)].top) / vh + 1);
+
+const pointer = { x: 0, y: 0, tx: 0, ty: 0, inside: false };
+const kind = { sparkling: false, smoke: 0, fizz: 0, swap: 9, burst: 0 };
+const play = { spin: 0, spinV: 0, tilt: [0, 0], tiltV: [0, 0], lean: 0, leanV: 0, pack: 2, hop: Array(6).fill(9), lastX: 0, lampX: 0, lampY: 0, sway: 0, lift: 0 };
+const pick = { to: 3, at: 3 };
+const PACKS = ['Six Still', 'Six Sparkling', 'Three of each'];
+let stage = null, gate = 0;
+
+const poses = () => {
+  const fit = (w, h) => Math.max(h, w / (innerWidth / innerHeight)) / (2 * Math.tan(12 * Math.PI / 180));
+  const P = portrait, side = Math.min(1, innerWidth / innerHeight / 1.6);
+  const k = (id, p, c, t) => [place(names.indexOf(id), p), ...c, ...t];
+  const rows = P ? [
+    k('top', 0, [0, 1.85, 11.4], [0, 1.93, 0]), k('name', .1, [0, 1.5, 5.2], [0, 1.78, 0]), k('name', .9, [.35, 1.25, 5.1], [0, 1.72, 0]),
+    k('rock', 0, [0, 3.4, 14], [0, 2.5, 0]), k('rock', .40, [0, 4.6, 12.4], [0, 2.7, 0]), k('rock', .52, [.2, 3.2, 7.4], [0, 2.9, 0]), k('rock', .76, [.2, 1.0, 7.0], [0, 1.4, 0]), k('rock', .94, [0, 1.8, 13], [0, 2.62, 0]),
+    k('water', 0, [0, 1.7, 11.6], [0, 2.02, 0]), k('water', 1, [0, 1.7, 11.6], [0, 2.02, 0]),
+    k('kinds', .1, [0, 1.85, 12], [0, 2.08, 0]), k('kinds', .9, [0, 1.85, 12], [0, 2.08, 0]),
+    k('refill', .1, [3.0, 1.8, 10.6], [-.55, 2.2, 0]), k('refill', .95, [1.6, 1.8, 11.4], [-.1, 2.2, 0]),
+    k('order', 0, [0, 3.0, 15.4], [0, 1.9, -.4]), k('order', 1, [0, 3.0, 15.4], [0, 1.9, -.4]),
+  ] : [
+    k('top', 0, [0, 1.62, 9.9], [0, 1.34, 0]), k('name', .12, [.62 * side + .5, 1.5, 3.9], [.64 * side, 1.22, 0]), k('name', .9, [.62 * side - .3, 1.0, 3.7], [.64 * side, 1.18, 0]),
+    k('rock', 0, [-1.3 * side, 3.0, 11.4], [-1.55 * side, 1.5, 0]), k('rock', .40, [-1.2 * side, 4.4, 10.4], [-1.6 * side, 1.85, 0]), k('rock', .52, [-1.1 * side, 3.1, 6.1], [-1.62 * side, 2.7, 0]), k('rock', .76, [-1.1 * side, .95, 5.8], [-1.6 * side, .95, 0]), k('rock', .94, [0, 1.7, 9.7], [0, 1.42, 0]),
+    k('water', 0, [0, 1.7, fit(6.95, 4.85)], [0, 1.86, 0]), k('water', 1, [0, 1.7, fit(6.95, 4.85)], [0, 1.86, 0]),
+    k('kinds', .1, [0, 1.75, 9.4], [0, 1.5, 0]), k('kinds', .9, [0, 1.75, 9.4], [0, 1.5, 0]),
+    k('refill', .1, [5.6, 2.0, 9.4], [-1.75 * side, 2.0, 0]), k('refill', .95, [3.6, 1.9, 10.2], [-1.3 * side, 1.95, 0]),
+    k('order', 0, [0, 3.2, 12.7], [0, 1.58, -.4]), k('order', 1, [0, 3.2, 12.7], [0, 1.58, -.4]),
+  ];
+  const m = rows.map((r, i) => r.map((_, c) => {
+    if (!c || !i || i === rows.length - 1) return 0;
+    const a = (r[c] - rows[i - 1][c]) / (r[0] - rows[i - 1][0] || 1), b = (rows[i + 1][c] - r[c]) / (rows[i + 1][0] - r[0] || 1);
+    return a * b <= 0 ? 0 : 2 * a * b / (a + b);
+  }));
+  return (y) => {
+    let i = rows.findIndex((r) => r[0] > y); if (i === 0) return rows[0].slice(1); if (i < 0) return rows.at(-1).slice(1);
+    const a = rows[i - 1], b = rows[i], h = b[0] - a[0] || 1, t = (y - a[0]) / h, t2 = t * t, t3 = t2 * t;
+    return a.slice(1).map((v, c) => (2 * t3 - 3 * t2 + 1) * v + (t3 - 2 * t2 + t) * h * m[i - 1][c + 1] + (-2 * t3 + 3 * t2) * b[c + 1] + (t3 - t2) * h * m[i][c + 1]);
+  };
+};
+let pose = null;
+
+const labelJobs = [];
+const throwLabel = () => {
+  const L = stage.labels, job = { label: L[labelJobs.next = ((labelJobs.next ?? 0) + 1) % L.length], t: 0 };
+  if (labelJobs.some((j) => j.label === job.label)) return;
+  if (labelJobs.length) labelJobs[0].t = Math.max(labelJobs[0].t, 1.05);
+  labelJobs.push(job);
+};
+const runLabels = (dt) => {
+  for (const j of [...labelJobs]) {
+    j.t += dt; const { label, t } = j;
+    if (t < .34) stage.setLabel(label, 'on', 1 - ease.out(t / .34) * 1); else if (t < 1.0) stage.setLabel(label, 'on', .10 * once((t - .34) * 5) + .012 * Math.sin(t * 38));
+    else if (t < 1.55) stage.setLabel(label, 'on', .10 + .90 * ease.inOut((t - 1.0) / .55));
+    else if (t < 2.45) stage.setLabel(label, 'fall', (t - 1.55) / .9);
+    else { stage.setLabel(label, 'fall', 1); labelJobs.splice(labelJobs.indexOf(j), 1); }
+  }
+};
+
+const wipeAt = (x, y, force) => {
+  const g = stage.wipeG, r = force ? 24 : 17; const grad = g.createRadialGradient(x, y, 0, x, y, r);
+  grad.addColorStop(0, 'rgba(255,255,255,.75)'); grad.addColorStop(.6, 'rgba(255,255,255,.4)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grad; g.fillRect(x - r, y - r, 2 * r, 2 * r); stage.wipe.needsUpdate = true; stage.wiped = 1;
+};
+const ray = { o: null, d: null };
+const hitBottle = () => {
+  const { camera, THREE, main } = stage, d = new THREE.Vector3(pointer.tx, pointer.ty, .5).unproject(camera).sub(camera.position).normalize(), o = camera.position.clone().sub(main.root.position), a = d.x * d.x + d.z * d.z, b = o.x * d.x + o.z * d.z, c = o.x * o.x + o.z * o.z - .1444, q = b * b - a * c;
+  if (q < 0) return null; const t = (-b - Math.sqrt(q)) / a, x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t;
+  return y > -.05 && y < 3.15 ? { th: Math.atan2(x, z), y } : null;
+};
+
+const setKind = (sparkling) => {
+  if (kind.sparkling === sparkling) return; kind.sparkling = sparkling; kind.swap = 0;
+  kinds.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.kind === 'sparkling') === sparkling)));
+  $('#kind-note').dataset.on = sparkling ? 'sparkling' : 'still';
+};
+const setPack = (n) => { play.pack = n; play.hop = play.hop.map((_, i) => -i * .07); $('#pack').textContent = PACKS[n]; };
+const packSmoke = (i) => play.pack === 2 ? +[1, 2, 4].includes(i) : play.pack;
+
+const acts = {
+  top: () => throwLabel(),
+  name: () => { play.spinV += 9; },
+  rock: () => {
+    const y = progress('rock', now);
+    if (y > .86) { wipeAt(128 + Math.random() * 60 - 30, 90 + Math.random() * 80, true); return; }
+    const { camera, THREE, slabs } = stage, seen = slabs.filter((s) => s.mesh.visible); if (!seen.length) { play.spinV += 6; return; }
+    const cy = seen.map((s) => { const v = new THREE.Vector3(0, s.mesh.position.y + s.h / 2, 1.4).project(camera); return [Math.abs(v.y - pointer.ty), s]; }).sort((a, b) => a[0] - b[0]);
+    const s = cy.find(([, s]) => !s.out)?.[1]; if (s) { s.out = 1; s.dir = play.side = -(play.side || 1); } else slabs.forEach((s) => { s.out = 0; });
+  },
+  water: () => {},
+  kinds: () => { if (kind.sparkling) kind.burst = 1; play.tiltV[0] += 2.6; play.tiltV[1] += 1.2; if (!kind.sparkling) kind.swap = Math.min(kind.swap, 9) > 1 ? 0 : kind.swap; },
+  refill: () => { play.leanV += 7; },
+  order: () => setPack((play.pack + 1) % 3),
+};
+
+const apply = (dt, time) => {
+  const s = stage, { G, camera, main, bottles } = s, y = now, P = portrait;
+  const rock = progress('rock', y), water = progress('water', y), refill = progress('refill', y), order = arrive('order', y), orderP = progress('order', y);
+  const [cx, cy, cz, tx, ty, tz] = pose(y), name = seg(arrive('name', y), .3, 1) * (1 - seg(arrive('rock', y), .1, .7));
+  const day = seg(rock, .54, .74);
+  G.uDay.value = day; G.uPool.value = 1; G.uWarm.value = 1 - day;
+  const lampIn = Math.max(name, .25 * (1 - day));
+  G.uLamp.value.set(play.lampX * 1.5 * lampIn, play.lampY * .9 * lampIn); G.uPoolAt.value.set(-.2 + play.lampX * 1.3 * name, 2.1 + play.lampY * .6 * name - .3 * name);
+  G.uSun.value.set(-.32 - play.lampX * .45 * name, .78, -.62).normalize();
+
+  const come = seg(arrive('water', y), .15, .95), roll = ease.inOut(clamp((water - .04) / .46)), settle = seg(water, .50, .66), leave = seg(arrive('kinds', y), .12, .72);
+  const u = roll * s.SL, x0 = -s.SL / 2, pickX = x0 + (pick.at + .5) * .8;
+  let bx = mix(0, x0, come); if (water > .04) bx = mix(x0 + u, pickX, settle); bx = mix(bx, 0, leave);
+  const stripOn = come > .02 && leave < .995; s.strip.visible = stripOn;
+  s.stripMat.uniforms.uU.value = u; s.stripMat.uniforms.uX0.value = (water > .04 ? x0 : bx) - leave * leave * 9;
+  G.uBackZ.value = u > .3 && leave < .5 ? -.42 : -7;
+  main.root.position.set(bx, 0, 0);
+  s.toleave = leave;
+
+  const sharp = Math.max(0, 1 - Math.abs(water - .3) * 0);
+  play.spinV *= Math.exp(-dt * 1.5); play.spin += play.spinV * dt;
+  if (Math.abs(play.spinV) < 1.2) { const home = Math.round(play.spin / (Math.PI * 2)) * Math.PI * 2; play.spinV += (home - play.spin) * 14 * dt - play.spinV * 5 * dt; }
+  const idle = calm.matches ? 0 : Math.sin(time * .5) * .02;
+  main.root.rotation.y = play.spin + play.sway * (y < vh * .7 ? .32 : .2) * (1 - come) + idle + (roll > 0 ? mix(u / .392, 1.75 + Math.PI * 4, settle) : 0) * (1 - leave);
+  const accel = (bx - play.lastX) / Math.max(dt, .001); play.lastX = bx;
+  for (const i of [0, 1]) { const push = i ? 0 : -accel * .035; play.tiltV[i] += ((clamp(push, -.3, .3) - play.tilt[i]) * 90 - play.tiltV[i] * 3.2) * dt; play.tilt[i] = clamp(play.tilt[i] + play.tiltV[i] * dt, -.5, .5); }
+  const rot = main.root.rotation.y, bodyU = main.body.material.uniforms;
+  bodyU.uTilt.value.set(play.tilt[0] * Math.cos(rot) - play.tilt[1] * Math.sin(rot), play.tilt[0] * Math.sin(rot) + play.tilt[1] * Math.cos(rot));
+
+  let years = 0; const nearRock = arrive('rock', y) > .2 && rock < .99;
+  s.slabs.forEach((b) => {
+    const a = .03 + b.i * .0155, inn = clamp((rock - a) / .05), go = clamp((rock - (.70 + (21 - b.i) * .0065)) / .13);
+    if (inn > .55) years = b.i + 1;
+    b.mesh.visible = nearRock && inn > 0 && go < 1; if (!b.mesh.visible) { if (go >= 1 || inn <= 0) b.out = 0; b.push = damp(b.push, 0, 9, dt); return; }
+    const breathe = seg(rock, .44, .54) * (1 - go) * .012, near = pointer.inside && rock > .1 ? clamp(1 - Math.abs(pointer.y - (b.screen ?? 9)) * 5) : 0;
+    b.vel += ((b.out * .62 * (b.dir || -1) + near * near * .16 * (pointer.x < .2 ? 1 : -1) - b.push) * 90 - b.vel * 13) * dt; b.push += b.vel * dt;
+    const drop = (1 - inn) ** 2 * 3.4, lift = go * go * 5.6;
+    b.mesh.position.set(b.push * (1 - go), b.y + drop + lift + b.i * breathe, 0); b.mesh.rotation.y = b.angle + (1 - inn) * .5 + go * .5;
+    b.screen = new s.THREE.Vector3(0, b.mesh.position.y + b.h / 2, 1.4).project(camera).y;
+  });
+  const shown = Math.max(1, rock > .45 ? 22 : years); if (year.textContent !== String(shown)) year.textContent = shown;
+  s.wetY.value = rock > .4 && rock < .97 ? mix(3.6, -.6, seg(rock, .42, .74)) : 9;
+  s.floorU.uKind.value = seg(rock, .50, .60); s.floor.visible = rock > .58; s.plinth.visible = rock <= .58;
+  s.floorU.uWetFloor.value = mix(1, .7, day);
+
+  s.setMirror(rock < .45 || rock > .8);
+  const cold = seg(rock, .74, .9) * (1 - seg(arrive('water', y), .1, .8)); bodyU.uFog.value = cold;
+  if (cold > .3 && s.wiped > 0) { const g = s.wipeG; s.wiped = (s.wiped || 0); g.fillStyle = `rgba(0,0,0,${Math.min(1, dt * .22)})`; if ((play.dry = (play.dry || 0) + dt) > .12) { g.fillStyle = 'rgba(0,0,0,.014)'; g.fillRect(0, 0, 256, 256); s.wipe.needsUpdate = true; play.dry = 0; } }
+  if (cold > .3 && pointer.inside) { const h = hitBottle(); if (h) { const px = ((h.th - rot + Math.PI * 5) % (Math.PI * 2) - Math.PI) / 3.6 * 256 + 128, py = (1 - h.y / 3) * 256; const ox = play.wx ??= px, oy = play.wy ??= py, far = Math.hypot(px - ox, py - oy); if (far > 1.5) { const n = Math.min(24, Math.ceil(far / 5)); for (let i = 1; i <= n; i++) wipeAt(mix(ox, px, i / n), mix(oy, py, i / n)); play.wx = px; play.wy = py; } } else play.wx = play.wy = undefined; }
+
+  kind.swap += dt; const lifted = kind.swap < 1.1 ? Math.sin(clamp(kind.swap / 1.1) * Math.PI) ** .8 : 0;
+  const inKinds = seg(arrive('kinds', y), .5, 1) * (1 - seg(arrive('refill', y), .1, .7));
+  if (kind.swap > .5) kind.smoke = damp(kind.smoke, kind.sparkling ? 1 : 0, 16, dt);
+  kind.burst = Math.max(0, kind.burst - dt * .7); kind.fizz = damp(kind.fizz, kind.sparkling && kind.swap > .55 ? 1 : 0, 3, dt);
+  const orderIn = seg(order, .45, 1);
+
+  const ghostP = seg(arrive('refill', y), .55, 1) * (1 - seg(refill, .86, .95)), walk = clamp((refill - .22) / .66) * 30 * .84, out = ease.out(clamp((arrive('refill', y) - .5) / .5) * .35 + clamp(refill / .2) * .65);
+  s.ghosts.visible = ghostP > .001; play.leanV += (-play.lean * 60 - play.leanV * 4) * dt; play.lean += play.leanV * dt;
+  if (s.ghosts.visible) {
+    const m = play.m ||= new s.THREE.Matrix4(), q = play.q ||= new s.THREE.Quaternion(), e = play.e ||= new s.THREE.Euler(), v = play.v ||= new s.THREE.Vector3(), one = play.one ||= new s.THREE.Vector3(1, 1, 1);
+    for (let i = 0; i < 29; i++) {
+      const d = Math.max(0, (i + 1) * .84 * out - walk), n = 28 - i, wave = play.lean * Math.sin(clamp(1.2 - i * .06) * 1.6) * .16 * Math.cos(i * .55 - Math.abs(play.lean) * 2);
+      e.set(0, 0, wave); m.compose(v.set(-d, 0, -.0001 * i), q.setFromEuler(e), one); s.ghosts.setMatrixAt(n, m); s.fades.setX(n, seg(d, .1, .75) * ghostP * (1 - seg(d, 14, 25)));
+    }
+    s.ghosts.instanceMatrix.needsUpdate = s.fades.needsUpdate = true;
+  }
+  G.uWide.value = seg(arrive('refill', y), 0, .3) * (1 - seg(order, .3, .8));
+  const passing = refill > .22 && refill < .88 ? (walk / .84) % 1 : 1; s.level.value = 2.22 - (passing < 1 ? .05 * Math.sin(passing * Math.PI) : 0); bodyU.uLevel.value = s.level.value;
+
+  const slot = [[0, 0], [-.86, 0], [.86, 0], [-.86, -.86], [0, -.86], [.86, -.86]];
+  play.hop = play.hop.map((h) => h + dt);
+  bottles.forEach((b, i) => {
+    const hop = play.hop[i], up = hop > 0 && hop < .7 ? Math.sin(hop / .7 * Math.PI) * .24 : 0, want = packSmoke(i);
+    if (hop > .32 || orderIn < .02) b.smoke = damp(b.smoke, want, 18, dt);
+    if (i) {
+      const e = ease.out(clamp((orderIn - .05 - i * .05) / .55)); b.root.visible = orderIn > .05 + i * .05;
+      b.root.position.set(slot[i][0] * mix(3.6, 1, e), 0, slot[i][1] - (1 - e) * 2.5); b.root.rotation.y = (1 - e) * 1.5 + (i - 2.5) * .02; b.fizz = damp(b.fizz, want * .8, 3, dt); b.lift = up;
+    }
+  });
+  if (orderIn > .3) { main.fizz = damp(main.fizz, packSmoke(0) * .8, 3, dt); main.lift = play.hop[0] > 0 && play.hop[0] < .7 ? Math.sin(play.hop[0] / .7 * Math.PI) * .24 : 0; }
+  else { const keep = Math.max(inKinds, seg(arrive('refill', y), 0, 1) > 0 ? 1 : 0); main.smoke = kind.smoke * keep; main.fizz = kind.fizz * keep * (.75 + kind.burst * 1.5); main.lift = lifted * .62 * inKinds; }
+  const closeIn = (a) => ease.out(clamp((orderIn - a) / .35)); s.crate.visible = orderIn > .34;
+  const w = s.walls, zc = -.43, hx = s.CW / 2 + .03, hz = s.CD / 2;
+  w.back.position.set(0, 0, zc - hz); w.front.position.set(0, 0, zc + hz); w.left.position.set(-hx, 0, zc); w.right.position.set(hx, 0, zc);
+  [['back', .34], ['left', .42], ['right', .47], ['front', .56]].forEach(([n, a]) => { const e = closeIn(a); w[n].position.y = (1 - e) * 4.2; w[n].visible = e > 0; });
+  const le = clamp((orderIn - .74) / .26), l = ease.out(le); s.caseLabel.visible = le > 0;
+  s.caseLabel.position.set((1 - l) * -2.6, mix(1.9, .462, l), zc + hz + .034 + (1 - l) * 2.6); s.caseLabel.rotation.set((1 - l) * -.9, (1 - l) * 1.1, (1 - l) * .7);
+
+  runLabels(dt);
+  const heroNear = arrive('name', y) < .98; s.labels.forEach((l) => { if (l.used) l.mesh.visible = rock < .58; });
+  const drift = calm.matches ? 0 : 1, sway = (1 - come * (1 - leave)) * drift;
+  const followX = P ? bx * come * (1 - leave) : 0;
+  camera.position.set(cx + followX + play.sway * -.16 * sway + Math.sin(time * .23) * .015 * drift, cy + play.lift * .08 * sway, cz); camera.lookAt(tx + followX, ty, tz);
+};
+
+const tone = () => {
+  const rock = progress('rock', now), light = rock > .66; if ((root.dataset.tone === 'light') !== light) root.dataset.tone = light ? 'light' : 'dark';
+  let i = 0; names.forEach((n, k) => { if (now >= boxes[k].top - vh * .5) i = k; });
+  const id = names[i]; if (root.dataset.at !== id) {
+    root.dataset.at = id; const link = $(`#chapters a[href="#${id}"]`); $$('#chapters a').forEach((a) => a.toggleAttribute('aria-current', a === link)); link?.setAttribute('aria-current', 'true');
+    chapterName.textContent = link ? link.textContent : 'Contents';
+  }
+  bar.style.setProperty('--read', clamp(now / Math.max(1, root.scrollHeight - vh)).toFixed(4));
+  $$('[data-from]').forEach((el) => { const [a, b] = [+el.dataset.from, +el.dataset.to], sec = el.closest('[data-scene]'), k = sections.indexOf(sec), p = (now - boxes[k].top) / Math.max(1, boxes[k].h - vh); el.classList.toggle('on', root.dataset.still === 'true' || (p >= a && p <= b)); });
+};
+
+let last = performance.now(), touched = 0, start = last, seen = true, frame = 0, still = -1, nudge = false;
+const REST = { top: 0, name: .5, rock: .97, water: .9, kinds: .5, refill: .05, order: 1 };
+const tick = (t) => {
+  requestAnimationFrame(tick);
+  if (document.hidden || !stage) { last = t; return; }
+  const dt = Math.min(.05, Math.max(.001, (t - last) / 1000)); last = t; frame++;
+  if (t - touched > 1400 && frame % 2 && !labelJobs.length && Math.abs(target - now) < .5) { last = t - dt * 1000; return; }
+  target = scrollY;
+  if (calm.matches) { const i = names.indexOf(root.dataset.at), y = place(i < 0 ? 0 : i, REST[names[i]] ?? 0); if (y !== still) { still = y; stage.renderer.domElement.animate([{ opacity: 0 }, { opacity: 1 }], 200); } now = scrollY; tone(); const real = now; now = y; apply(dt, 0); now = real; stage.render(0); return; }
+  now = damp(now, target, 12, dt); if (Math.abs(target - now) < .2) now = target;
+  pointer.x = damp(pointer.x, pointer.tx, 9, dt); pointer.y = damp(pointer.y, pointer.ty, 9, dt); play.sway = damp(play.sway, pointer.tx, 5, dt); play.lift = damp(play.lift, pointer.ty, 5, dt);
+  play.lampX = damp(play.lampX, pointer.inside ? pointer.tx : Math.sin(t / 1900) * .7, 5, dt); play.lampY = damp(play.lampY, pointer.inside ? pointer.ty : 0, 5, dt);
+  pick.at = damp(pick.at, pick.to, pick.drag ? 16 : 7, dt);
+  tone(); apply(dt, (t - start) / 1000); stage.render((t - start) / 1000); pace(t, dt);
+  if (!nudge && t - start > 5200 && now < 10) { nudge = true; throwLabel(); }
+};
+let gaps = [], ratio = 1;
+const pace = (t, dt) => {
+  if (t - touched < 260 || t - start < 2500) { gaps.push(dt * 1000); if (gaps.length > 90) gaps.shift(); return; }
+  if (gaps.length > 60) { const g = [...gaps].sort((a, b) => a - b)[gaps.length >> 1]; gaps = []; if (g > 19 && ratio > 1) { ratio = Math.max(1, ratio * .86); stage.size(innerWidth, innerHeight, ratio); } }
+};
+const fitStage = () => { measure(); pose = poses(); stage?.size(innerWidth, innerHeight, ratio); fitBand(); };
+
+const fitBand = () => {
+  if (!stage || portrait) return; const [x, y, z, a, b, c] = pose(place(names.indexOf('water'), .9)), cam = new THREE.PerspectiveCamera(24, innerWidth / innerHeight, .1, 60);
+  cam.position.set(x, y, z); cam.lookAt(a, b, c); cam.updateMatrixWorld(); const X = (n) => (new THREE.Vector3(n, 1, -.39).project(cam).x * .5 + .5) * innerWidth;
+  slider.style.setProperty('--from', X(-3.2).toFixed(1) + 'px'); slider.style.setProperty('--span', (X(3.2) - X(-3.2)).toFixed(1) + 'px');
+};
+const boot = async () => {
+  ratio = Math.min(devicePixelRatio, 1.5, Math.sqrt(3e6 / (innerWidth * innerHeight)));
+  await Promise.race([document.fonts.load(`700 40px "${FACE}"`), wait(1500)]);
+  const canvas = $('#stage'); let made;
+  try { made = createStage(canvas); } catch (e) { root.dataset.still = 'true'; return; }
+  made.size(innerWidth, innerHeight, ratio); made.bottles.slice(1).forEach((b) => { b.root.visible = false; });
+  await made.compile(); stage = made;
+  stage.setLabel(stage.labels[0], 'on', 1); stage.setLabel(stage.labels[0], 'fall', 1); stage.labels[0].used = true;
+  now = target = scrollY; fitStage(); tone(); for (let i = 0; i < 3; i++) { apply(.016, 0); stage.render(0); await new Promise(requestAnimationFrame); }
+  start = last = touched = performance.now(); requestAnimationFrame(() => { root.dataset.live = 'true'; }); requestAnimationFrame(tick);
+};
+
+measure(); pose = poses(); tone();
+coastScroll(); travelLinks();
+addEventListener('resize', fitStage);
+new ResizeObserver(() => { measure(); pose = poses(); }).observe(document.body);
+addEventListener('scroll', () => { touched = performance.now(); if (!stage) { now = scrollY; tone(); } }, { passive: true });
+addEventListener('pointermove', (e) => { touched = performance.now(); pointer.inside = true; pointer.tx = e.clientX / innerWidth * 2 - 1; pointer.ty = 1 - e.clientY / innerHeight * 2; }, { passive: true });
+document.addEventListener('pointerleave', () => { pointer.inside = false; });
+addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') pointer.inside = false; });
+$$('[data-play]').forEach((b) => b.addEventListener('click', (e) => { touched = performance.now(); if (!stage) return; if (e.detail) { pointer.tx = e.clientX / innerWidth * 2 - 1; pointer.ty = 1 - e.clientY / innerHeight * 2; } acts[b.dataset.play](); stage.labels.forEach((l) => { if (labelJobs.some((j) => j.label === l)) l.used = true; }); }));
+kinds.forEach((b) => b.addEventListener('click', () => { touched = performance.now(); setKind(b.dataset.kind === 'sparkling'); }));
+const say = () => { const i = Math.round(+slider.value); slider.setAttribute('aria-valuetext', `${MINERALS[i][0]}, ${MINERALS[i][1]} mg per litre`); };
+slider.addEventListener('input', () => { touched = performance.now(); pick.to = +slider.value; say(); });
+slider.addEventListener('pointerdown', () => { pick.drag = false; }); slider.addEventListener('pointermove', (e) => { if (e.buttons) pick.drag = true; });
+slider.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!d) return; e.preventDefault(); slider.value = clamp(Math.round(+slider.value) + d, 0, 7); slider.dispatchEvent(new Event('input')); });
+say();
+const toggle = (to = chapter.getAttribute('aria-expanded') !== 'true') => { chapter.setAttribute('aria-expanded', String(to)); panel.classList.toggle('on', to); };
+chapter.addEventListener('click', () => toggle()); panel.addEventListener('click', (e) => { if (e.target.closest('a')) toggle(false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel.classList.contains('on')) { toggle(false); chapter.focus(); } }); addEventListener('pointerdown', (e) => { if (!e.target.closest('.bar')) toggle(false); });
+slideMark($('#chapters'), $('#chapters i'), { hover: true });
+$$('.btn-main').forEach((b) => b.addEventListener('click', () => act(b)));
+
+const opening = () => document.getAnimations().filter((a) => a.animationName?.startsWith('open-'));
+const faster = (n) => opening().forEach((a) => a.updatePlaybackRate(n));
+if (root.dataset.opening === 'again') faster(5);
+for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(type, () => faster(12), { once: true, passive: true });
+Promise.allSettled(opening().map((a) => a.finished)).then(() => { root.dataset.opening = 'done'; try { sessionStorage.opened = 1; } catch {} });
+boot();
+
+</script>
+</body>
+</html>

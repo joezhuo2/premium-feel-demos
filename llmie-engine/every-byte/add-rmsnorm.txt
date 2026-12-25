@@ -1,0 +1,54 @@
+1:"$Sreact.fragment"
+2:"static/chunks/8500-63a4afbeacab3b52.js"
+3:"static/chunks/2271-107d4263eeb15e32.js"
+4:"static/chunks/5213-f18884d06aa64318.js"
+5:"static/chunks/5829-b4b827eed139ac45.js"
+6:"static/chunks/1657-b176a6a8c5fabe38.js"
+7:"static/chunks/4676-08e6d17d17fd8723.js"
+8:"static/chunks/app/layout-af68f81d56225966.js"
+9:I[70460,["8500","$2","2271","$3","5213","$4","5829","$5","1657","$6","4676","$7","7177","$8"],"ThemeProvider"]
+b:I[836,["8500","$2","2271","$3","5213","$4","5829","$5","1657","$6","4676","$7","7177","$8"],"IntroLoader"]
+c:I[611,["8500","$2","2271","$3","5213","$4","5829","$5","1657","$6","4676","$7","7177","$8"],"ScrollToTop"]
+d:I[41543,["8500","$2","2271","$3","5213","$4","5829","$5","1657","$6","4676","$7","7177","$8"],"SmoothScroll"]
+e:I[20924,["8500","$2","2271","$3","5213","$4","5829","$5","1657","$6","4676","$7","7177","$8"],"TopBar"]
+f:"static/chunks/2387-f37cee16582dd9d1.js"
+10:"static/chunks/8060-71c2698f819c2934.js"
+11:"static/chunks/2244-a1fa7f3989728852.js"
+12:"static/chunks/4531-d1b4733a9dcb4ca8.js"
+13:"static/chunks/3168-4bbcc89eb69baf07.js"
+14:"static/chunks/app/page-bbbd7fb43840839c.js"
+15:I[24676,["8500","$2","2271","$3","5213","$4","1657","$6","4676","$7","2387","$f","8060","$10","2244","$11","4531","$12","3168","$13","8974","$14"],"GlossProvider"]
+16:I[57121,[],""]
+17:I[74581,[],""]
+18:I[18015,["8500","$2","2271","$3","5213","$4","1657","$6","4676","$7","2387","$f","8060","$10","2244","$11","4531","$12","3168","$13","8974","$14"],"Scramble"]
+19:I[98500,["8500","$2","2271","$3","5213","$4","5829","$5","1657","$6","4676","$7","7177","$8"],""]
+20:I[90484,[],"OutletBoundary"]
+21:"$Sreact.suspense"
+23:"ViewportBoundary"
+24:I[90484,[],"$23"]
+26:"MetadataBoundary"
+27:I[90484,[],"$26"]
+29:I[27123,[],"default",1]
+:HL["/_next/static/css/fda4a83e88c2292e.css","style"]
+a:["$","style",null,{"children":".intro-loader { display: none; }"}]
+1c:X
+1e:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$L1f",null,["$","$L20",null,{"children":["$","$21",null,{"name":"Next.MetadataOutlet","children":"$@22"}]}]]}],"p":false,"v":null}}]]
+1d:[["children",{"s":{"n":"slug","t":"d","k":"add-rmsnorm","s":["contents","start"]},"h":66048,"d":{"r":["$","$1","c",{"children":[null,["$","$L16",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L17",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$1c"},"c":"$Q1e"}]]
+1b:[["children",{"s":"every-byte","h":131584,"d":{"r":["$","$1","c",{"children":[null,["$","$L16",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L17",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$1c"},"c":"$Q1d"}]]
+1a:[["children",{"s":"(book)","h":131584,"d":{"r":["$","$1","c",{"children":[null,["$","$L16",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L17",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":null},"c":"$Q1b"}]]
+0:{"P":null,"c":["","every-byte","add-rmsnorm"],"q":"","i":false,"t":{"t":{"s":"","h":131600,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/fda4a83e88c2292e.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"en","suppressHydrationWarning":true,"className":"__variable_7c7bf3 __variable_eb6a5a __variable_223c39","children":["$","body",null,{"suppressHydrationWarning":true,"className":"flex min-h-dvh flex-col bg-bg text-text","children":["$","$L9",null,{"attribute":"data-theme","defaultTheme":"dark","enableSystem":false,"disableTransitionOnChange":true,"children":[["$","noscript",null,{"children":"$a"}],["$","a",null,{"href":"#content","className":"sr-only z-50 rounded border border-border bg-surface px-3 py-2 tabular-nums text-sm text-accent focus:not-sr-only focus:fixed focus:left-4 focus:top-2","children":"skip to content"}],["$","$Lb",null,{}],["$","$Lc",null,{}],["$","$Ld",null,{}],["$","$Le",null,{}],["$","main",null,{"id":"content","tabIndex":-1,"className":"flex-1 scroll-mt-12","children":["$","$L15",null,{"children":["$","$L16",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L17",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","div",null,{"className":"mx-auto w-full max-w-5xl space-y-6 px-4 py-20 sm:px-6","children":[["$","div",null,{"className":"tabular-nums text-xs text-muted","children":"error 404"}],["$","h1",null,{"className":"font-serif text-4xl leading-tight sm:text-5xl","children":["$","$L18",null,{"text":"page not found","durationMs":1600}]}],["$","p",null,{"className":"max-w-2xl text-muted","children":"Nothing is served at this address. It may have moved when the site was reorganized."}],["$","ul",null,{"className":"flex flex-wrap gap-x-6 gap-y-2 tabular-nums text-sm","children":[["$","li","/",{"children":["$","$L19",null,{"href":"/","className":"link-underline text-accent","children":"overview"}]}],["$","li","/results",{"children":["$","$L19",null,{"href":"/results","className":"link-underline text-accent","children":"results"}]}],["$","li","/kernels",{"children":["$","$L19",null,{"href":"/kernels","className":"link-underline text-accent","children":"kernels"}]}],["$","li","/dashboard",{"children":["$","$L19",null,{"href":"/dashboard","className":"link-underline text-accent","children":"dashboard"}]}]]}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}],["$","footer",null,{"className":"mx-auto w-full max-w-5xl border-t border-border px-4 py-6 tabular-nums text-xs text-muted sm:px-6","children":["measured on ","NVIDIA GeForce RTX 5060 Laptop GPU"," · commit ","1b3ea87d"," ·"," ","2026-12-21",["$","span",null,{"hidden":true,"children":[" · ",["$","$L19",null,{"href":"/every-byte","className":"link-underline","children":"read the kernels as Every Byte, a 3D book"}]," · ",["$","$L19",null,{"href":"/kernels/short-path","className":"link-underline","children":"if you have an hour: the one-hour path"}]]}]]}]]}]}]}]]}],"p":false,"v":null},"c":"$Q1a"},"h":{"r":["$","$1","h",{"children":[null,["$","$L24",null,{"children":"$L25"}],["$","$L27",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$21",null,{"name":"Next.Metadata","children":"$L28"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$29",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"6eqVg1FcsIJbMcg3Ulww2"}
+2a:"static/chunks/bd904a5c-8df722fd37cded49.js"
+2b:"static/chunks/b536a0f1-d608ed7f257fb1d8.js"
+2c:"static/chunks/819-81cee5fcbc9c713a.js"
+2d:"static/chunks/745-130adbb1294b5aaa.js"
+2e:"static/chunks/3887-600058423e991535.js"
+2f:"static/chunks/7335-5ed31864998be57f.js"
+30:"static/chunks/8789-f1f0c8b1466ddee2.js"
+31:"static/chunks/app/(book)/every-byte/%5Bslug%5D/page-a514ff9f243eb20f.js"
+32:I[39539,["1831","$2a","9367","$2b","8500","$2","2271","$3","5213","$4","819","$2c","1657","$6","4676","$7","2387","$f","8060","$10","745","$2d","3887","$2e","2244","$11","7335","$2f","8789","$30","8912","$31"],"EveryByte"]
+1c:C
+1f:["$","$L32",null,{}]
+25:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+33:I[86869,[],"IconMark"]
+22:null
+28:[["$","title","0",{"children":"fused add + RMSNorm · Every Byte · llm-inference-engine"}],["$","meta","1",{"name":"description","content":"The fusion chapter: two kernels and a round trip to memory become one, then 128-bit loads and the row kept in registers."}],["$","meta","2",{"property":"og:title","content":"fused add + RMSNorm · Every Byte · llm-inference-engine"}],["$","meta","3",{"property":"og:description","content":"The fusion chapter: two kernels and a round trip to memory become one, then 128-bit loads and the row kept in registers."}],["$","meta","4",{"property":"og:site_name","content":"llm-inference-engine"}],["$","meta","5",{"property":"og:image","content":"http://localhost:3000/og/overview.png"}],["$","meta","6",{"property":"og:image:type","content":"image/png"}],["$","meta","7",{"property":"og:image:width","content":"1200"}],["$","meta","8",{"property":"og:image:height","content":"630"}],["$","meta","9",{"property":"og:image:alt","content":"llm-inference-engine: a TinyLlama inference engine in C++ and CUDA"}],["$","meta","10",{"property":"og:type","content":"website"}],["$","meta","11",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","12",{"name":"twitter:title","content":"fused add + RMSNorm · Every Byte · llm-inference-engine"}],["$","meta","13",{"name":"twitter:description","content":"The fusion chapter: two kernels and a round trip to memory become one, then 128-bit loads and the row kept in registers."}],["$","meta","14",{"name":"twitter:image","content":"http://localhost:3000/og/overview.png"}],["$","meta","15",{"name":"twitter:image:alt","content":"llm-inference-engine: a TinyLlama inference engine in C++ and CUDA"}],["$","meta","16",{"name":"twitter:image:type","content":"image/png"}],["$","meta","17",{"name":"twitter:image:width","content":"1200"}],["$","meta","18",{"name":"twitter:image:height","content":"630"}],["$","link","19",{"rel":"icon","href":"/icon.svg?823484df312909c3","type":"image/svg+xml","sizes":"any"}],["$","$L33","20",{}]]

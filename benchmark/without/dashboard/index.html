@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hollin</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2316231e'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23d63a14'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#cbd7cf;--raised:#dde6df;--field:#ebf1ec;
+  --ink:#14211c;--soft:#3f5148;--line:#a9b9af;--faint:#bac8bf;
+  --heat:#cf3614;
+  --pad:44px;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--ground);color:var(--ink);font:450 16px/1.45 "Mona Sans",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+::selection{background:var(--ink);color:var(--ground)}
+[hidden]{display:none!important}
+
+header{display:flex;align-items:center;gap:52px;padding:0 var(--pad);height:76px;flex:none}
+.mark{font-size:25px;font-weight:650;font-stretch:118%;letter-spacing:-.035em}
+nav{display:flex;gap:30px;height:100%}
+nav button{position:relative;color:var(--soft);font-weight:500;height:100%;white-space:nowrap}
+nav button:hover{color:var(--ink)}
+nav button[aria-current=page]{color:var(--ink);font-weight:650}
+nav button[aria-current=page]::after{content:"";position:absolute;left:0;right:0;bottom:19px;height:2px;background:var(--ink)}
+.aside{margin-left:auto;display:flex;align-items:center;gap:22px;color:var(--soft)}
+.chip{display:flex;align-items:center;gap:10px;background:var(--raised);border-radius:99px;padding:8px 16px 8px 10px;color:var(--ink);font-weight:550}
+.chip:hover{background:var(--field)}
+.chip i{width:18px;height:18px;border-radius:50%;background:var(--heat);border:3px solid var(--ink)}
+
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+.view{flex:1;display:flex;flex-direction:column}
+#live{height:calc(100dvh - 76px);min-height:760px}
+
+.top{display:grid;grid-template-columns:372px minmax(0,1fr) 384px;column-gap:60px;align-items:center;padding:8px var(--pad) 0}
+.port{position:relative;width:372px}
+.lid{position:relative;aspect-ratio:1;border-radius:50%;
+  background:linear-gradient(155deg,#f3f7f4,#d3ddd6 45%,#a9b8af);
+  box-shadow:0 1px 1px #fff9 inset,0 30px 50px -22px #22392f73,0 8px 16px -8px #22392f59}
+.lid::before{content:"";position:absolute;inset:6.6%;border-radius:50%;background:linear-gradient(155deg,#1b2521,#4a5852 60%,#75847c);box-shadow:0 0 34px -4px color-mix(in srgb,var(--heat) calc(var(--glow)*100%),transparent)}
+.glass{position:absolute;inset:9.2%;border-radius:50%;overflow:hidden;background:radial-gradient(circle,var(--heat),#160805)}
+.glass canvas{width:100%;height:100%;display:block}
+.glass::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(60% 34% at 32% 12%,#ffffff2e,transparent 70%),radial-gradient(circle,transparent 62%,#0008 100%);
+  box-shadow:inset 0 0 0 1px #0009,inset 0 10px 26px #000a}
+.portcap{position:absolute;left:0;right:0;top:100%;margin-top:12px;text-align:center;font-size:14px;color:var(--soft);white-space:nowrap}
+
+.state{font-size:21px;font-weight:600;letter-spacing:-.01em}
+.temp{display:flex;align-items:flex-start;font-weight:380;font-stretch:108%;font-size:196px;line-height:.88;letter-spacing:-.065em;margin:20px 0 22px -10px;white-space:nowrap}
+.temp sup{font-size:.25em;line-height:1;letter-spacing:-.02em;font-weight:450;margin:.22em 0 0 .3em;vertical-align:baseline}
+.rise{font-size:18px;color:var(--soft);max-width:34ch}
+.rise b{color:var(--ink);font-weight:600}
+
+.when h2,.when .lab{font-size:16px;font-weight:550}
+.when .big{font-size:84px;line-height:1;font-weight:430;font-stretch:104%;letter-spacing:-.05em;margin:6px 0 6px -4px}
+.when .left{font-size:21px;font-weight:600;letter-spacing:-.01em}
+.when dl{margin:22px 0 24px;border-top:1px solid var(--line)}
+.when dl div{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.when dt{flex:1;color:var(--soft)}
+.when dd{font-weight:600}
+.when dd+dd{color:var(--soft);font-weight:450;width:114px;white-space:nowrap;text-align:right}
+.acts{display:flex;gap:10px}
+.btn{height:50px;padding:0 24px;border-radius:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;transition:background .15s,transform .1s}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:14px;height:14px;fill:currentColor}
+.solid{background:var(--ink);color:#eef4ef}.solid:hover{background:#273a32}
+.quiet{box-shadow:inset 0 0 0 1.5px var(--ink)}.quiet:hover{background:var(--raised)}
+.btn:disabled{background:var(--faint);color:var(--soft);cursor:not-allowed;box-shadow:none}
+.acts .btn{flex:1}
+
+.chart{position:relative;touch-action:pan-y;cursor:crosshair;user-select:none}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.chart text{font-size:13.5px;fill:var(--soft)}
+.chart text.k{fill:var(--ink);font-weight:600;font-size:15px}
+.tip{position:absolute;top:-24px;pointer-events:none;background:var(--ink);color:#eef4ef;border-radius:9px;padding:7px 12px;font-size:14px;font-weight:550;white-space:nowrap;transform:translateX(-50%);z-index:2}
+#liveChart{flex:1;min-height:270px;margin:40px var(--pad) 22px}
+
+.split{flex:1;display:grid;grid-template-columns:432px minmax(0,1fr);gap:44px;padding:14px var(--pad) 40px}
+h1{font-size:38px;font-weight:560;font-stretch:106%;letter-spacing:-.04em;line-height:1.1}
+.sub{color:var(--soft);margin:8px 0 20px}
+.rows{list-style:none;padding:0;border-top:1px solid var(--line)}
+.rows li{border-bottom:1px solid var(--line)}
+.row{width:100%;display:grid;grid-template-columns:104px 1fr;gap:18px;align-items:center;padding:12px;margin:0;position:relative}
+.row:hover{background:#d5dfd8}
+.row[aria-pressed=true]{background:var(--raised)}
+.row svg{width:104px;height:50px;display:block}
+.row strong{display:block;font-weight:600;font-size:16.5px;letter-spacing:-.01em}
+.row span{font-size:14.5px;color:var(--soft);display:block}
+.detail{background:var(--raised);border-radius:22px;padding:32px 36px 30px;display:flex;flex-direction:column;align-self:start;min-height:100%}
+.dhead{display:flex;gap:24px;align-items:flex-start;justify-content:space-between}
+.dhead h2{font-size:30px;font-weight:580;letter-spacing:-.03em;line-height:1.15}
+.dhead p{color:var(--soft);margin-top:6px;max-width:56ch}
+.facts{display:flex;flex-wrap:wrap;gap:12px 46px;margin:22px 0 6px}
+.facts div{display:flex;flex-direction:column-reverse}
+.facts dt{font-size:14.5px;color:var(--soft)}
+.facts dd{font-size:27px;font-weight:500;letter-spacing:-.035em;margin:0}
+.detail .chart{height:330px;margin-top:20px;flex:1 0 330px}
+.note{border-top:1px solid var(--line);margin-top:20px;padding-top:18px;display:grid;grid-template-columns:110px 1fr;gap:20px}
+.note h3{font-size:16px;font-weight:600}
+.note p{max-width:60ch}
+table{width:100%;border-collapse:collapse;margin-top:18px}
+th{text-align:left;font-size:14.5px;font-weight:500;color:var(--soft);padding:0 0 8px}
+td{border-top:1px solid var(--line);padding:6px 0;height:50px}
+td:first-child{font-weight:600}
+th:last-child,td:last-child{text-align:right}
+.num{display:inline-flex;align-items:center;gap:8px;color:var(--soft)}
+.num input{width:78px;height:38px;border:1px solid var(--line);background:var(--field);border-radius:9px;padding:0 10px;color:var(--ink);font-weight:550;-moz-appearance:textfield}
+.num input:hover{border-color:var(--soft)}
+.num input::-webkit-inner-spin-button{appearance:none}
+.foot{display:flex;align-items:center;gap:16px;margin-top:20px;color:var(--soft)}
+.foot p{flex:1}
+.link{font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+
+dialog{border:0;border-radius:22px;background:var(--field);color:var(--ink);padding:34px;width:min(468px,calc(100vw - 32px));margin:auto;box-shadow:0 40px 90px -20px #14211c80}
+dialog::backdrop{background:#14211c80}
+dialog h2{font-size:27px;font-weight:600;letter-spacing:-.03em;line-height:1.15}
+dialog p{margin:12px 0 26px;color:var(--soft)}
+dialog .acts{flex-wrap:wrap}
+
+@media (max-width:1360px) and (min-width:761px){
+  :root{--pad:28px}
+  #live{height:auto;min-height:calc(100dvh - 76px)}
+  .top{grid-template-columns:280px minmax(0,1fr);gap:40px}
+  .port{width:280px}
+  .temp{font-size:150px}
+  .when{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;gap:6px 40px;align-items:center;margin-top:16px}
+  .when dl{margin:0}.when .acts{flex-direction:column}.when .acts .btn{flex:none}
+  #liveChart{flex:1 0 320px}
+  .split{grid-template-columns:320px minmax(0,1fr);gap:24px}
+  .detail{padding:26px 24px}
+  .clock{display:none}
+}
+@media (max-width:980px) and (min-width:761px){
+  header{gap:28px}nav{gap:20px}
+  .split{grid-template-columns:1fr}.detail{order:-1;min-height:0}
+}
+@media (max-width:760px){
+  :root{--pad:20px}
+  header{flex-wrap:wrap;height:auto;gap:0;padding-top:14px}
+  .aside{gap:12px;min-height:38px;font-size:15px}
+  .chip{padding:6px 14px 6px 8px}
+  .aside:has(.chip:not([hidden])) .clock{display:none}
+  nav{width:100%;height:50px;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);margin-top:4px}
+  nav button[aria-current=page]::after{bottom:-1px}
+  #live{height:auto;min-height:0}
+  .top{grid-template-columns:minmax(0,1fr) 142px;gap:0 14px;padding-top:22px}
+  .port{width:142px;order:2}
+  .portcap{display:none}
+  .read{order:1;align-self:center}
+  .state{font-size:18px;line-height:1.25}
+  .temp{font-size:82px;margin:14px 0 0 -4px}
+  .rise{display:none}
+  .when{order:3;grid-column:1/-1;margin-top:26px;border-top:1px solid var(--line);padding-top:18px}
+  .when .big{font-size:76px}
+  .when dl{margin:18px 0 20px}
+  .btn{height:52px;padding:0 16px}
+  #liveChart{flex:none;height:310px;margin-top:34px;margin-bottom:26px}
+  .split{display:flex;flex-direction:column;gap:22px;padding-top:24px}
+  nav{order:3}
+  .listcol .sub{margin:6px 0 16px}
+  .rows{display:flex;gap:10px;overflow-x:auto;border:0;margin:0 calc(var(--pad)*-1);padding:2px var(--pad) 8px;scroll-padding:0 var(--pad);scrollbar-width:none}
+  .rows li{flex:0 0 212px;border:0;display:flex}
+  .row{grid-template-columns:1fr;gap:10px;align-content:start;padding:14px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line)}
+  .row[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+  .row:focus-visible{outline-offset:-5px}
+  .facts{display:grid;grid-template-columns:1fr 1fr}
+  .detail{margin:0 -8px;padding:22px 18px;border-radius:18px;min-height:0;align-self:stretch}
+  .dhead{flex-direction:column;gap:16px}
+  .dhead h2{font-size:26px}
+  .facts{gap:14px 28px}.facts dd{font-size:23px}
+  .detail .chart{flex:none;height:270px}
+  .note{grid-template-columns:1fr;gap:6px}
+  .foot{flex-direction:column;align-items:stretch}
+  .foot .link{align-self:flex-start;padding:8px 0}
+  th:last-child,td:last-child{display:none}
+  .num input{width:66px;height:44px;font-size:16px}
+  h1{font-size:31px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">Hollin</div>
+  <nav aria-label="Main">
+    <button data-go="live">Live firing</button>
+    <button data-go="past">Past firings</button>
+    <button data-go="programs">Programs</button>
+  </nav>
+  <div class="aside">
+    <button class="chip" data-go="live" id="chip" hidden><i></i><span id="chipText"></span></button>
+    <span class="clock" id="clock"></span>
+  </div>
+</header>
+
+<main>
+  <section class="view" id="live" aria-label="Live firing">
+    <div class="top">
+      <div class="port">
+        <div class="lid"><div class="glass"><canvas id="gl" role="img" aria-label="View through the quartz window, glowing at the kiln's current temperature"></canvas></div></div>
+        <div class="portcap" id="portcap"></div>
+      </div>
+      <div class="read">
+        <p class="state" id="state" role="status"></p>
+        <p class="temp"><span id="temp"></span><sup>°C</sup></p>
+        <p class="rise" id="rise"></p>
+      </div>
+      <div class="when">
+        <div>
+          <h2 id="safeLab"></h2>
+          <p class="big" id="safeAt"></p>
+          <p class="left" id="safeIn"></p>
+        </div>
+        <dl id="times"></dl>
+        <div class="acts" id="acts"></div>
+      </div>
+    </div>
+    <div class="chart" id="liveChart" tabindex="0"></div>
+  </section>
+
+  <section class="view" id="past" aria-label="Past firings" hidden>
+    <div class="split">
+      <div class="listcol">
+        <h1>Past firings</h1>
+        <p class="sub" id="pastSub"></p>
+        <ul class="rows" id="pastRows"></ul>
+      </div>
+      <article class="detail" id="pastDetail"></article>
+    </div>
+  </section>
+
+  <section class="view" id="programs" aria-label="Programs" hidden>
+    <div class="split">
+      <div class="listcol">
+        <h1>Programs</h1>
+        <p class="sub">Up to 1240 °C. Change any stage to suit your clay.</p>
+        <ul class="rows" id="progRows"></ul>
+      </div>
+      <article class="detail" id="progDetail"></article>
+    </div>
+  </section>
+</main>
+
+<dialog id="ask" aria-labelledby="askTitle">
+  <h2 id="askTitle"></h2>
+  <p id="askBody"></p>
+  <div class="acts"><button class="btn quiet" id="askNo"></button><button class="btn solid" id="askYes"></button></div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const AMBIENT = 22, SAFE = 60, MAX = 1240;
+const TAU = 6 / Math.log((MAX - AMBIENT) / (SAFE - AMBIENT));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const copy = o => JSON.parse(JSON.stringify(o));
+
+const step = (name, to, min, hold) => ({ name, to, min, hold: !!hold });
+const PROGRAMS = [
+  { id: 'stoneware', name: 'Stoneware glaze', use: 'The everyday full firing for glazed stoneware.',
+    steps: [step('Drying', 120, 80), step('Climb', 540, 120), step('Slow step', 640, 60), step('Main climb', 1210, 150), step('Slow finish', 1240, 55), step('Hold', 1240, 15, true)] },
+  { id: 'bisque', name: 'Bisque', use: 'First firing for dry, unglazed pots. Slow at the start so moisture can leave.',
+    steps: [step('Drying', 120, 120), step('Climb', 540, 150), step('Slow step', 640, 60), step('Main climb', 1000, 120), step('Hold', 1000, 10, true)] },
+  { id: 'earthenware', name: 'Earthenware glaze', use: 'A lower glaze firing for earthenware clay.',
+    steps: [step('Drying', 120, 80), step('Climb', 540, 120), step('Slow step', 640, 60), step('Main climb', 1060, 130), step('Hold', 1060, 15, true)] },
+  { id: 'slow', name: 'Slow stoneware', use: 'For thick walls and wide bases that need more time to heat through.',
+    steps: [step('Drying', 120, 150), step('Climb', 540, 165), step('Slow step', 640, 75), step('Main climb', 1180, 165), step('Slow finish', 1240, 75), step('Hold', 1240, 20, true)] },
+  { id: 'decals', name: 'Decals and lustre', use: 'A short, cool firing over a finished glaze.',
+    steps: [step('Drying', 120, 45), step('Climb', 400, 100), step('Main climb', 780, 120), step('Hold', 780, 10, true)] },
+];
+const ORIGINAL = copy(PROGRAMS);
+const byId = id => PROGRAMS.find(p => p.id === id);
+
+const heatHours = p => p.steps.reduce((a, s) => a + s.min, 0) / 60;
+const peakOf = p => Math.max(...p.steps.map(s => s.to));
+const coolHours = T => Math.max(0, TAU * Math.log((T - AMBIENT) / (SAFE - AMBIENT)) || 0);
+const coolFrom = (T, h) => AMBIENT + (T - AMBIENT) * Math.exp(-h / TAU);
+function planAt(p, h) {
+  let from = AMBIENT, t0 = 0;
+  for (const s of p.steps) {
+    const d = s.min / 60;
+    if (h <= t0 + d) return from + (s.to - from) * Math.max(0, h - t0) / d;
+    from = s.to; t0 += d;
+  }
+  return coolFrom(from, h - t0);
+}
+const makeRun = (prog, start, extra) => ({ prog: copy(prog), start, t: 0, pauses: [], stop: null, ...extra });
+const pausedBy = (r, t) => r.pauses.reduce((a, [s, e]) => a + (t > s ? Math.min(t, e ?? r.t) - s : 0), 0);
+function tempAt(r, t) {
+  if (r.stop != null && t > r.stop) return coolFrom(tempAt(r, r.stop), t - r.stop);
+  return planAt(r.prog, t - pausedBy(r, t));
+}
+const heatEnd = r => r.stop ?? heatHours(r.prog) + pausedBy(r, 1e6);
+const runEnd = r => heatEnd(r) + coolHours(tempAt(r, heatEnd(r)));
+function peakTime(r) {
+  const top = peakOf(r.prog); let p = 0;
+  for (const s of r.prog.steps) { p += s.min / 60; if (s.to === top) break; }
+  return p + pausedBy(r, 1e6);
+}
+function stagesOf(r) {
+  const out = []; let p = 0, a = 0;
+  for (const s of r.prog.steps) {
+    p += s.min / 60;
+    let b = p;
+    for (const [x, y] of r.pauses) if (b > x) b += (y ?? r.t) - x;
+    if (r.stop != null && b >= r.stop) { out.push({ name: s.name, a, b: r.stop }); break; }
+    out.push({ name: s.name, a, b }); a = b;
+  }
+  out.push({ name: 'Cooling', a: heatEnd(r), b: runEnd(r) });
+  return out;
+}
+
+const pad = n => String(n).padStart(2, '0');
+const clock = h => { const m = Math.floor(h * 60 + .02); return pad(Math.floor(m / 60) % 24) + ':' + pad(m % 60); };
+const nextDay = h => h >= 24 ? ' tomorrow' : '';
+function span(h) {
+  const m = Math.max(0, Math.round(h * 60)), H = Math.floor(m / 60);
+  return H ? (m % 60 ? `${H} h ${m % 60} min` : `${H} h`) : `${m} min`;
+}
+
+const RAMP = [[20, 104, 104, 96], [380, 88, 66, 58], [560, 106, 30, 22], [700, 150, 30, 18], [868, 207, 54, 20], [1000, 234, 90, 24], [1130, 246, 138, 34], [1240, 255, 190, 76]];
+function heatRGB(T) {
+  let i = 1; while (i < RAMP.length - 1 && T > RAMP[i][0]) i++;
+  const a = RAMP[i - 1], b = RAMP[i], k = clamp((T - a[0]) / (b[0] - a[0]), 0, 1);
+  return [1, 2, 3].map(c => a[c] + (b[c] - a[c]) * k);
+}
+const heatCSS = T => `rgb(${heatRGB(T).map(Math.round).join(',')})`;
+
+let gid = 0;
+const gradient = (id, fn, a, b, n = 40) => `<linearGradient id="${id}">${Array.from({ length: n + 1 }, (_, i) => `<stop offset="${i / n}" stop-color="${heatCSS(fn(a + (b - a) * i / n))}"/>`).join('')}</linearGradient>`;
+function pathOf(fn, a, b, x, y, n = 260) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) { const t = a + (b - a) * i / n; pts.push(`${x(t).toFixed(1)} ${y(fn(t)).toFixed(1)}`); }
+  return 'M' + pts.join('L');
+}
+function spark(r) {
+  const end = runEnd(r), id = 'g' + gid++, x = t => t / 17 * 104, y = T => 49 - T / 1300 * 48, fn = t => tempAt(r, t);
+  return `<svg viewBox="0 0 104 50" aria-hidden="true"><defs>${gradient(id, fn, 0, end, 20)}</defs><path d="${pathOf(fn, 0, end, x, y, 70)}L${x(end)} 49L0 49Z" fill="url(#${id})"/></svg>`;
+}
+
+function Chart(el, opts) {
+  el.innerHTML = '<svg aria-hidden="true"><g class="base"></g><g class="over"></g></svg><div class="tip" hidden></div>';
+  const base = el.querySelector('.base'), over = el.querySelector('.over'), tip = el.querySelector('.tip');
+  const id = 'c' + gid++;
+  let W, H, x, y, end, dom, cur = null;
+  const PT = 48, PB = 54;
+  function draw() {
+    W = el.clientWidth; H = el.clientHeight;
+    if (!W) return;
+    const r = opts.run(), now = opts.now ? r.t : null, fn = t => tempAt(r, t);
+    end = runEnd(r); dom = Math.max(end * 1.035, now != null ? now * 1.02 : 0);
+    const by = H - PB, narrow = W < 560;
+    x = t => t / dom * W; y = T => by - T / 1290 * (by - PT);
+    const split = now == null ? dom : Math.min(now, dom);
+    let s = `<defs>${gradient(id, fn, 0, dom, 90)}<clipPath id="${id}a"><rect x="0" y="0" width="${x(split)}" height="${H}"/></clipPath></defs>`;
+    for (const T of [300, 600, 900, 1240]) s += `<path d="M0 ${y(T)}H${W}" stroke="var(--line)" opacity=".75"/><text x="0" y="${y(T) - 6}">${T} °C</text>`;
+    const line = pathOf(fn, 0, dom, x, y), area = `${line}L${W} ${by}L0 ${by}Z`;
+    s += `<path d="${area}" fill="url(#${id})" opacity="${now == null ? 0 : .17}"/>`;
+    s += `<path d="${area}" fill="url(#${id})" clip-path="url(#${id}a)"/>`;
+    if (now != null) s += `<path d="${line}" fill="none" stroke="var(--soft)" stroke-width="1.6" stroke-dasharray="2 5" stroke-linecap="round"/>`;
+    s += `<path d="${line}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" clip-path="url(#${id}a)"/>`;
+    s += `<path d="M0 ${by}H${W}" stroke="var(--ink)"/>`;
+    const gap = [1, 2, 3, 4, 6].find(g => g * W / dom > 74) || 6;
+    if (opts.elapsed) for (let t = 0; t <= dom; t += gap) s += `<text x="${x(t)}" y="${by + 20}" text-anchor="${t ? 'middle' : 'start'}">${t} h</text>`;
+    else for (let c = Math.ceil(r.start / gap) * gap; c <= r.start + dom; c += gap) {
+      const px = x(c - r.start);
+      if (px > 22 && px < W - 18) s += `<text x="${px}" y="${by + 20}" text-anchor="middle">${clock(c)}</text>`;
+    }
+    for (const g of stagesOf(r)) {
+      const a = x(g.a), b = x(g.b), on = now != null && now >= g.a && now < g.b;
+      s += `<path d="M${a + 1} ${by + 32}H${Math.max(a + 2, b - 2)}" stroke="var(${on ? '--ink' : '--line'})" stroke-width="${on ? 3 : 2}"/>`;
+      if (b - a > g.name.length * 7.4 + 4) s += `<text x="${a + 1}" y="${by + 51}" class="${on ? 'k' : ''}" style="font-size:13.5px">${g.name}</text>`;
+    }
+    const top = r.stop == null ? peakTime(r) : r.stop, Tp = fn(top), px = x(top);
+    const when = t => opts.elapsed ? `after ${span(t)}` : `at ${clock(r.start + t)}`;
+    if (now == null || top > now + .01 || now - top > 1) s += `<text class="k" x="${clamp(px, now != null && now < top ? Math.min(x(now) + 74, W - 80) : 80, W - 80)}" y="${y(Tp) - 14}" text-anchor="middle">${Math.round(Tp)} °C ${when(top)}</text>`;
+    const ex = x(end), ey = y(fn(end));
+    if (now == null || now < end) {
+      s += `<path d="M${ex} ${ey}V${ey - 34}" stroke="var(--ink)"/><circle cx="${ex}" cy="${ey}" r="5" fill="var(--ink)" stroke="var(--ground)" stroke-width="2"/>`;
+      s += `<text class="k" x="${ex + 4}" y="${ey - 62}" text-anchor="end">Safe to open</text><text x="${ex + 4}" y="${ey - 43}" text-anchor="end">${narrow ? '' : `below ${SAFE} °C, `}${when(end)}</text>`;
+    }
+    if (now != null) {
+      const nx = x(now), ny = y(fn(now)), right = nx < 90;
+      s += `<path d="M${nx} ${PT - 30}V${by}" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${nx}" cy="${ny}" r="7.5" fill="${heatCSS(fn(now))}" stroke="var(--ink)" stroke-width="2.5"/>`;
+      s += `<text class="k" x="${nx + (right ? 9 : -9)}" y="${PT - 19}" text-anchor="${right ? 'start' : 'end'}">Now, ${clock(r.start + now)}</text>`;
+    }
+    base.innerHTML = s;
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', `Temperature curve. Highest point ${Math.round(Tp)} °C ${when(top)}. Safe to open ${when(end)}.${now != null ? ` Now ${Math.round(fn(now))} °C.` : ''} Use the left and right arrow keys to read it.`);
+    if (cur != null) mark(cur);
+  }
+  function mark(t) {
+    cur = t;
+    if (t == null) { over.innerHTML = ''; tip.hidden = true; opts.scrub?.(null); return; }
+    const r = opts.run(), T = tempAt(r, t);
+    over.innerHTML = `<path d="M${x(t)} ${y(T)}V${H - PB}" stroke="var(--ink)" stroke-dasharray="3 3"/><circle cx="${x(t)}" cy="${y(T)}" r="6" fill="${heatCSS(T)}" stroke="var(--ink)" stroke-width="2"/>`;
+    tip.hidden = false;
+    tip.textContent = `${Math.round(T)} °C ${opts.elapsed ? 'after ' + span(t) : 'at ' + clock(r.start + t)}`;
+    const half = tip.offsetWidth / 2;
+    tip.style.left = clamp(x(t), half, W - half) + 'px';
+    opts.scrub?.(t, T);
+  }
+  const at = e => mark(clamp((e.clientX - el.getBoundingClientRect().left) / W * dom, 0, end));
+  el.onpointermove = at; el.onpointerdown = at;
+  el.onpointerleave = el.onblur = el.onpointercancel = () => mark(null);
+  el.onkeydown = e => {
+    const d = { ArrowLeft: -.25, ArrowRight: .25 }[e.key];
+    if (d) { e.preventDefault(); mark(clamp((cur ?? (opts.now ? opts.run().t : 0)) + d, 0, end)); }
+    if (e.key === 'Escape') mark(null);
+  };
+  new ResizeObserver(draw).observe(el);
+  draw();
+  return { draw };
+}
+
+const DAY = 'Sat 8 May';
+let live = makeRun(byId('stoneware'), 9 + 10 / 60, { t: 5 + 20 / 60 });
+const jump = new URLSearchParams(location.search).get('at');
+if (jump) { const [h, m = 0] = jump.split(':').map(Number); if (h >= 0) live.t = h + m / 60; }
+
+const paused = () => live.pauses.some(p => p[1] == null);
+const isDone = () => live.t >= runEnd(live);
+const phase = () => isDone() ? 'done' : live.t >= heatEnd(live) ? 'cool' : paused() ? 'paused' : 'heat';
+const ICON = {
+  pause: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.5v12H2zM8.500 1H12v12H8.500z"/></svg>',
+  play: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.500 1l10 6-10 6z"/></svg>',
+  stop: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2h10v10H2z"/></svg>'
+};
+let route = 'live', scrubT = null, lastActs = '', liveChart;
+const set = (id, html) => { const e = $(id); if (e._h !== html) e.innerHTML = e._h = html; };
+
+function render() {
+  const ph = phase(), T = tempAt(live, live.t), end = runEnd(live), top = peakOf(live.prog), pk = peakTime(live), now = live.start + live.t;
+  const st = stagesOf(live).find(s => live.t >= s.a && live.t < s.b);
+  const rate = Math.round((planAt(live.prog, live.t - pausedBy(live, live.t) + .01) - T) * 100);
+  const holding = ph === 'heat' && live.t >= pk;
+  set('temp', String(Math.round(T)));
+  set('state', { done: 'Safe to open', cool: live.stop != null ? 'Stopped and cooling' : 'Cooling down', paused: 'Paused, holding heat', heat: holding ? 'Holding at the top' : 'Climbing, on plan' }[ph]);
+  set('rise', {
+    done: 'The inside is below 60 °C. You can lift the lid.',
+    cool: `The heat is off. <b>Keep the lid closed</b> until it drops below 60 °C.`,
+    paused: `The heat stays level until you resume. The finish time moves later while you wait.`,
+    heat: holding ? `At <b>${top} °C</b> for another ${span(heatEnd(live) - live.t)}, then it cools by itself.` : `Heading for <b>${top} °C</b>, rising ${rate} °C an hour. Keep the lid closed.`
+  }[ph]);
+  set('safeLab', ph === 'done' ? 'Safe to open since' : ph === 'paused' ? 'Safe to open, if you resume now' : 'Safe to open at');
+  set('safeAt', clock(live.start + end));
+  set('safeIn', ph === 'done' ? 'Firing finished' : ph === 'paused' ? `${span(end - live.t)} after you resume` : `${span(end - live.t)} left${nextDay(live.start + end) && ', tomorrow'}`);
+  const rows = [];
+  if (live.stop != null) rows.push(['Stopped', live.stop]);
+  else { rows.push([`${live.t >= pk ? 'Reached' : 'Reaches'} ${top} °C`, pk]); rows.push([live.t >= heatEnd(live) ? 'Cooling started' : 'Cooling starts', heatEnd(live)]); }
+  rows.push(['Started', 0]);
+  set('times', rows.map(([l, t]) => `<div><dt>${l}</dt><dd>${clock(live.start + t)}</dd><dd>${t > live.t ? 'in ' + span(t - live.t) : span(live.t - t) + ' ago'}</dd></div>`).join(''));
+  if (lastActs !== ph) {
+    const had = $('acts').contains(document.activeElement);
+    lastActs = ph;
+    $('acts').innerHTML = ph === 'heat' ? `<button class="btn solid" data-do="pause">${ICON.pause}Pause</button><button class="btn quiet" data-do="stop">${ICON.stop}Stop firing</button>`
+      : ph === 'paused' ? `<button class="btn solid" data-do="resume">${ICON.play}Resume</button><button class="btn quiet" data-do="stop">${ICON.stop}Stop firing</button>`
+      : ph === 'cool' ? `<button class="btn" disabled>Heat is off</button>` : `<button class="btn solid" data-go="programs">Choose the next program</button>`;
+    if (had) $('acts').querySelector('button:not(:disabled)')?.focus();
+  }
+  if (scrubT == null) set('portcap', `${live.prog.name}${st ? ', ' + st.name.toLowerCase() + ' stage' : ''}`);
+  set('clock', `${now >= 24 ? 'Sun 9 May' : DAY}, ${clock(now)}`);
+  set('chipText', ph === 'done' ? 'Safe to open' : `${Math.round(T)} °C, open at ${clock(live.start + end)}`);
+  $('chip').hidden = route === 'live';
+  document.title = `${Math.round(T)} °C ${{ done: 'safe to open', cool: 'cooling', paused: 'paused', heat: 'climbing' }[ph]} | Hollin`;
+  document.documentElement.style.setProperty('--heat', heatCSS(T));
+  if (scrubT == null) glowAt(T);
+  if (route === 'programs') footState();
+}
+let glowT = 868;
+function glowAt(T) {
+  glowT = T;
+  document.querySelector('.lid').style.setProperty('--heat', heatCSS(T));
+  document.querySelector('.lid').style.setProperty('--glow', clamp((T - 450) / 700, 0, .8));
+}
+liveChart = Chart($('liveChart'), {
+  run: () => live, now: true,
+  scrub: (t, T) => {
+    scrubT = t;
+    if (t == null) { render(); return; }
+    glowAt(T);
+    set('portcap', `Inside at ${clock(live.start + t)}, ${Math.round(T)} °C`);
+  }
+});
+
+function ask(title, body, yes, no, fn) {
+  $('askTitle').textContent = title; $('askBody').textContent = body;
+  $('askYes').textContent = yes; $('askNo').textContent = no;
+  $('askYes').onclick = () => { $('ask').close(); fn(); };
+  $('askNo').onclick = () => $('ask').close();
+  $('ask').showModal(); $('askNo').focus();
+}
+const refresh = () => { render(); liveChart.draw(); };
+const actions = {
+  pause() { live.pauses.push([live.t, null]); refresh(); },
+  resume() { live.pauses.at(-1)[1] = live.t; refresh(); },
+  stop() {
+    const T = tempAt(live, live.t);
+    ask('Stop this firing?', `The heat turns off at ${Math.round(T)} °C and the kiln starts to cool. This load will not reach ${peakOf(live.prog)} °C, and a stopped firing cannot be resumed. It would be safe to open at about ${clock(live.start + live.t + coolHours(T))}.`, 'Stop firing', 'Keep firing', () => {
+      if (phase() !== 'heat' && phase() !== 'paused') return;
+      if (paused()) live.pauses.at(-1)[1] = live.t;
+      live.stop = live.t; refresh();
+    });
+  },
+  start() {
+    const p = byId(progSel);
+    ask(`Start ${p.name}?`, `It climbs to ${peakOf(p)} °C and takes about ${span(heatHours(p) + coolHours(p.steps.at(-1).to))}. Check that the lid is closed first.`, 'Start firing', 'Not yet', () => {
+      if (!isDone()) return;
+      live = makeRun(p, (live.start + live.t) % 24); lastActs = ''; go('live'); refresh();
+    });
+  },
+  undo() { PROGRAMS[PROGRAMS.findIndex(p => p.id === progSel)] = copy(ORIGINAL.find(p => p.id === progSel)); drawPrograms(); },
+  useProgram() { progSel = PAST[pastSel].prog.id; go('programs'); }
+};
+
+const past = (title, date, prog, start, note, extra) => makeRun(byId(prog), start, { title, date, note, t: 99, ...extra });
+const PAST = [
+  past('Four mugs', 'Sat 1 May', 'stoneware', 8.5, 'Glaze ran on the tall mug. Wipe it back 5 mm from the foot next time.'),
+  past('Serving bowl and mugs', 'Sun 25 April', 'bisque', 9.25, 'All sound. The bowl is ready to glaze.'),
+  past('Glaze test tiles', 'Sat 17 April', 'stoneware', 7.75, 'Paused for 40 minutes during the climb. Tile 3 is the green to keep.', { pauses: [[3, 3 + 40 / 60]] }),
+  past('Two small planters', 'Sun 11 April', 'earthenware', 10, 'Good even colour. Drainage holes stayed open.'),
+  past('Pinch pots', 'Sun 4 April', 'bisque', 9.5, 'Stopped early because one pot was still damp. Dry the rest for two more days.', { stop: 3.5 }),
+  past('First firing, empty', 'Sun 28 March', 'bisque', 8, 'Test run with nothing inside.'),
+];
+let pastSel = 0, progSel = 'stoneware';
+const fact = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
+
+function drawPast() {
+  $('pastSub').textContent = `${PAST.length} firings since March`;
+  $('pastRows').innerHTML = PAST.map((r, i) => `<li><button class="row" data-past="${i}" aria-pressed="${i === pastSel}">${spark(r)}<div><strong>${r.title}</strong><span>${r.date}, ${r.prog.name}</span><span>${r.stop != null ? `Stopped at ${Math.round(tempAt(r, r.stop))} °C` : `${peakOf(r.prog)} °C in ${span(peakTime(r))}`}</span></div></button></li>`).join('');
+  const r = PAST[pastSel], end = runEnd(r);
+  $('pastDetail').innerHTML = `<div class="dhead"><div><h2>${r.title}</h2><p>${r.date}, ${r.prog.name}</p></div><button class="btn quiet" data-do="useProgram">View program</button></div>
+  <dl class="facts">${fact(r.stop != null ? 'Stopped at' : 'Highest', Math.round(tempAt(r, r.stop ?? peakTime(r))) + ' °C')}${fact('Heating', span(heatEnd(r)))}${fact('Cooling', span(end - heatEnd(r)))}${r.pauses.length ? fact('Paused', span(pausedBy(r, 99))) : ''}${fact('Safe to open', clock(r.start + end))}</dl>
+  <div class="chart" tabindex="0"></div><div class="note"><h3>Your note</h3><p>${r.note}</p></div>`;
+  Chart($('pastDetail').querySelector('.chart'), { run: () => r });
+}
+
+let progRun, progChart;
+const progTotal = p => heatHours(p) + coolHours(p.steps.at(-1).to);
+const progLine = p => `${peakOf(p)} °C, about ${span(progTotal(p))}`;
+const rateOf = (p, i) => { const s = p.steps[i], from = i ? p.steps[i - 1].to : AMBIENT; return s.hold ? 'Level' : `${Math.round((s.to - from) / s.min * 60)} °C an hour`; };
+const progFacts = p => fact('Highest', peakOf(p) + ' °C') + fact('Heating', span(heatHours(p))) + fact('Cooling', span(coolHours(p.steps.at(-1).to))) + fact('Start to safe', span(progTotal(p)));
+function drawProgRows() {
+  $('progRows').innerHTML = PROGRAMS.map(p => `<li><button class="row" data-prog="${p.id}" aria-pressed="${p.id === progSel}">${spark(makeRun(p, 0))}<div><strong>${p.name}</strong><span>${progLine(p)}</span>${!isDone() && live.prog.id === p.id ? '<span>In the kiln now</span>' : ''}</div></button></li>`).join('');
+}
+function drawPrograms() {
+  drawProgRows();
+  const p = byId(progSel);
+  $('progDetail').innerHTML = `<div class="dhead"><div><h2>${p.name}</h2><p>${p.use}</p></div><button class="btn solid" id="startBtn" data-do="start">Start this program</button></div>
+  <dl class="facts">${progFacts(p)}</dl><div class="chart" tabindex="0" style="flex-basis:250px;height:250px"></div>
+  <table><thead><tr><th>Stage</th><th>Reach</th><th>Over</th><th>Speed</th></tr></thead><tbody>${p.steps.map((s, i) => `<tr><td>${s.name}</td><td>${s.hold ? `<span data-hold>${s.to} °C</span>` : `<label class="num"><input type="number" inputmode="numeric" min="${AMBIENT}" max="${MAX}" step="10" value="${s.to}" data-i="${i}" data-f="to" aria-label="${s.name}, reach temperature in °C">°C</label>`}</td><td><label class="num"><input type="number" inputmode="numeric" min="5" max="600" step="5" value="${s.min}" data-i="${i}" data-f="min" aria-label="${s.name}, minutes">min</label></td><td data-rate="${i}">${rateOf(p, i)}</td></tr>`).join('')}</tbody></table>
+  <div class="foot"><p id="progFoot"></p><button class="link" data-do="undo" id="undo">Undo changes</button></div>`;
+  progRun = makeRun(p, 0);
+  progChart = Chart($('progDetail').querySelector('.chart'), { run: () => progRun, elapsed: true });
+  footState();
+}
+function footState() {
+  if (!$('startBtn')) return;
+  const p = byId(progSel), changed = JSON.stringify(p) !== JSON.stringify(ORIGINAL.find(o => o.id === p.id)), busy = !isDone();
+  $('startBtn').disabled = busy;
+  $('undo').hidden = !changed;
+  set('progFoot', busy ? `The kiln is in use. You can start this after ${clock(live.start + runEnd(live))}.${changed ? ' Your changes apply to the next firing, not this one.' : ''}` : 'The kiln is ready.');
+}
+$('progDetail').addEventListener('change', e => {
+  const { i, f } = e.target.dataset; if (!f) return;
+  const p = byId(progSel), n = +i, s = p.steps[n];
+  const lo = f === 'min' ? 5 : n ? p.steps[n - 1].to : AMBIENT + 10;
+  const next = p.steps[n + 1], hi = f === 'min' ? 600 : next && !next.hold ? next.to : MAX;
+  s[f] = clamp(Math.round(+e.target.value) || s[f], lo, hi);
+  e.target.value = s[f];
+  if (next?.hold) { next.to = s.to; $('progDetail').querySelector('[data-hold]').textContent = s.to + ' °C'; }
+  p.steps.forEach((_, k) => $('progDetail').querySelector(`[data-rate="${k}"]`).textContent = rateOf(p, k));
+  $('progDetail').querySelector('.facts').innerHTML = progFacts(p);
+  progRun = makeRun(p, 0); progChart.draw(); drawProgRows(); footState();
+});
+
+function go(to, push = true) {
+  route = ['live', 'past', 'programs'].includes(to) ? to : 'live';
+  for (const v of ['live', 'past', 'programs']) $(v).hidden = v !== route;
+  document.querySelectorAll('nav button').forEach(b => b.dataset.go === route ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  if (push) history.pushState(null, '', '#' + route);
+  if (route === 'past') drawPast();
+  if (route === 'programs') drawPrograms();
+  render(); scrollTo(0, 0);
+}
+addEventListener('popstate', () => go(location.hash.slice(1), false));
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-go],[data-do],[data-past],[data-prog]'); if (!b || b.disabled) return;
+  const d = b.dataset;
+  if (d.go) go(d.go);
+  else if (d.do) actions[d.do]();
+  else {
+    if (d.past) { pastSel = +d.past; drawPast(); } else { progSel = d.prog; drawPrograms(); }
+    const row = document.querySelector('.view:not([hidden]) .row[aria-pressed=true]');
+    row.focus({ preventScroll: true });
+    if (innerWidth <= 760) row.closest('.rows').scrollLeft = row.parentElement.offsetLeft - 20;
+    else if (innerWidth <= 980) scrollTo({ top: 0, behavior: 'smooth' });
+  }
+});
+
+const FRAG = `precision highp float;
+uniform vec2 R;uniform vec3 C;uniform float K,S;
+float coil(vec3 p){float q=length(p.xz)-1.43;float y=mod(p.y,.29)-.145;return length(vec2(q,y))-.042;}
+float bowl(vec3 p){
+  p-=vec3(.03,1.02,.02);
+  p.y*=1.12;
+  float w,h=-.06,r=.86;w=sqrt(r*r-h*h);
+  vec2 q=vec2(length(p.xz),p.y);
+  float ring=.006*sin(q.y*46.);
+  float d=(h*q.x<w*q.y?length(q-vec2(w,h)):abs(length(q)-r+ring))-.036;
+  vec2 f=abs(vec2(q.x-.33,q.y+.9))-vec2(.035,.07);
+  float foot=length(max(f,0.))+min(max(f.x,f.y),0.);
+  return min(d,foot)*.88;
+}
+vec2 map(vec3 p){
+  vec2 m=vec2(p.y,1.);
+  float w=1.5-length(p.xz);if(w<m.x)m=vec2(w,2.);
+  float c=coil(p);if(c<m.x)m=vec2(c,3.);
+  float b=bowl(p);if(b<m.x)m=vec2(b,4.);
+  return m;
+}
+vec3 nrm(vec3 p){vec2 e=vec2(.002,0);return normalize(vec3(map(p+e.xyy).x-map(p-e.xyy).x,map(p+e.yxy).x-map(p-e.yxy).x,map(p+e.yyx).x-map(p-e.yyx).x));}
+float occ(vec3 p,vec3 n){float a=0.,s=1.;for(int i=1;i<6;i++){float h=.09*float(i);a+=(h-map(p+n*h).x)*s;s*=.72;}return clamp(1.-1.25*a,0.,1.);}
+vec3 shot(vec2 u){
+  vec3 ro=vec3(0.,3.1,1.32),ta=vec3(0.,.62,.02);
+  vec3 f=normalize(ta-ro),r=normalize(cross(f,vec3(0,1,0))),v=cross(r,f);
+  vec3 rd=normalize(f*1.72+u.x*r+u.y*v);
+  float t=.2;vec2 m;
+  for(int i=0;i<90;i++){m=map(ro+rd*t);if(m.x<.001||t>8.)break;t+=m.x*.9;}
+  vec3 p=ro+rd*t,n=nrm(p);
+  float o=occ(p,n),fr=pow(1.-max(dot(n,-rd),0.),2.);
+  vec3 l=normalize(vec3(-.5,1.,.35));
+  float df=max(dot(n,l),0.);
+  vec3 alb=m.y>3.5?vec3(.74,.72,.66):m.y>2.5?vec3(.30,.29,.28):vec3(.56,.55,.52);
+  vec3 cold=alb*(.05+.24*df)*(.35+.65*o);
+  float side=.5+.5*dot(n,normalize(vec3(p.x,.25,p.z)));
+  float rr=length(p.xz-vec2(.03,.02)),lip=smoothstep(.74,.86,rr)*smoothstep(.86,.98,p.y);
+  float inside=step(rr,.84)*step(0.,n.y);
+  float well=mix(1.,.34+.66*smoothstep(.05,.85,rr),inside);
+  float across=.72+.42*dot(n,normalize(vec3(.7,.25,-.6)));
+  float e=m.y>3.5?(.16+.74*o*side)*well*across+.75*lip+.22*fr:m.y>2.5?1.7+.5*max(dot(n,-rd),0.):m.y>1.5?.16+.36*o:.05+.34*o*o;
+  vec3 hot=C*e+mix(vec3(1.,.42,.08),vec3(1.,.3,.5),clamp(C.r-1.,0.,1.))*C.r*max(e-.75,0.)*.34;
+  return mix(cold,hot,K);
+}
+void main(){
+  vec2 u=(gl_FragCoord.xy*2.-R)/R.y;
+  u+=K*.0035*vec2(sin(u.y*17.+S*1.9),cos(u.x*15.+S*1.6));
+  vec3 c=shot(u);
+  c*=1.-.32*dot(u,u);
+  c=c/(1.+.16*c);
+  gl_FragColor=vec4(pow(max(c,0.),vec3(.4545)),1.);
+}`;
+function portal() {
+  const cv = $('gl'), gl = cv.getContext('webgl', { antialias: false });
+  if (!gl) { cv.remove(); return; }
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { cv.remove(); return; }
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'p');
+  const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = n => gl.getUniformLocation(pr, n), uR = U('R'), uC = U('C'), uK = U('K'), uS = U('S');
+  cv.width = cv.height = 560; gl.viewport(0, 0, 560, 560);
+  const still = matchMedia('(prefers-reduced-motion:reduce)');
+  let last = 0, shown = null, T = glowT;
+  function frame(ms) {
+    requestAnimationFrame(frame);
+    if (route !== 'live' || ms - last < 66) return;
+    last = ms;
+    T += (glowT - T) * (still.matches ? 1 : .35);
+    if (Math.abs(glowT - T) < .5) T = glowT;
+    if (still.matches && shown === T) return;
+    shown = T;
+    const k = clamp((T - 868) / 372, 0, 1), peak = [255, 142, 48];
+    const c = heatRGB(T).map((v, i) => Math.pow((v + (peak[i] - v) * k) / 255, 2.2) * (1.15 + k * 1.5));
+    gl.uniform2f(uR, 560, 560); gl.uniform3f(uC, ...c);
+    gl.uniform1f(uK, clamp((T - 430) / 240, 0, 1)); gl.uniform1f(uS, still.matches ? 0 : ms / 1000);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  requestAnimationFrame(frame);
+}
+portal();
+
+go(location.hash.slice(1), false);
+let then = performance.now(), beat = 0, wasPhase = phase();
+setInterval(() => {
+  const n = performance.now();
+  live.t += (n - then) / 36e5; then = n;
+  render();
+  const ph = phase();
+  if (++beat % 10 === 0 || ph !== wasPhase) { liveChart.draw(); wasPhase = ph; }
+}, 1000);
+</script>
+</body>
+</html>

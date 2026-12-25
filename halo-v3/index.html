@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Halo, a native code editor laid out like VS Code</title>
+<meta name="description" content="Halo is a native code editor written in Rust. Laid out like VS Code, at about a thirteenth of the memory. Windows, Linux and macOS.">
+<meta name="theme-color" content="#16181b">
+<meta property="og:title" content="Halo: laid out like VS Code, a thirteenth of the memory">
+<meta property="og:image" content="product/screenshot-editor.png">
+<link rel="icon" href="product/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap">
+<link rel="preload" as="image" href="product/screenshot-editor.png">
+<style>
+:root {
+  --night: #16181b;
+  --paper: #eceef1;
+  --ice: #bfe0f0;
+  --ground: var(--night);
+  --ink: 233 239 243;
+  --fill: var(--ice);
+  --on-fill: #10222c;
+  --edge: 255 255 255;
+  --ring: 96 146 170;
+  --bar: #202327;
+  --radius: 8px;
+  --text: 'Switzer', 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+  --m: max(48px, calc((100vw - 1475px) / 2));
+  --ease: cubic-bezier(.22,1,.36,1);
+  --lit: 0 0 0 1px rgb(191 224 240 / .16), 0 2px 6px rgb(0 0 0 / .35), 0 40px 90px -30px rgb(0 0 0 / .7);
+}
+.light {
+  --ground: var(--paper);
+  --ink: 24 32 38;
+  --bar: #f8f9fa;
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--night); scroll-padding-top: 24px; scrollbar-color: #48525a var(--night); -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { font: 400 16px/1.5 var(--text); color: rgb(var(--ink)); background: var(--night); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+::selection { background: var(--ice); color: #10222c; }
+img, video, canvas { display: block; }
+a { color: inherit; }
+section, footer { position: relative; background: var(--ground); color: rgb(var(--ink)); }
+
+h1, h2, .num { font-weight: 500; letter-spacing: -.03em; word-spacing: .05em; line-height: 1.03; text-wrap: balance; }
+h1 { font-size: clamp(42px, min(6.7vw, 12vh), 112px); }
+h2 { font-size: clamp(38px, min(5vw, 10vh), 80px); }
+.num { font-size: clamp(44px, min(8.2vw, 14vh), 132px); line-height: 1; white-space: nowrap; }
+.num small { font-size: .45em; letter-spacing: -.02em; color: rgb(var(--ink) / .64); margin-left: .16em; }
+.lead { font-size: 19px; line-height: 1.45; color: rgb(var(--ink) / .74); max-width: 34em; text-wrap: pretty; }
+.lead b { font-weight: 500; color: rgb(var(--ink)); }
+.note { font-size: 13px; font-weight: 500; color: rgb(var(--ink) / .64); }
+.pad { padding-inline: var(--m); }
+
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 48px; padding: 0 20px; border: 0; border-radius: var(--radius); font: 600 15px/1 var(--text); letter-spacing: -.005em; white-space: nowrap; text-decoration: none; cursor: pointer; transition: transform .18s cubic-bezier(.2,.7,.2,1), box-shadow .18s, background-color .18s, filter .18s; }
+.btn svg { width: 18px; height: 18px; flex: none; fill: currentColor; transition: transform .5s var(--ease); }
+.btn small { font: 500 13px/20px var(--text); opacity: .78; padding-left: 10px; border-left: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+.btn:active { transform: translateY(1px) scale(.985); transition-duration: .06s; }
+:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 3px; border-radius: 4px; }
+.btn:focus-visible { border-radius: var(--radius); }
+.btn-main { color: var(--on-fill); background: linear-gradient(rgb(255 255 255/.34), rgb(255 255 255/0) 55%, rgb(0 0 0/.07)), var(--fill); box-shadow: 0 0 0 1px rgb(var(--ring)/.7), inset 0 1px 0 rgb(var(--edge)/.85), 0 1px 2px rgb(0 0 0/.4), 0 12px 30px -12px rgb(191 224 240/.55); }
+.btn-main:active { box-shadow: 0 0 0 1px rgb(var(--ring)/.8), inset 0 2px 4px rgb(0 0 0/.24); }
+.btn-quiet { color: rgb(var(--ink)); background: rgb(var(--ink)/.08); box-shadow: inset 0 0 0 1px rgb(var(--ink)/.12); }
+@media (hover: hover) {
+  .btn-main:hover { filter: brightness(1.05); box-shadow: 0 0 0 1px rgb(var(--ring)/.8), inset 0 1px 0 #fff, 0 1px 2px rgb(0 0 0/.4), 0 16px 36px -10px rgb(191 224 240/.7); }
+  .btn-main:hover svg { transform: rotate(90deg); }
+  .btn-quiet:hover { background: rgb(var(--ink)/.14); }
+}
+
+.nav { position: fixed; z-index: 20; inset: 0 0 auto; height: 64px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding-inline: var(--m); color: rgb(var(--ink)); transition: transform .4s var(--ease), background-color .25s, box-shadow .25s, color .25s; }
+.nav.moved { background: var(--bar); box-shadow: 0 1px 0 rgb(var(--ink)/.1); }
+.nav.away { transform: translateY(-101%); visibility: hidden; transition: transform .4s var(--ease), visibility 0s .4s; }
+.brand { display: inline-flex; align-items: center; gap: 10px; justify-self: start; font-weight: 600; font-size: 18px; letter-spacing: -.02em; text-decoration: none; }
+.brand svg { width: 26px; height: 26px; }
+.links { position: relative; display: flex; }
+.links a { padding: 0 14px; font: 500 14px/44px var(--text); color: rgb(var(--ink)/.74); text-decoration: none; transition: color .18s; }
+.links a:hover, .links a[aria-current] { color: rgb(var(--ink)); }
+.links i { position: absolute; bottom: -10px; left: 0; height: 2px; width: 100px; transform-origin: left; background: #9fdcf7; opacity: 0; transition: transform .32s var(--ease), opacity .2s; }
+.light .links i { background: #1c7396; }
+.nav .btn { justify-self: end; height: 40px; padding: 0 16px; font-size: 14px; }
+
+.weigh { height: 400vh; }
+.hold { position: sticky; top: 0; height: 100svh; min-height: 380px; overflow: clip; }
+#field { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro { position: absolute; z-index: 1; inset: 0 var(--m) auto; padding-top: clamp(76px, 12.5vh, 124px); }
+.intro h1 { margin-left: -.04em; }
+.intro .row { display: flex; align-items: center; justify-content: space-between; gap: 24px 48px; margin-top: clamp(16px, 3.2vh, 32px); }
+.actions { display: flex; gap: 12px; flex: none; }
+#win { position: absolute; z-index: 3; left: 0; top: 0; width: 1475px; height: 900px; transform-origin: 0 0; background: #26282c; overflow: hidden; }
+#win img { width: 100%; height: 100%; }
+.vs { position: absolute; z-index: 1; left: var(--m); top: clamp(40px, 11vh, 112px); visibility: hidden; }
+.vs { max-width: calc(100% - 2 * var(--m)); }
+.vs .num, .us .num { margin-left: -.08em; }
+#small { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.vs .lead, .us .lead { margin-top: 12px; color: rgb(var(--ink)/.86); }
+.vs .note { margin-top: 8px; max-width: 44em; color: rgb(var(--ink)/.74); }
+.us { position: absolute; z-index: 1; left: 0; top: 0; opacity: 0; }
+
+.start { padding-block: 200px 0; }
+.start h2 { max-width: 13em; }
+.start .top { display: flex; justify-content: space-between; align-items: end; gap: 32px; }
+.ruler { position: relative; margin-top: 72px; }
+#ruler { width: 100%; height: 96px; }
+.stops { position: relative; height: 150px; margin-top: 20px; }
+.stop { position: absolute; top: 0; transition: opacity .12s; }
+.stop .num { font-size: clamp(26px, 5vw, 80px); }
+.stop span { display: block; margin-top: 8px; font-weight: 500; color: rgb(var(--ink)/.74); }
+.stop.off { opacity: .28; }
+.stop:last-child { right: 0; text-align: right; }
+details { max-width: 720px; }
+summary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 500; font-size: 15px; list-style: none; color: rgb(var(--ink)/.8); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform .2s var(--ease); }
+details[open] summary::before { transform: rotate(45deg); }
+summary:hover { color: rgb(var(--ink)); }
+details p { margin-top: 12px; color: rgb(var(--ink)/.74); }
+code { font: 500 .88em/1 var(--mono); }
+
+.keys { padding-block: 224px 0; }
+.keys .head { display: grid; grid-template-columns: 1.5fr 1fr; gap: 48px; align-items: end; }
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 64px; border-radius: 10px 10px 0 0; background: #202327; box-shadow: 0 0 0 1px rgb(191 224 240/.16); position: relative; }
+.tabs button { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px 20px 20px; border: 0; background: none; color: rgb(var(--ink)/.74); font: 500 15px/1.2 var(--text); cursor: pointer; text-align: left; transition: color .15s, background-color .15s; }
+.tabs button:hover { background: rgb(var(--ink)/.04); color: rgb(var(--ink)); }
+.tabs button:focus-visible { outline-offset: -4px; }
+.tabs button[aria-selected=true] { color: rgb(var(--ink)); }
+.caps { display: flex; gap: 5px; }
+kbd { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 5px; font: 500 13px/1 var(--text); color: rgb(var(--ink)/.9); background: linear-gradient(#383d43, #2d3136); box-shadow: 0 0 0 1px rgb(0 0 0/.45), inset 0 1px 0 rgb(255 255 255/.13), 0 2px 0 #121416; transition: transform .12s, box-shadow .12s, background .12s, color .12s; }
+[aria-selected=true] kbd { transform: translateY(2px); color: var(--on-fill); background: var(--ice); box-shadow: 0 0 0 1px rgb(96 146 170/.7), inset 0 1px 0 rgb(255 255 255/.7); }
+.screen { position: relative; aspect-ratio: 1100/682; background: #26282c; border-radius: 0 0 10px 10px; overflow: hidden; box-shadow: var(--lit); }
+.screen video { width: 100%; height: 100%; object-fit: cover; }
+
+.git { padding-block: 224px 200px; display: grid; grid-template-columns: minmax(0, 36%) minmax(0, 1fr); gap: 64px; padding-left: var(--m); overflow: clip; align-items: center; }
+.git h2 { font-size: clamp(38px, min(4.4vw, 9vh), 68px); }
+.git ul { list-style: none; padding: 0; margin-top: 40px; }
+.git li { padding: 16px 0; border-top: 1px solid rgb(var(--ink)/.12); color: rgb(var(--ink)/.74); }
+.git li b { font-weight: 600; color: rgb(var(--ink)); }
+.git .shot { width: 1357px; border-radius: 10px; overflow: hidden; box-shadow: var(--lit); }
+.git .shot img { width: 100%; height: auto; }
+
+.flip { height: 320vh; }
+.flip .hold { background: var(--night); }
+.coat { position: absolute; inset: 0; background: var(--ground); color: rgb(var(--ink)); }
+.coat.rim { background: #9fdcf7; }
+.coat h2 { position: absolute; left: var(--m); right: var(--m); top: clamp(36px, 8vh, 80px); font-size: clamp(34px, min(4.4vw, 8vh), 68px); }
+.coat h2 span { color: rgb(var(--ink)/.6); }
+.coat img { position: absolute; border-radius: 10px; box-shadow: var(--lit); }
+.coat.light img { box-shadow: 0 0 0 1px rgb(24 32 38/.14), 0 2px 6px rgb(24 32 38/.1), 0 40px 80px -30px rgb(24 32 38/.35); }
+
+.move { padding-block: 160px 0; z-index: 1; }
+.move .two { display: grid; grid-template-columns: minmax(0, 830fr) minmax(0, 440fr); gap: 64px; margin-top: 72px; align-items: center; }
+.crop { position: relative; height: 348px; border-radius: 10px; overflow: hidden; background: #303339; box-shadow: 0 0 0 1px rgb(24 32 38/.2), 0 40px 80px -30px rgb(24 32 38/.45); }
+.crop img { position: absolute; width: 1475px; max-width: none; left: -426px; top: -186px; }
+.move dl { display: grid; gap: 28px; }
+.move dt { font-weight: 600; }
+.move dd { margin: 4px 0 0; color: rgb(var(--ink)/.76); }
+.built { padding-block: 176px 200px; }
+.built h2 { font-size: clamp(38px, min(4.4vw, 9vh), 68px); max-width: 13em; }
+.built ul { list-style: none; padding: 0; margin-top: 64px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; }
+.built li { display: grid; grid-template-columns: 168px 1fr; gap: 24px; padding: 20px 0; border-top: 1px solid rgb(var(--ink)/.14); color: rgb(var(--ink)/.76); }
+.built li b { font-weight: 600; color: rgb(var(--ink)); }
+.built p { margin-top: 40px; }
+.built p a, .files a, details a { text-decoration-color: rgb(var(--ink)/.35); text-underline-offset: 4px; }
+.built p a:hover, details a:hover { text-decoration-color: currentColor; }
+
+.get { overflow: clip; }
+#last { position: absolute; inset: 0; width: 100%; height: 100%; }
+.get .in { position: relative; padding-block: 176px 0; }
+.get .hero { display: grid; grid-template-columns: 1fr auto; gap: 64px; align-items: center; }
+.get h2 { font-size: clamp(42px, min(6.7vw, 13vh), 112px); max-width: 9.5em; }
+.get .hero .actions { margin-top: 40px; }
+#mark { width: clamp(150px, 17vw, 250px); margin-right: 48px; }
+.files { margin-top: 128px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; padding-top: 28px; border-top: 1px solid rgb(var(--ink)/.16); }
+.files b { font-weight: 600; }
+.files p { color: rgb(var(--ink)/.78); margin-top: 6px; max-width: 24em; }
+.get details { margin-top: 32px; }
+.foot { display: flex; justify-content: space-between; align-items: center; margin-top: 96px; padding-block: 20px; border-top: 1px solid rgb(var(--ink)/.16); }
+.foot div { display: flex; gap: 28px; }
+.foot div a { font: 500 14px/44px var(--text); color: rgb(var(--ink)/.78); text-decoration: none; }
+.foot div a:hover { color: rgb(var(--ink)); }
+
+@media (max-width: 1100px) {
+  .git { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .git > div:first-child { padding-right: var(--m); }
+  .git .shot { width: 1150px; }
+  .move .two { grid-template-columns: 1fr; }
+  .move dl { grid-template-columns: repeat(3, 1fr); }
+  .built ul { grid-template-columns: 1fr; }
+  .tabs button { padding: 14px; }
+  kbd { padding: 0 6px; min-width: 24px; height: 26px; font-size: 12px; }
+}
+@media (max-width: 900px) {
+  .intro .row { flex-direction: column; align-items: flex-start; }
+  .links { display: none; }
+  .nav { grid-template-columns: 1fr auto; }
+  .keys .head { grid-template-columns: 1fr; gap: 24px; }
+  .tabs { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .tabs button { flex: none; padding: 14px 16px 16px; }
+  .files { grid-template-columns: 1fr; gap: 28px; }
+}
+@media (max-width: 900px) and (max-height: 500px) {
+  .intro { padding-top: 68px; }
+  .intro .lead { display: none; }
+}
+@media (max-width: 720px) {
+  :root { --m: 20px; }
+  .btn { height: 52px; }
+  .nav { height: 60px; }
+  .nav .btn { height: 44px; }
+  .lead { font-size: 18px; }
+  .weigh { height: 300vh; }
+  .flip { height: 240vh; }
+  .start { padding-top: 112px; }
+  .start .top { flex-direction: column; align-items: flex-start; }
+  .ruler { margin-top: 48px; }
+  .stop span { font-size: 13px; }
+  .stops { height: 110px; }
+  .keys { padding-top: 112px; }
+  .screen { aspect-ratio: auto; height: 420px; }
+  .git { padding-block: 128px 112px; }
+  .git .shot { width: 1040px; }
+  .move { padding-top: 96px; }
+  .move .two { margin-top: 48px; gap: 40px; }
+  .move dl { grid-template-columns: 1fr; gap: 20px; }
+  .crop { height: 280px; }
+  .crop img { width: 1240px; left: -362px; top: -160px; }
+  .built { padding-block: 112px; }
+  .built ul { margin-top: 40px; }
+  .built li { grid-template-columns: 1fr; gap: 4px; }
+  .get .in { padding-top: 112px; }
+  .get .hero { grid-template-columns: 1fr; gap: 40px; }
+  #mark { order: -1; width: 112px; margin: 0; }
+  .files { margin-top: 80px; }
+}
+@media (max-width: 420px) {
+  .actions { gap: 8px; }
+  .actions .btn { padding: 0 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { transition-duration: .01ms !important; }
+  .weigh, .flip { height: 200vh; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="130 130 252 252"><g id="petals"><path id="petal" d="M256 256A120.32 120.32 0 0 1 376.32 376.32A120.32 120.32 0 0 1 256 256Z"/><use href="#petal" transform="rotate(90 256 256)"/><use href="#petal" transform="rotate(180 256 256)"/><use href="#petal" transform="rotate(270 256 256)"/></g></symbol>
+  <symbol id="logo" viewBox="20 45 472 422"><path d="M453.08 256 354.54 426.68H157.46L58.92 256 157.46 85.32H354.54Z" fill="#bfe0f0" stroke="#bfe0f0" stroke-width="66.56" stroke-linejoin="round"/><use href="#petals" fill="#16181b"/></symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg>Halo</a>
+  <nav class="links" aria-label="Sections">
+    <i></i>
+    <a href="#speed">Startup</a>
+    <a href="#keys">Shortcuts</a>
+    <a href="#git">Source control</a>
+    <a href="#switching">Switching</a>
+  </nav>
+  <a class="btn btn-quiet" id="navget" href="https://github.com/joezhuo2/halo/releases/latest">Download</a>
+</header>
+
+<main>
+<section class="weigh" id="top" data-moment>
+  <div class="hold">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="intro" id="intro">
+      <h1>Laid out like VS Code.<br>A thirteenth of the memory.</h1>
+      <div class="row">
+        <p class="lead">Halo is a native code editor written in Rust. No Electron, no web view, one executable.</p>
+        <div class="actions">
+          <a class="btn btn-main" id="heroget" href="https://github.com/joezhuo2/halo/releases/latest"><svg aria-hidden="true"><use href="#star"/></svg>Download<small data-os>Free, MIT</small></a>
+          <a class="btn btn-quiet" href="https://github.com/joezhuo2/halo">Source</a>
+        </div>
+      </div>
+    </div>
+    <div class="vs" id="vs">
+      <p class="num">1,401.8<small>MB</small></p>
+      <p class="lead">This whole screen is VS Code with 39 extensions and a small folder open. One square is one megabyte.</p>
+      <p class="note">With extensions disabled: 1,233.7 MB. VS Code 1.147.0, private working set, median of 5 runs.</p>
+    </div>
+    <div class="us" id="us">
+      <p class="num">108.6<small>MB</small></p>
+      <p class="lead">Halo v0.2.0 on the same folder, drawn to the same scale.</p>
+    </div>
+    <div id="win"><img src="product/screenshot-editor.png" width="1475" height="900" alt="The Halo editor: explorer on the left, a Rust file with a minimap in the middle, a terminal below"><canvas id="small" aria-hidden="true"></canvas></div>
+  </div>
+</section>
+
+<section class="start pad" id="speed">
+  <div class="top">
+    <h2>Close it. The editor is back in 322 ms.</h2>
+    <button class="btn btn-quiet" id="again" type="button">Run in real time</button>
+  </div>
+  <div class="ruler">
+    <canvas id="ruler" role="img" aria-label="Startup timeline: window on screen at 59 ms, editor drawn at 322 ms, everything settled at 847 ms"></canvas>
+    <div class="stops">
+      <div class="stop" data-t="59"><p class="num">59<small>ms</small></p><span>Window</span></div>
+      <div class="stop" data-t="322"><p class="num">322<small>ms</small></p><span>Editor drawn</span></div>
+      <div class="stop" data-t="847"><p class="num">847<small>ms</small></p><span>Settled</span></div>
+    </div>
+  </div>
+  <details>
+    <summary>How this was measured</summary>
+    <p>Halo v0.2.22 on Windows 11 with a Ryzen AI 9 HX 370, restoring a folder, two files and a terminal. Median of 5 or 6 runs. Settled is the last moment it used more than half of one core. The first start after an update is slower, 1.5 to 1.9 s, while Windows scans the new file.</p>
+    <p>The last side by side with VS Code predates this build: 475 ms to a window for Halo v0.2.0, 551 ms for VS Code 1.147.0. The scripts are in <a href="https://github.com/joezhuo2/halo">the repository</a>, so you can run them on your own machine.</p>
+  </details>
+</section>
+
+<section class="keys pad" id="keys">
+  <div class="head">
+    <h2>Your hands already know it.</h2>
+    <p class="lead">The default keys follow VS Code. <b>Pick one and see what it does.</b> You can change any of them in Settings.</p>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Shortcuts">
+    <button role="tab" aria-selected="true" aria-controls="screen" data-at="3.9" data-x="50"><span class="caps"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd></span>Show all commands</button>
+    <button role="tab" aria-selected="false" aria-controls="screen" tabindex="-1" data-at="2.5" data-x="78"><span class="caps"><kbd>Ctrl</kbd><kbd>\</kbd></span>Split the editor</button>
+    <button role="tab" aria-selected="false" aria-controls="screen" tabindex="-1" data-at="7" data-x="100"><span class="caps"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>I</kbd></span>Claude, Codex and other CLIs</button>
+    <button role="tab" aria-selected="false" aria-controls="screen" tabindex="-1" data-at="8.6" data-to="10.4" data-x="38"><span class="caps"><kbd>Ctrl</kbd><kbd>,</kbd></span>Search every setting</button>
+    <button role="tab" aria-selected="false" aria-controls="screen" tabindex="-1" data-at="0.2" data-to="13.7" data-x="50"><span class="caps"><kbd>Play</kbd></span>The whole tour, 14 s</button>
+  </div>
+  <div class="screen" id="screen" role="tabpanel" aria-label="Recording of Halo">
+    <video id="tour" src="product/demo.mp4" muted playsinline preload="auto" aria-label="Screen recording of Halo showing the selected shortcut"></video>
+  </div>
+</section>
+
+<section class="git" id="git">
+  <div>
+    <h2>The commit graph is built in.</h2>
+    <ul>
+      <li><b>Changes.</b> Stage a file, a hunk or the lines you selected. Rebase interactively and resolve conflicts in a merge editor.</li>
+      <li><b>History.</b> Blame on the current line, and every commit that changed the lines you select.</li>
+      <li><b>Pull requests.</b> Review threads on their lines and CI logs, through the <code>gh</code> CLI.</li>
+    </ul>
+  </div>
+  <div class="shot"><img src="product/screenshot-source-control.png" width="1475" height="900" loading="lazy" alt="Halo source control: branch picker, commit box, one changed file and a commit graph with a merged branch"></div>
+</section>
+
+<section class="flip" id="themes" data-moment>
+  <div class="hold">
+    <div class="coat"><h2>A dark theme and a light one. <span>Or import the VS Code theme you use now.</span></h2><img src="product/screenshot-editor.png" alt="Halo in its dark theme"></div>
+    <div class="coat rim" aria-hidden="true"></div>
+    <div class="coat light" id="day" data-overlap-ok><h2 aria-hidden="true">A dark theme and a light one. <span>Or import the VS Code theme you use now.</span></h2><img src="product/screenshot-light.png" alt="The same window in the light theme"></div>
+  </div>
+</section>
+
+<section class="move light pad" id="switching">
+  <h2>Your settings come along.<br>Your extensions don’t.</h2>
+  <div class="two">
+    <div class="crop"><img src="product/screenshot-settings.png" loading="lazy" alt="Halo settings with the color theme picker, which can import a VS Code theme"></div>
+    <dl>
+      <div><dt>Halo reads</dt><dd>VS Code’s setting names, <code>.vscode/settings.json</code>, <code>launch.json</code>, <code>tasks.json</code>, color themes and file icon themes.</dd></div>
+      <div><dt>Halo does not run</dt><dd>VS Code extensions. Many of the jobs they do are built in, and the list below shows which.</dd></div>
+      <div><dt>You bring</dt><dd>Your own language servers and debug adapters. Halo starts the ones on your <code>PATH</code>.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="built light pad">
+  <h2>Check your extensions against this list.</h2>
+  <ul>
+    <li><b>Languages</b><span>Completion, rename and diagnostics from rust-analyzer, pyright, gopls, clangd and others</span></li>
+    <li><b>Vim</b><span>Normal, insert and visual modes with counts and text objects</span></li>
+    <li><b>Debugging</b><span>Breakpoints, watch and a debug console with any Debug Adapter Protocol adapter</span></li>
+    <li><b>Jupyter</b><span>Notebooks that run in a plain Python process</span></li>
+    <li><b>Remote SSH</b><span>Edit on another machine with nothing installed there</span></li>
+    <li><b>Live Share</b><span>Up to 8 people in one folder, with no server or account</span></li>
+    <li><b>Containers</b><span>A Docker view, and dev containers from your <code>devcontainer.json</code></span></li>
+    <li><b>HTTP client</b><span>Send requests from <code>.http</code> files and read the response beside them</span></li>
+  </ul>
+  <p><a href="https://github.com/joezhuo2/halo#features">See every feature and its limits</a></p>
+</section>
+
+<section class="get" id="download">
+  <canvas id="last" aria-hidden="true"></canvas>
+  <div class="in pad">
+    <div class="hero">
+      <div>
+        <h2>Try it on the folder you have open.</h2>
+        <div class="actions">
+          <a class="btn btn-main" href="https://github.com/joezhuo2/halo/releases/latest"><svg aria-hidden="true"><use href="#star"/></svg>Download<small data-os>Free, MIT</small></a>
+          <a class="btn btn-quiet" href="https://github.com/joezhuo2/halo">Source</a>
+        </div>
+      </div>
+      <svg id="mark" viewBox="20 45 472 422" aria-hidden="true"><use href="#logo" x="20" y="45" width="472" height="422"/></svg>
+    </div>
+    <div class="files">
+      <div><b>Windows x64</b><p>An installer that needs no admin prompt, or one portable <code>.exe</code>.</p></div>
+      <div><b>macOS</b><p>A <code>.dmg</code> for Apple silicon and one for Intel.</p></div>
+      <div><b>Linux x64</b><p>Unpack the <code>.tar.gz</code> and run <code>./halo</code>. Needs OpenGL and X11 or Wayland.</p></div>
+    </div>
+    <details>
+      <summary>Windows and macOS warn you on first launch</summary>
+      <p>Halo is not code-signed on Windows and not notarized on macOS. The builds come from a public release workflow, and <code>SHA256SUMS.txt</code> on each release lists the checksum of every file.</p>
+      <p>On Windows, click <b>More info</b>, then <b>Run anyway</b>. On macOS, click <b>Done</b>, then open System Settings, Privacy &amp; Security, and click <b>Open Anyway</b>.</p>
+    </details>
+    <div class="foot">
+      <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg>Halo</a>
+      <div><a href="https://github.com/joezhuo2/halo">GitHub</a><a href="https://github.com/joezhuo2/halo/issues">Issues</a><a href="https://github.com/joezhuo2/halo/releases">Releases</a></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (p, a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
+const mix = (a, b, t) => a + (b - a) * t;
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+const RATIO = 1475 / 900, VSCODE = 1401.8, HALO = 108.6;
+
+const agent = navigator.userAgent;
+const os = /Android|iPhone|iPad/.test(agent) ? '' : /Windows/.test(agent) ? 'Windows x64' : /Mac/.test(agent) ? 'macOS' : /Linux/.test(agent) ? 'Linux x64' : '';
+if (os) $$('[data-os]').forEach((el) => el.textContent = os);
+
+function squares(canvas, W, H, size, sources, calm, level, glow, reach) {
+  const k = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(W * k), h = Math.round(H * k);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  const g = canvas.getContext('2d');
+  g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); g.fillStyle = '#bfe0f0';
+  const gap = Math.max(1.5, size * .09), ox = (W % size) / 2 - size, oy = (H % size) / 2 - size;
+  for (let j = 0, y = oy; y < H; j++, y += size) for (let i = 0, x = ox; x < W; i++, x += size) {
+    const cx = x + size / 2, cy = y + size / 2, n = hash(i, j);
+    let a = (.045 + n * .06) * level;
+    for (const r of sources) {
+      const d = Math.hypot(Math.max(r.x - cx, 0, cx - r.x - r.w), Math.max(r.y - cy, 0, cy - r.y - r.h));
+      a += glow * Math.exp(-d / reach) * (.55 + n * .45);
+    }
+    for (const r of calm) {
+      const d = Math.hypot(Math.max(r.x - cx, 0, cx - r.x - r.w), Math.max(r.y - cy, 0, cy - r.y - r.h));
+      a = Math.min(a, mix(.026 + n * .014, a, clamp(d / 70)));
+    }
+    if (a < .006) continue;
+    g.globalAlpha = Math.min(a, .8);
+    g.fillRect(x + gap / 2, y + gap / 2, size - gap, size - gap);
+  }
+  g.globalAlpha = 1;
+}
+
+const weigh = { el: $('#top'), p: 0 }, flip = { el: $('#themes'), p: 0 };
+const win = $('#win'), intro = $('#intro'), vs = $('#vs'), us = $('#us'), field = $('#field'), small = $('#small');
+let W, H, M, R0, R1, R2, calmHero, calmEnd, phone;
+
+function measure() {
+  W = document.documentElement.clientWidth; H = $('.weigh .hold').clientHeight; phone = W <= 720;
+  M = parseFloat(getComputedStyle(intro).left);
+  for (const m of [weigh, flip]) { m.top = m.el.offsetTop; m.run = m.el.offsetHeight - innerHeight; }
+  const under = intro.offsetTop + intro.offsetHeight + clamp(H * .055, 20, 52);
+  const w0 = phone ? 820 : W - 2 * M;
+  R0 = { x: M, y: Math.min(under, H - 70), w: w0 };
+  const w1 = Math.max(W, H * RATIO);
+  R1 = { x: (W - w1) / 2, y: (H - w1 / RATIO) / 2, w: w1 };
+  const w2 = Math.sqrt(W * H * HALO / VSCODE * RATIO), h2 = w2 / RATIO;
+  us.style.width = phone ? W - 2 * M + 'px' : 'max-content';
+  const tall = us.offsetHeight, side = W >= 640;
+  const y2 = side ? H - h2 - clamp(H * .085, 24, 76) : Math.min(H - h2 - tall - 56, H * .52);
+  R2 = { x: M, y: y2, w: w2 };
+  const ux = side ? M + w2 + clamp(W * .035, 24, 56) : M, uy = side ? y2 + h2 - tall + 4 : y2 + h2 + 28;
+  us.style.left = ux + 'px'; us.style.top = uy + 'px';
+  us.style.maxWidth = W - ux - M + 'px';
+  const box = (el) => ({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
+  calmHero = [box(intro)]; calmEnd = [box(vs), box(us)];
+  const shot = $('#win img'), sw = Math.round(w2 * (devicePixelRatio || 1));
+  if (shot.complete && shot.naturalWidth && small.width !== sw) {
+    small.width = sw; small.height = Math.round(sw / RATIO);
+    const g = small.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(shot, 0, 0, small.width, small.height);
+  }
+  layFlip(); drawRuler(rulerAt); drawLast();
+  drawWeigh(weigh.p); drawFlip(flip.p);
+}
+
+function drawWeigh(p) {
+  const a = seg(p, .02, .24), b = seg(p, .3, .78);
+  let w, x, y;
+  if (b === 0) { w = mix(R0.w, R1.w, a); x = mix(R0.x, R1.x, a); y = mix(R0.y, R1.y, a); }
+  else { w = Math.exp(mix(Math.log(R1.w), Math.log(R2.w), b)); const f = (R1.w - w) / (R1.w - R2.w); x = mix(R1.x, R2.x, f); y = mix(R1.y, R2.y, f); }
+  const s = w / 1475, edge = b > 0 ? seg(b, 0, .15) : 1 - seg(a, .6, 1);
+  win.style.transform = `translate3d(${x}px,${y}px,0) scale(${s})`;
+  win.style.borderRadius = 10 * edge / s + 'px';
+  win.style.boxShadow = `0 0 0 ${1 / s}px rgb(191 224 240 / ${.16 + .5 * b}), 0 ${20 / s}px ${60 / s}px ${-10 / s}px rgb(0 0 0 / .5)`;
+  small.style.opacity = seg(b, .82, 1);
+  const early = a < 1;
+  intro.style.visibility = early ? 'visible' : 'hidden';
+  intro.style.opacity = 1 - seg(p, .05, .16);
+  vs.style.visibility = early ? 'hidden' : 'visible';
+  const say = seg(p, .72, .84);
+  us.style.opacity = say; us.style.transform = `translate3d(${-24 * (1 - say)}px,0,0)`;
+  us.style.visibility = say ? 'visible' : 'hidden';
+  if (a === 1 && b === 0) return;
+  squares(field, W, H, Math.sqrt(W * H / VSCODE), [{ x, y, w, h: w / RATIO }], early ? calmHero : calmEnd, early ? .5 : 1.15, early ? .3 : .34 + .3 * Math.sin(Math.PI * b), early ? 56 : 80);
+}
+
+const coats = $$('.flip .coat'), rim = coats[1], day = coats[2];
+let sun;
+function layFlip() {
+  const fw = phone ? Math.min(760, (H - 260) * RATIO) : Math.min(W - 2 * M, 1475, (H - $('.coat h2').offsetTop - $('.coat h2').offsetHeight - 80) * RATIO);
+  const x = phone ? W - M - fw : (W - fw) / 2, top = $('.coat h2').offsetTop + $('.coat h2').offsetHeight;
+  const y = phone ? top + 40 : top + Math.max(32, (H - top - fw / RATIO) / 2 - 8);
+  $$('.coat img').forEach((i) => { i.style.width = fw + 'px'; i.style.left = x + 'px'; i.style.top = y + 'px'; });
+  sun = { x: x + fw * .9614, y: y + fw / RATIO * .9856 };
+  sun.far = Math.hypot(Math.max(sun.x, W - sun.x), Math.max(sun.y, H - sun.y)) / Math.cos(Math.PI / 6) + 20;
+}
+function hexagon(r, turn) {
+  let out = '';
+  for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i + turn; out += (i ? ',' : '') + (sun.x + r * Math.cos(a)).toFixed(1) + 'px ' + (sun.y + r * Math.sin(a)).toFixed(1) + 'px'; }
+  return `polygon(${out})`;
+}
+function drawFlip(p) {
+  const t = clamp((p - .12) / .74), r = sun.far * Math.pow(t, 1.7) * (1.04), turn = (1 - seg(t, 0, 1)) * -.9;
+  const lead = r + Math.min(r * .5, 4 + 20 * Math.sin(Math.PI * t));
+  day.style.clipPath = t >= 1 ? 'none' : hexagon(r, turn);
+  rim.style.clipPath = hexagon(t <= 0 ? 0 : lead, turn - .035 * Math.sin(Math.PI * t));
+}
+
+const ruler = $('#ruler'), stops = $$('.stop');
+const SPAN = 850;
+let rulerAt = SPAN, run = 0;
+function drawRuler(ms) {
+  rulerAt = ms;
+  const w = ruler.clientWidth, h = ruler.clientHeight, k = Math.min(devicePixelRatio || 1, 2);
+  if (ruler.width !== Math.round(w * k)) { ruler.width = Math.round(w * k); ruler.height = Math.round(h * k); }
+  const g = ruler.getContext('2d'), size = w / (SPAN / 10), rows = Math.max(5, Math.floor(h / size)), gap = Math.max(1, size * .14);
+  g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h); g.fillStyle = '#bfe0f0';
+  const cell = Math.min(size, h / rows);
+  for (let i = 0; i < SPAN / 10; i++) for (let j = 0; j < rows; j++) {
+    const t = i * 10, n = hash(i, j + 40), past = t < ms;
+    let a = .07 + n * .03;
+    if (past) a = t < 59 ? .92 + n * .08 : t < 322 ? .5 + n * .22 : .2 + n * .16;
+    if (past && ms < SPAN) a = Math.max(a, 1 - (ms - t) / 90);
+    g.globalAlpha = a; g.fillRect(i * size, j * cell, size - gap, cell - gap);
+  }
+  for (const s of stops) s.classList.toggle('off', ms < +s.dataset.t);
+}
+stops.slice(0, 2).forEach((s) => s.style.left = s.dataset.t / SPAN * 100 + '%');
+function start() {
+  if (still.matches) return drawRuler(SPAN);
+  cancelAnimationFrame(run);
+  const from = performance.now();
+  const step = (now) => { const t = Math.max(0, now - from); drawRuler(Math.min(t, SPAN)); if (t < SPAN) run = requestAnimationFrame(step); };
+  drawRuler(0); run = requestAnimationFrame(step);
+}
+$('#again').addEventListener('click', start);
+new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); start(); } }, { threshold: .9 }).observe(ruler);
+
+const tour = $('#tour'), tabs = $$('.tabs button');
+let until = 0;
+function pick(tab) {
+  tabs.forEach((t) => { t.setAttribute('aria-selected', t === tab); t.tabIndex = t === tab ? 0 : -1; });
+  tour.pause(); tour.currentTime = +tab.dataset.at; tour.style.objectPosition = tab.dataset.x + '% 0';
+  until = +tab.dataset.to || 0;
+  if (until && !still.matches) tour.play().catch(() => {});
+  else if (until) tour.currentTime = until === 13.7 ? 13.5 : until;
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => {
+    if (t.getAttribute('aria-selected') === 'true' && !tour.paused) return tour.pause();
+    if (t.getAttribute('aria-selected') === 'true' && until && tour.currentTime < until - .1 && tour.currentTime > +t.dataset.at + .1) return tour.play();
+    pick(t);
+    if (t.parentElement.scrollWidth > t.parentElement.clientWidth) t.parentElement.scrollTo({ left: t.offsetLeft - 20, behavior: 'smooth' });
+  });
+  t.addEventListener('keydown', (e) => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
+    const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); pick(n);
+  });
+});
+tour.addEventListener('timeupdate', () => { if (until && tour.currentTime >= until) tour.pause(); });
+if (tour.readyState > 0) pick(tabs[0]); else tour.addEventListener('loadedmetadata', () => pick(tabs[0]), { once: true });
+
+function drawLast() {
+  const c = $('#last'), w = c.clientWidth, h = c.clientHeight, a = c.getBoundingClientRect(), b = $('#mark').getBoundingClientRect(), t = $('.get h2').getBoundingClientRect(), f = $('.files').getBoundingClientRect();
+  const size = Math.sqrt(W * H / VSCODE), i = b.width * .22;
+  squares(c, w, h, size, [{ x: b.left - a.left + i, y: b.top - a.top + i, w: b.width - 2 * i, h: b.height - 2 * i }], [{ x: t.left - a.left, y: t.top - a.top, w: t.width * .8, h: t.height + 90 }, { x: 0, y: f.top - a.top, w, h }], .75, phone ? .5 : .62, phone ? 48 : 84);
+}
+
+const nav = $('#nav'), links = $$('.links a'), mark = $('.links i'), marks = links.map((l) => $(l.getAttribute('href')));
+let lastY = scrollY, light = false, quiet = true, here = null;
+function navigate() {
+  const y = scrollY, d = y - lastY;
+  const inside = [weigh, flip].some((m, i) => y > m.top + (i ? -60 : 40) && y < m.top + m.run + (i ? -10 : 60));
+  if (inside) nav.classList.add('away');
+  else if (y < 40 || d < -4) nav.classList.remove('away');
+  else if (d > 4) nav.classList.add('away');
+  if (Math.abs(d) > 4) lastY = y;
+  nav.classList.toggle('moved', y > 40);
+  const day = y + 32 > flip.top + flip.run && y + 32 < $('#download').offsetTop;
+  if (day !== light) { light = day; nav.classList.toggle('light', day); }
+  const q = y < weigh.top + weigh.run;
+  if (q !== quiet) { quiet = q; $('#navget').className = 'btn ' + (q ? 'btn-quiet' : 'btn-main'); }
+  let now = null;
+  marks.forEach((s, i) => { if (y + innerHeight * .4 >= s.offsetTop) now = links[i]; });
+  if (y + innerHeight * .4 >= $('#download').offsetTop) now = null;
+  if (now !== here) {
+    here = now;
+    links.forEach((l) => l === now ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current'));
+    mark.style.opacity = now ? 1 : 0;
+    if (now) mark.style.transform = `translateX(${now.offsetLeft + 14}px) scaleX(${(now.offsetWidth - 28) / 100})`;
+  }
+}
+nav.addEventListener('focusin', () => nav.classList.remove('away'));
+
+let before = 0, moving = false;
+function frame(now) {
+  const dt = Math.min(.05, (now - before) / 1000 || .016); before = now;
+  let busy = false;
+  for (const [m, draw] of [[weigh, drawWeigh], [flip, drawFlip]]) {
+    let goal = clamp((scrollY - m.top) / m.run);
+    if (still.matches) goal = goal < .4 ? 0 : 1;
+    const next = still.matches ? goal : m.p + (goal - m.p) * (1 - Math.exp(-dt * 9));
+    const to = Math.abs(goal - next) < .0004 ? goal : next;
+    if (to !== m.p) { m.p = to; draw(to); busy = true; }
+  }
+  win.style.willChange = busy ? 'transform' : 'auto';
+  if (busy) requestAnimationFrame(frame); else moving = false;
+}
+const wake = () => { if (!moving) { moving = true; before = performance.now(); requestAnimationFrame(frame); } };
+addEventListener('scroll', () => { navigate(); wake(); }, { passive: true });
+let timer;
+addEventListener('resize', () => { measure(); navigate(); wake(); });
+$$('details').forEach((d) => d.addEventListener('toggle', () => { measure(); }));
+measure(); navigate(); wake();
+document.fonts.ready.then(measure);
+addEventListener('load', measure);
+</script>
+</body>
+</html>

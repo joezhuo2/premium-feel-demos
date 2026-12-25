@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Halo, a native code editor laid out like VS Code</title>
+<meta name="description" content="Halo is a native code editor written in Rust. Laid out like VS Code, with the same default shortcuts, in about a thirteenth of the memory.">
+<meta name="theme-color" content="#bfe0f0">
+<meta property="og:title" content="Halo, a native code editor laid out like VS Code">
+<meta property="og:description" content="Written in Rust. The same default shortcuts, in about a thirteenth of the memory.">
+<meta property="og:image" content="product/screenshot-editor.png">
+<link rel="icon" href="product/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ice:#bfe0f0; --ice-hi:#cde8f5; --ice-lo:#aed5e8;
+  --night:#1b1d21; --paper:#e6e9ed; --ink:#14181c; --snow:#eef3f6;
+  --ink-2:#14181cc4; --snow-2:#eef3f6a8;
+  --m:40px; --r:8px;
+  --display:min(7.3vw,12.4vh); --h2:min(5.4vw,10vh);
+  --out:cubic-bezier(.22,1,.36,1); --quick:cubic-bezier(.2,.7,.2,1);
+  --mono:"Geist Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--ice);-webkit-text-size-adjust:100%;scrollbar-color:#14181c66 transparent}
+body{font:400 17px/1.5 Switzer,"Helvetica Neue",Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:clip}
+::selection{background:var(--ink);color:var(--ice)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+img,video,canvas,svg{display:block}
+h1,h2{font-weight:500;letter-spacing:-.03em;word-spacing:.05em;line-height:1.02;text-wrap:balance}
+h1{font-size:var(--display);margin-left:-.05em}
+h2{font-size:var(--h2);margin-left:-.04em}
+p{text-wrap:pretty}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
+section{position:relative}
+.dark{background:var(--night);color:var(--snow)}
+.dark ::selection{background:var(--ice);color:var(--ink)}
+.link{display:inline-flex;align-items:center;min-height:48px;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:5px;transition:text-decoration-color .16s}
+.link:hover{text-decoration-color:currentColor}
+
+.btn{position:relative;display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:var(--r);background:var(--ink);color:var(--snow);font-weight:500;overflow:hidden;white-space:nowrap;transition:transform .16s var(--quick),background .16s}
+.btn::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--ice);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--out)}
+.btn:hover::before,.btn:focus-visible::before{transform:none}
+.btn:hover{background:#22282e}
+.btn:active{transform:scale(.97)}
+
+.nav{position:relative;z-index:2;display:flex;align-items:center;gap:32px;height:80px;font-size:15px}
+.nav .brand{margin-right:auto}
+.nav a{display:inline-flex;align-items:center;min-height:44px}
+.nav a:not(.brand):hover{text-decoration:underline;text-underline-offset:5px}
+.brand{gap:12px;font-size:20px;font-weight:500;letter-spacing:-.02em}
+.brand svg{width:28px}
+
+.pill{position:fixed;z-index:20;top:20px;right:var(--m);display:flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 14px;border-radius:var(--r);font-size:15px;font-weight:500;background:var(--ink);color:var(--snow);--star:var(--ink);--hex:var(--ice);transform:translateY(-80px);visibility:hidden;transition:transform .35s var(--out),background .25s,color .25s,visibility 0s .35s}
+.pill.on{transform:none;visibility:visible;transition:transform .35s var(--out),background .25s,color .25s}
+.pill.ice{background:var(--ice);color:var(--ink);--star:var(--ice);--hex:var(--ink)}
+.pill svg{width:20px}
+.pill:hover{text-decoration:underline;text-underline-offset:4px}
+
+.hero{padding:0 var(--m) 128px;overflow:clip;background:var(--ice)}
+.bigmark{position:absolute;pointer-events:none;--hex:var(--ice-hi);--star:var(--ice)}
+.hero .bigmark{width:max(1240px,96vw);right:-22vw;top:-90px}
+.hero h1{position:relative;padding-top:min(4.4vh,40px)}
+.hero h1 span{display:block;overflow:clip;overflow-clip-margin:.12em}
+.hero h1 i{display:block;font-style:normal;animation:rise .9s var(--out) both}
+.hero h1 span+span i{animation-delay:.09s}
+@keyframes rise{from{transform:translateY(112%)}}
+.lede{position:relative;display:flex;align-items:center;gap:32px;margin:28px 0 48px}
+.lede p{max-width:30em;margin-right:auto}
+.lede .btn,.lede .link{flex:none}
+.window{border-radius:10px;overflow:hidden;background:#202226;box-shadow:0 0 0 1px #0c151b33,0 2px 6px #0c2a3a2e,0 48px 96px -24px #0c2a3a73}
+.hero .window{position:relative;aspect-ratio:1475/900;animation:up 1.1s .12s var(--out) both}
+@keyframes up{from{transform:translateY(90px)}}
+.hero .window>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero video{opacity:0;transition:opacity .25s}
+.playing video{opacity:1}
+
+.mem{height:440vh}
+.hold{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
+.mem canvas{position:absolute;inset:0;width:100%;height:100%}
+.field{position:absolute;left:39%;right:var(--m);top:88px;bottom:48px}
+.count{position:absolute;left:var(--m);top:88px;bottom:48px;width:31%;display:flex;flex-direction:column;justify-content:space-between}
+.count b{display:block;font-weight:500;font-size:min(12vw,24vh);line-height:.9;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin-left:-.05em}
+.count b small{font-size:.26em;letter-spacing:-.02em;margin-left:.25em;color:var(--snow-2)}
+.beats{display:grid;align-items:end}
+.beats>div{grid-area:1/1}
+.beats h2{font-size:min(3.5vw,6.4vh);line-height:1.08;margin-bottom:16px;margin-left:0;letter-spacing:-.03em}
+.beats p{color:var(--snow-2);max-width:26em}
+
+.start{padding:min(22vh,200px) var(--m) 192px;background:var(--ice)}
+.start h2{font-size:var(--display)}
+.start h2 span{color:var(--ink-2)}
+.ruler{display:block;width:100%;margin-top:min(12vh,112px);text-align:left;cursor:pointer}
+.bed{display:block;position:relative;height:88px;background:var(--ice-lo);border-radius:var(--r);overflow:hidden}
+.bed i{position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--k,1))}
+.bed i::before,.bed i::after{content:"";position:absolute;top:0;bottom:0}
+.bed i::before{left:14.75%;width:65.75%;background:#5d8ba1}
+.bed i::after{left:80.5%;right:0;background:var(--ink)}
+.bed em{position:absolute;inset:0;background:var(--ice-lo);transform:translateX(calc(var(--t,1)*100%))}
+.bed em::before{content:"";position:absolute;left:-3px;top:0;bottom:0;width:3px;background:var(--ink);opacity:var(--h,0)}
+.ticks{display:block;height:14px;margin-top:8px;background:repeating-linear-gradient(90deg,#14181c 0 1px,transparent 1px 2.5%) 0 0/100% 6px no-repeat,repeating-linear-gradient(90deg,#14181c 0 1px,transparent 1px 25%) 0 0/100% 14px no-repeat;border-right:1px solid var(--ink)}
+.marks{display:block;position:relative;height:56px;margin-top:8px;font-size:17px}
+.marks span{position:absolute;white-space:nowrap}
+.marks span b{font-weight:500}
+.marks .zero{left:0}
+.marks .drawn{left:80.5%}
+.foot{display:flex;justify-content:space-between;gap:16px 48px;flex-wrap:wrap;margin-top:32px}
+details{max-width:44em}
+summary{cursor:pointer;min-height:48px;display:inline-flex;align-items:center;list-style:none;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:5px}
+summary:hover{text-decoration-color:currentColor}
+summary::-webkit-details-marker{display:none}
+details p{padding:4px 0 12px;font-size:15px}
+
+.tour{height:520vh;background:var(--paper)}
+.tour .left{position:absolute;left:var(--m);top:88px;bottom:48px;width:33%;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.tour h2{font-size:min(4.2vw,8.4vh)}
+.keys{list-style:none;padding:0}
+.keys li{border-top:1px solid #14181c24}
+.keys button{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:min(56px,8vh);text-align:left;color:#14181cb0;transition:color .16s}
+.keys button:hover,.keys .on button{color:var(--ink)}
+.keys .on button{font-weight:500}
+kbd{font:400 13px/1 var(--mono);padding:7px 9px;border-radius:5px;background:#14181c12;white-space:nowrap;transition:background .2s,color .2s}
+.on kbd{background:var(--ink);color:var(--ice)}
+.keys li div{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--out)}
+.keys li.on div{grid-template-rows:1fr}
+.keys li p{overflow:hidden;min-height:0;font-size:15px;color:var(--ink-2);max-width:28em}
+.keys li p::after{content:"";display:block;height:16px}
+.cam{position:absolute;left:39%;right:0;top:88px;bottom:48px;border-radius:10px 0 0 10px;overflow:hidden;background:#202226;box-shadow:0 0 0 1px #14181c33,0 40px 80px -32px #14181c80}
+.shot{position:absolute;left:0;top:0;width:1475px;height:900px;transform-origin:0 0;will-change:transform}
+.shot img{position:absolute;inset:0;width:1475px;height:900px;max-width:none}
+.shot img+img{opacity:0}
+.spot{position:absolute;left:0;top:0;border-radius:6px;box-shadow:0 0 0 2px #9fdcf7,0 0 0 2000px #0d0f1299}
+
+.theme{height:max(100svh,640px);overflow:clip;touch-action:pan-y}
+.layer{position:absolute;inset:0;padding:min(14vh,128px) var(--m) 0;display:flex;flex-direction:column;overflow:hidden}
+.layer.l{background:#dfe5ea;clip-path:polygon(0 0,calc(var(--x) + var(--d)) 0,calc(var(--x) - var(--d)) 100%,0 100%)}
+.theme{background:#dfe5ea}
+.layer.d{top:1px;margin-top:-1px;clip-path:inset(1px 0 0);background:#101215;color:var(--snow)}
+.layer header{display:flex;align-items:end;justify-content:space-between;gap:24px 64px;margin-bottom:min(8vh,64px)}
+.layer header p{max-width:25em;opacity:.8}
+.layer h2{font-size:var(--display)}
+.layer img{width:100%;height:auto;border-radius:10px;box-shadow:0 0 0 1px #0000002e,0 40px 80px -32px #00000080}
+.grip{position:absolute;z-index:2;top:62%;left:var(--gx);width:56px;height:56px;margin:-28px;cursor:ew-resize;touch-action:none;--hex:var(--ice);--star:var(--ink);transition:scale .16s var(--quick)}
+.grip:hover{scale:1.08}.grip:active{scale:.96}
+.grip svg{width:100%;filter:drop-shadow(0 6px 14px #0007);pointer-events:none}
+.grip:focus-visible{outline-color:var(--ice);outline-offset:4px;border-radius:12px}
+
+.inside{padding:192px var(--m);display:grid;grid-template-columns:5fr 6fr;gap:64px}
+.inside header{position:sticky;top:112px;align-self:start}
+.inside h2 span{color:var(--snow-2)}
+.inside header p{margin-top:32px;max-width:27em;color:var(--snow-2)}
+.feat{list-style:none;padding:0}
+.feat li{padding:24px 0;border-top:1px solid #eef3f624}
+.feat li:last-child{border-bottom:1px solid #eef3f624}
+.feat b{display:block;font-weight:500;font-size:30px;line-height:1.2;letter-spacing:-.025em;margin-bottom:6px}
+.feat span{color:var(--snow-2)}
+
+.get{padding:192px var(--m) 40px;overflow:clip;background:var(--ice)}
+.get .bigmark{width:max(1100px,84vw);left:36vw;top:-60px}
+.get>*:not(.bigmark){position:relative}
+.get h2{font-size:var(--display)}
+.get .act{display:flex;align-items:center;gap:32px;margin-top:40px;flex-wrap:wrap}
+.files{list-style:none;padding:0;margin-top:112px;display:grid;grid-template-columns:repeat(4,1fr);gap:0 24px}
+.files li{border-top:1px solid #14181c59;padding-top:16px}
+.files b{display:block;font-weight:500}
+.files span{font-size:15px;color:var(--ink-2)}
+.get details{margin-top:48px}
+.end{display:flex;align-items:center;gap:32px;margin-top:96px;font-size:15px;flex-wrap:wrap}
+.end span{margin-right:auto}
+.end a{min-height:44px;display:inline-flex;align-items:center}
+.end a:hover{text-decoration:underline;text-underline-offset:5px}
+
+@media (max-width:1000px){
+  .nav{gap:24px}
+  .inside{grid-template-columns:1fr;gap:64px}
+  .inside header{position:static}
+  .files{grid-template-columns:1fr 1fr;gap:32px 24px}
+  .layer header{display:block}
+  .layer header p{margin-top:20px}
+}
+@media (max-height:480px){
+  .field,.count,.tour .left,.cam{top:76px;bottom:20px}
+  .beats p{font-size:15px;line-height:1.4}
+  .keys li:not(.on){display:none}
+  .count b{font-size:20vh}
+  .beats h2{font-size:22px;margin-bottom:8px}
+  .tour h2{font-size:26px}
+}
+@media (max-width:760px) and (min-height:481px){
+  :root{--m:20px;--display:clamp(42px,12.6vw,76px);--h2:clamp(38px,11vw,64px)}
+  .nav .opt{display:none}
+  .hero{padding-bottom:80px}
+  .hero h1{padding-top:24px;padding-right:0}
+  .hero .bigmark{width:900px;right:-420px;top:40px}
+  .lede{flex-direction:column;align-items:stretch;gap:0;margin:24px 0 32px}
+  .lede .btn{justify-content:center;margin-top:28px;flex:none}
+  .lede .link{order:2;margin-top:8px;justify-content:center}
+  .hero .window{width:680px;transition:width .4s var(--out)}
+  .hero .window.playing{width:100%}
+  .mem{height:360vh}
+  .count{width:auto;right:var(--m);top:76px;bottom:auto;display:block}
+  .count b{font-size:24vw}
+  .beats{margin-top:20px;align-items:start}
+  .beats h2{font-size:26px;margin-bottom:8px}
+  .beats p{font-size:15px}
+  .field{left:var(--m);top:350px;bottom:28px}
+  .start{padding:112px var(--m) 112px}
+  .bed{height:64px}
+  .marks{height:64px;font-size:15px}
+  .marks span b{display:block}
+  .marks .zero{display:none}
+  .marks .drawn{left:auto;right:0;text-align:right}
+  .tour{height:420vh}
+  .tour .left{right:var(--m);width:auto;top:80px;bottom:24px}
+  .tour h2{font-size:38px;max-width:8em}
+  .keys li:not(.on){display:none}
+  .keys li p{min-height:88px}
+  .cam{left:var(--m);top:236px;bottom:196px}
+  .layer{padding-top:96px}
+  .layer img{width:760px;max-width:none}
+  .inside{padding:112px var(--m);gap:48px}
+  .feat b{font-size:25px}
+  .get{padding-top:112px}
+  .get .btn{width:100%;justify-content:center}
+  .get .act{gap:8px 32px}
+  .files{grid-template-columns:1fr;gap:20px;margin-top:64px}
+  .end{margin-top:64px;gap:8px 24px}
+  .end span{width:100%}
+  .get .bigmark{left:10vw;width:860px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  .mem{height:100svh}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <path id="petal" d="M256 256A120.32 120.32 0 0 1 376.32 376.32A120.32 120.32 0 0 1 256 256Z"/>
+  <symbol id="mark" viewBox="25 52 462 408">
+    <path d="M453.08 256 354.54 426.68H157.46L58.92 256 157.46 85.32H354.54Z" style="fill:var(--hex,#14181c);stroke:var(--hex,#14181c)" stroke-width="66.56" stroke-linejoin="round"/>
+    <g style="fill:var(--star,#bfe0f0)"><use href="#petal"/><use href="#petal" transform="rotate(90 256 256)"/><use href="#petal" transform="rotate(180 256 256)"/><use href="#petal" transform="rotate(270 256 256)"/></g>
+  </symbol>
+</defs></svg>
+
+<a class="pill" href="https://github.com/joezhuo2/halo/releases/latest"><svg viewBox="0 0 462 408" aria-hidden="true"><use href="#mark"/></svg>Download Halo</a>
+
+<main>
+<section class="hero" data-pill="off">
+  <svg class="bigmark" viewBox="0 0 462 408" aria-hidden="true"><use href="#mark"/></svg>
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="#"><svg viewBox="0 0 462 408" aria-hidden="true"><use href="#mark"/></svg>Halo</a>
+    <a class="opt" href="#memory">Memory</a>
+    <a class="opt" href="#shortcuts">Shortcuts</a>
+    <a class="opt" href="#inside">Built in</a>
+    <a href="https://github.com/joezhuo2/halo">GitHub</a>
+  </nav>
+  <h1><span><i>Laid out like VS Code.</i></span> <span><i>A thirteenth of the memory.</i></span></h1>
+  <div class="lede">
+    <p>Halo is a native code editor written in Rust. No Electron, no web view, one executable for Windows, macOS or Linux.</p>
+    <button class="link" id="play" type="button">Play the 14-second tour</button>
+    <a class="btn" href="https://github.com/joezhuo2/halo/releases/latest">Download Halo</a>
+  </div>
+  <div class="window" id="win">
+    <img src="product/screenshot-editor.png" width="1475" height="900" fetchpriority="high" alt="Halo with a Rust project open: explorer on the left, main.rs in the editor, a PowerShell terminal below">
+    <video src="product/demo.mp4" muted playsinline preload="none" aria-label="Tour of Halo: split editor, command list, source control, AI panel, settings and the light theme"></video>
+  </div>
+</section>
+
+<section class="mem dark" id="memory" data-pill="ice">
+  <div class="hold">
+    <canvas aria-hidden="true"></canvas>
+    <div class="field"></div>
+    <div class="count">
+      <b aria-hidden="true"><span id="num">1,402</span><small>MB</small></b>
+      <div class="beats">
+        <div><h2>VS Code with a small folder open.</h2><p>One cell is one megabyte of private memory, summed over 15 processes with 39 extensions installed.</p></div>
+        <div><h2>The same folder in Halo.</h2><p>109 megabytes over 3 processes. With every extension off, VS Code still uses 1,234.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="start" id="startup" data-pill="ink">
+  <h2>The window is up in 59&nbsp;ms. <span>The editor is drawn in 322.</span></h2>
+  <button class="ruler" type="button" aria-label="Run the startup again at actual speed">
+    <span class="bed"><i></i><em></em></span>
+    <span class="ticks"></span>
+    <span class="marks"><span class="zero">Launch</span><span style="left:14.75%"><b>59&thinsp;ms</b> window</span><span class="drawn"><b>322&thinsp;ms</b> editor drawn</span></span>
+  </button>
+  <div class="foot">
+    <details>
+      <summary>How this was measured</summary>
+      <p>Startup: median of 5 or 6 runs of Halo v0.2.22 restoring a folder, two files and a terminal. Work settles at 847 ms. The first start after an install or update takes 1.5 to 1.9 s while Windows scans the new file.</p>
+      <p>Memory: private working set, the figure Task Manager shows, 20 s after start. Median of 5 runs, VS Code 1.147.0 against Halo v0.2.0, no files open. 1,401.8 MB against 108.6 MB, or 1,233.7 MB with extensions disabled.</p>
+      <p>Machine: Ryzen AI 9 HX 370, 31.1 GB RAM, Windows 11. The scripts are in the repository, so you can repeat it on yours.</p>
+    </details>
+    <button class="link" id="again" type="button">Run it again at actual speed</button>
+  </div>
+</section>
+
+<section class="tour" id="shortcuts" data-pill="ink">
+  <div class="hold">
+    <div class="left">
+      <h2>The default shortcuts follow VS Code.</h2>
+      <ul class="keys">
+        <li class="on"><button type="button">Go to file <kbd>Ctrl+P</kbd></button><div><p>One box for files, commands, text, symbols and lines. Type &gt; for commands, as you do now.</p></div></li>
+        <li><button type="button">Go to definition <kbd>F12</kbd></button><div><p>Completion, rename, diagnostics and formatting come from the language servers on your PATH.</p></div></li>
+        <li><button type="button">New terminal <kbd>Ctrl+Shift+`</kbd></button><div><p>PowerShell, Git Bash, WSL or any shell. Terminals come back after a restart with their history.</p></div></li>
+        <li><button type="button">Commit <kbd>Ctrl+Enter</kbd></button><div><p>Stage single hunks, rebase interactively, and follow every branch in the commit graph.</p></div></li>
+        <li><button type="button">Settings <kbd>Ctrl+,</kbd></button><div><p>Halo reads VS Code’s setting names, your .vscode/settings.json and your launch.json.</p></div></li>
+      </ul>
+    </div>
+    <div class="cam" role="img" aria-label="Halo screenshots, moving to the part of the window each shortcut opens">
+      <div class="shot">
+        <img src="product/screenshot-editor.png" alt="" loading="lazy">
+        <img src="product/screenshot-source-control.png" alt="" loading="lazy">
+        <img src="product/screenshot-settings.png" alt="" loading="lazy">
+        <div class="spot"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="theme" id="theme" data-pill="ice" style="--x:70%;--d:0px;--gx:70%">
+  <div class="layer d" data-overlap-ok>
+    <header><h2>Bring your theme.</h2><p>Halo imports VS Code color themes and file icon themes. Every color and every key can be changed in Settings.</p></header>
+    <img src="product/screenshot-editor.png" width="1475" height="900" loading="lazy" alt="Halo in its dark theme">
+  </div>
+  <div class="layer l" data-overlap-ok>
+    <header aria-hidden="true"><h2>Bring your theme.</h2><p>Halo imports VS Code color themes and file icon themes. Every color and every key can be changed in Settings.</p></header>
+    <img src="product/screenshot-light.png" width="1475" height="900" loading="lazy" alt="The same window in the light theme">
+  </div>
+  <div class="grip" role="slider" tabindex="0" aria-label="Light and dark theme divider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"><svg viewBox="0 0 462 408" aria-hidden="true"><use href="#mark"/></svg></div>
+</section>
+
+<section class="inside dark" id="inside" data-pill="ice">
+  <header>
+    <h2>Halo doesn’t run VS Code extensions. <span>This is what it has without them.</span></h2>
+    <p>Language servers and debug adapters are still yours to install. Halo runs the ones it finds on your PATH.</p>
+    <a class="link" href="https://github.com/joezhuo2/halo#features">See every feature and its limits</a>
+  </header>
+  <ul class="feat">
+    <li><b>Claude, Codex, Gemini and OpenCode</b><span>CLI sessions side by side. Keep or undo what an agent changed, file by file.</span></li>
+    <li><b>Debugger and test view</b><span>Any Debug Adapter Protocol adapter. Tests for cargo, pytest, go, Jest and Vitest.</span></li>
+    <li><b>Remote over SSH, WSL and dev containers</b><span>Nothing to install on the SSH host.</span></li>
+    <li><b>Pull requests and CI checks</b><span>Review on the lines, re-run a job, read its log. Uses the gh CLI.</span></li>
+    <li><b>Vim mode</b><span>Motions, text objects, visual modes, counts and :w.</span></li>
+    <li><b>Jupyter notebooks</b><span>Cells run in a plain Python process, with no Jupyter package needed.</span></li>
+    <li><b>Live Share</b><span>Up to 8 people, straight between Halo windows. No server, no account.</span></li>
+    <li><b>Docker, databases and HTTP requests</b><span>Containers and tables in the side bar, requests from .http files.</span></li>
+  </ul>
+</section>
+
+<section class="get" id="download" data-pill="off">
+  <svg class="bigmark" viewBox="0 0 462 408" aria-hidden="true"><use href="#mark"/></svg>
+  <h2>Open today’s project in Halo.</h2>
+  <div class="act">
+    <a class="btn" href="https://github.com/joezhuo2/halo/releases/latest">Download Halo</a>
+    <a class="link" href="https://github.com/joezhuo2/halo">Read the source, MIT licensed</a>
+  </div>
+  <ul class="files">
+    <li><b>Windows installer</b><span>Per user, no admin prompt</span></li>
+    <li><b>Windows portable</b><span>One .exe, nothing to install</span></li>
+    <li><b>macOS</b><span>.dmg for Apple silicon or Intel</span></li>
+    <li><b>Linux x64</b><span>.tar.gz, for X11 or Wayland</span></li>
+  </ul>
+  <details>
+    <summary>Expect a warning on first launch</summary>
+    <p>Halo is not code-signed on Windows or notarized on macOS. Builds come from a public release workflow, and every release lists the SHA-256 checksum of each file.</p>
+    <p>Windows: click More info, then Run anyway. macOS: click Done, then open System Settings, Privacy &amp; Security, and click Open Anyway.</p>
+  </details>
+  <footer class="end">
+    <span>Halo is open source under the MIT license.</span>
+    <a href="https://github.com/joezhuo2/halo">GitHub</a>
+    <a href="https://github.com/joezhuo2/halo/releases">Releases</a>
+    <a href="https://github.com/joezhuo2/halo/issues">Issues</a>
+  </footer>
+</section>
+</main>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (p, a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
+const mix = (a, b, t) => a + (b - a) * t;
+
+const win = $('#win'), video = $('video'), play = $('#play');
+const stopTour = () => { video.pause(); win.classList.remove('playing'); play.textContent = 'Play the 14-second tour'; };
+play.onclick = async () => {
+  if (win.classList.contains('playing')) return stopTour();
+  video.currentTime = 0;
+  play.textContent = 'Stop the tour';
+  try { await video.play(); } catch { return stopTour(); }
+  win.classList.add('playing');
+  const r = win.getBoundingClientRect(), over = r.bottom - innerHeight + 24;
+  if (over > 0) scrollBy({ top: Math.min(over, r.top - 24), behavior: still ? 'auto' : 'smooth' });
+};
+video.onended = stopTour;
+
+const mem = $('.mem'), canvas = $('canvas'), ctx = canvas.getContext('2d'), numEl = $('#num'), beats = $$('.beats>div'), count = $('.count');
+const TOTAL = 1402, KEEP = 109;
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const slots = [];
+for (let q = -6; q <= 6; q++) for (let r = -6; r <= 6; r++) {
+  const s = -q - r, ring = Math.max(Math.abs(q), Math.abs(r), Math.abs(s));
+  if (ring > 6) continue;
+  if (ring === 6 && (!q || !r || !s)) continue;
+  if (ring > 0 && ring < 4 && (q === 0 || s === 0)) continue;
+  slots.push([q + r / 2, r * .866]);
+}
+const cells = Array.from({ length: TOTAL }, () => ({ a: rnd(), b: rnd(), slot: null }));
+const order = cells.map((c, i) => i).sort((i, j) => cells[i].b - cells[j].b).slice(0, KEEP);
+order.forEach((i) => { cells[i].slot = 1; });
+
+const hexPath = (c, x, y, r) => { c.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; c.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } c.closePath(); };
+const sprite = (fill, edge) => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'); g.lineJoin = 'round'; g.lineWidth = 12; g.fillStyle = g.strokeStyle = fill;
+  hexPath(g, 64, 64, 54); g.fill(); g.stroke();
+  if (edge) { g.lineWidth = 5; g.strokeStyle = edge; g.beginPath(); g.moveTo(64 - 46, 64 - 27); g.lineTo(64, 64 - 53); g.lineTo(64 + 46, 64 - 27); g.stroke(); }
+  return c;
+};
+const greys = [sprite('#3b4149', '#59616b'), sprite('#444b54', '#646d78'), sprite('#343a41', '#505862')], iceCell = sprite('#bfe0f0', '#e2f3fb');
+
+let W, H, dpr, F, S, S2, cx, cy, vh, tops = {}, camW, camH;
+const measure = () => {
+  vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
+  W = canvas.clientWidth; H = canvas.clientHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  const f = $('.field'); F = { x: f.offsetLeft, y: f.offsetTop, w: f.offsetWidth, h: f.offsetHeight };
+  S = Math.sqrt(F.w * F.h / (TOTAL * .866));
+  let cols, rows;
+  for (;;) { cols = Math.floor(F.w / S - .5); rows = Math.ceil(TOTAL / cols); if ((rows - 1) * S * .866 + S * 1.16 <= F.h) break; S *= .995; }
+  const ox = F.x + F.w - (cols + .5) * S;
+  cells.forEach((c, i) => { const row = Math.floor(i / cols), col = i % cols; c.x = ox + (col + .5 + (row % 2) / 2) * S; c.y = F.y + S * .58 + row * S * .866; c.row = row / rows; });
+  S2 = Math.min(F.w / 13.2, F.h / 11.6); cx = F.x + F.w / 2; cy = F.y + F.h / 2;
+  const from = order.map((i) => cells[i]).sort((p, q) => Math.atan2(p.y - cy, p.x - cx) - Math.atan2(q.y - cy, q.x - cx));
+  const to = [...slots].sort((p, q) => Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0]));
+  from.forEach((c, i) => { c.slot = to[i]; });
+  for (const el of $$('section')) { const r = el.getBoundingClientRect(); tops[el.id || 'hero'] = { el, top: r.top + scrollY, h: r.height }; }
+  camW = $('.cam').clientWidth; camH = $('.cam').clientHeight;
+  const th = tops.theme; th.d = Math.min(th.h * .577, innerWidth * .5) / 2;
+  th.el.style.setProperty('--d', th.d + 'px');
+};
+
+let lastNum = '';
+const drawMem = (y) => {
+  const t = tops.memory, enter = clamp((y + vh - t.top) / vh);
+  if (enter <= 0 || y > t.top + t.h) return;
+  const p = still ? .75 : clamp((y - t.top) / (t.h - vh));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const grow = 1.09, d1 = S * grow;
+  let left = 0;
+  for (const c of cells) {
+    if (c.slot) continue;
+    const start = .2 + (1 - c.row) * .15 + c.a * .1, f = clamp((p - start) / .13);
+    if (f < .12) left++;
+    if (f >= 1) continue;
+    const show = still ? 1 : seg(enter, c.row * .55 + c.a * .12, c.row * .55 + c.a * .12 + .28);
+    if (!show) continue;
+    const dd = d1 * (.4 + .6 * show);
+    ctx.globalAlpha = show;
+    ctx.drawImage(greys[Math.floor(c.b * 3)], c.x - dd / 2 + (c.b - .5) * 60 * f, c.y - dd / 2 + f * f * (H * 1.15), dd, dd);
+  }
+  for (const c of cells) {
+    if (!c.slot) continue;
+    const show = still ? 1 : seg(enter, c.row * .55 + c.a * .12, c.row * .55 + c.a * .12 + .28), lit = seg(p, .05 + c.a * .08, .12 + c.a * .08);
+    const m = seg(p, .36 + c.a * .1, .58 + c.a * .1), g = seg(p, .4 + c.a * .08, .64 + c.a * .06);
+    const x = mix(c.x, cx + c.slot[0] * S2, m), yy = mix(c.y, cy + c.slot[1] * S2, m) - Math.sin(m * Math.PI) * 40 * c.b;
+    const dd = mix(S, S2, g) * grow * (.4 + .6 * show);
+    if (lit < 1) { ctx.globalAlpha = show; ctx.drawImage(greys[Math.floor(c.b * 3)], x - dd / 2, yy - dd / 2, dd, dd); }
+    ctx.globalAlpha = lit * show; ctx.drawImage(iceCell, x - dd / 2, yy - dd / 2, dd, dd);
+  }
+  ctx.globalAlpha = 1;
+  const flood = still ? 0 : clamp((p - .82) / .15);
+  if (flood > 0) { ctx.fillStyle = '#bfe0f0'; hexPath(ctx, cx, cy, S2 * .5 + flood ** 2.4 * Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) * 1.2); ctx.fill(); }
+  const n = (left + KEEP).toLocaleString('en-US');
+  if (n !== lastNum) numEl.textContent = lastNum = n;
+  const swap = seg(p, .27, .32), back = seg(p, .31, .38);
+  beats[0].style.opacity = 1 - swap; beats[1].style.opacity = back;
+  beats[0].style.transform = `translateY(${-16 * swap}px)`; beats[1].style.transform = `translateY(${16 * (1 - back)}px)`;
+  const bye = 1 - seg(p, .79, .84);
+  count.style.opacity = bye; count.style.visibility = bye ? '' : 'hidden';
+  t.flooded = p > .92;
+};
+
+const stops = [
+  { spot: [571, 8, 417, 30], fit: [500, 0, 560, 260], img: 0 },
+  { spot: [384, 88, 993, 483], fit: [384, 60, 780, 520], img: 0 },
+  { spot: [384, 573, 1090, 298], fit: [384, 560, 600, 340], img: 0 },
+  { spot: [58, 48, 324, 823], fit: [0, 0, 420, 900], near: [40, 540, 400, 340], img: 1 },
+  { spot: [140, 53, 1196, 796], fit: [140, 40, 760, 560], img: 2 },
+];
+const shot = $('.shot'), spot = $('.spot'), shots = $$('.shot img'), rows = $$('.keys li');
+const view = ({ fit, near }) => {
+  const [x, y, w, h] = camW < 500 && near || fit;
+  const s = clamp(Math.min(camW / w, camH / h), Math.max(camW / 1475, camH / 900), 1.1);
+  return [clamp(x + w / 2, camW / 2 / s, 1475 - camW / 2 / s), clamp(y + h / 2, camH / 2 / s, 900 - camH / 2 / s), s];
+};
+let active = 0;
+const drawTour = (y) => {
+  const t = tops.shortcuts;
+  if (y + vh < t.top || y > t.top + t.h) return;
+  const q = clamp((y - t.top) / (t.h - vh)) * 5 - .5, i = clamp(Math.floor(q), 0, 3), f = clamp(q - i);
+  const a = stops[i], b = stops[i + 1], m = still ? +(f > .5) : seg(f, .22, .72), l = still ? m : seg(f, .34, .84), k = still ? m : seg(f, .42, .56);
+  const va = view(a), vb = view(b), s = mix(va[2], vb[2], m) * (1 - .06 * Math.sin(m * Math.PI));
+  const sc = Math.max(s, camW / 1475, camH / 900);
+  const px = clamp(mix(va[0], vb[0], m), camW / 2 / sc, 1475 - camW / 2 / sc), py = clamp(mix(va[1], vb[1], m), camH / 2 / sc, 900 - camH / 2 / sc);
+  shot.style.transform = `translate3d(${camW / 2 - px * sc}px,${camH / 2 - py * sc}px,0) scale(${sc})`;
+  const r = a.spot.map((v, n) => mix(v, b.spot[n], l));
+  spot.style.transform = `translate(${r[0]}px,${r[1]}px)`; spot.style.width = r[2] + 'px'; spot.style.height = r[3] + 'px';
+  for (const n of [1, 2]) shots[n].style.opacity = a.img === n && b.img === n ? 1 : b.img === n ? k : a.img === n ? (b.img > n ? 1 : 1 - k) : 0;
+  const now = f > .5 ? i + 1 : i;
+  if (now !== active) { rows[active].classList.remove('on'); rows[active = now].classList.add('on'); }
+};
+rows.forEach((li, i) => { $('button', li).onclick = () => { const t = tops.shortcuts; scrollTo({ top: t.top + (t.h - vh) * (i + .5) / 5, behavior: still ? 'auto' : 'smooth' }); }; });
+
+const theme = $('.theme'), grip = $('.grip');
+let held = false, tx = .7;
+const setTheme = (x) => {
+  const t = tops.theme; tx = x;
+  const px = x * innerWidth;
+  theme.style.setProperty('--x', px + 'px');
+  theme.style.setProperty('--gx', px - t.d * .24 + 'px');
+  grip.setAttribute('aria-valuenow', Math.round(x * 100));
+};
+const drawTheme = (y) => {
+  const t = tops.theme;
+  if (held || y + vh < t.top || y > t.top + t.h) return;
+  setTheme(still ? .55 : mix(1.15, .56, seg(y, t.top - vh * .8, t.top + vh * .05)));
+};
+const drag = (e) => setTheme(clamp((e.clientX + tops.theme.d * .24) / innerWidth, .08, .92));
+grip.onpointerdown = (e) => {
+  e.preventDefault(); held = true; grip.focus({ preventScroll: true, focusVisible: false });
+  const end = () => { removeEventListener('pointermove', drag); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); };
+  addEventListener('pointermove', drag); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+};
+grip.ondragstart = (e) => e.preventDefault();
+grip.onkeydown = (e) => { const d = { ArrowLeft: -.04, ArrowDown: -.04, ArrowRight: .04, ArrowUp: .04 }[e.key]; if (d) { e.preventDefault(); held = true; setTheme(clamp(tx + d, .08, .92)); } };
+
+const pill = $('.pill');
+const drawPill = (y) => {
+  let mode = 'off';
+  for (const k in tops) { const t = tops[k]; if (y + 42 >= t.top) mode = t.flooded && k === 'memory' ? 'ink' : t.el.dataset.pill; }
+  if (y + vh * .75 > tops.download.top) mode = 'off';
+  pill.classList.toggle('on', mode !== 'off');
+  if (mode !== 'off') pill.classList.toggle('ice', mode === 'ice');
+};
+
+const bed = $('.bed');
+let runId = 0;
+const run = () => {
+  if (still) return;
+  const id = ++runId, from = performance.now();
+  bed.style.setProperty('--h', 1);
+  const step = () => {
+    if (id !== runId) return;
+    const t = clamp((performance.now() - from) / 400);
+    bed.style.setProperty('--t', t);
+    if (t < 1) requestAnimationFrame(step); else bed.style.setProperty('--h', 0);
+  };
+  step();
+};
+$('.ruler').onclick = $('#again').onclick = run;
+if (!still) {
+  bed.style.setProperty('--t', 0);
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); setTimeout(run, 250); } }, { threshold: .9 }).observe(bed);
+}
+
+let pos = scrollY, last = 0, ticking = false;
+const paint = () => { drawMem(pos); drawTour(pos); drawTheme(pos); drawPill(scrollY); };
+const frame = (now) => {
+  const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+  pos = still ? scrollY : pos + (scrollY - pos) * (1 - Math.exp(-dt * 11));
+  if (Math.abs(scrollY - pos) < .3) pos = scrollY;
+  paint();
+  if (pos !== scrollY) requestAnimationFrame(frame); else ticking = false;
+};
+const wake = () => { if (!ticking) { ticking = true; last = performance.now(); requestAnimationFrame(frame); } };
+const relayout = () => { measure(); if (held) setTheme(tx); wake(); paint(); };
+addEventListener('scroll', wake, { passive: true });
+addEventListener('resize', relayout);
+$$('details').forEach((d) => d.addEventListener('toggle', relayout));
+document.fonts?.ready.then(relayout);
+addEventListener('load', relayout);
+relayout();
+</script>
+</body>
+</html>

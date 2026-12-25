@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nova: see which agent needs you</title>
+<meta name="description" content="Nova is a native app for managing AI coding agents from Claude, Codex, Gemini and other providers in one window.">
+<meta name="theme-color" content="#e3ecf5">
+<meta property="og:title" content="Nova: see which agent needs you">
+<meta property="og:image" content="product/view-orbit-near.webp">
+<link rel="icon" href="product/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@135,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@property --r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+:root {
+  --sky: #e3ecf5; --ink: 16 26 38; --fill: #ff7a1a; --on-fill: #1c0b00; --edge: 255 232 208; --ring: 168 72 0;
+  --m: 40px; --radius: 6px;
+  --text: 'Instrument Sans', system-ui, sans-serif;
+  --wide: 'Anybody', 'Arial Black', sans-serif;
+  --out: cubic-bezier(.22,1,.36,1);
+}
+* { box-sizing: border-box; }
+html { background: var(--sky); color: rgb(var(--ink)); -webkit-text-size-adjust: 100%; scrollbar-color: rgb(var(--ink)/.35) transparent; }
+body { margin: 0; font: 400 17px/1.5 var(--text); overflow-x: clip; }
+::selection { background: var(--fill); color: var(--on-fill); }
+h1, h2, p, ul, figure { margin: 0; padding: 0; }
+ul { list-style: none; }
+img, video { display: block; }
+a { color: inherit; }
+[tabindex="-1"]:focus { outline: 0; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+h1, h2, .big { font-family: var(--wide); font-stretch: 135%; font-weight: 600; letter-spacing: -.03em; text-wrap: balance; }
+h1 { font-size: clamp(40px, min(7.2vw, 12vh), 124px); line-height: 1; }
+h2 { font-size: clamp(32px, min(4.3vw, 7.6vh), 72px); line-height: 1.06; }
+h2 span, .names span { color: rgb(var(--ink)/.6); }
+.lead { font-size: 19px; color: rgb(var(--ink)/.78); max-width: 32em; text-wrap: pretty; }
+.small { font: 500 13px/1.5 var(--text); color: rgb(var(--ink)/.72); }
+.wrap { padding: 0 var(--m); max-width: 1680px; margin: 0 auto; }
+
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 48px; padding: 0 22px; border: 0; border-radius: var(--radius); font: 600 15px/1 var(--text); letter-spacing: -.005em; white-space: nowrap; text-decoration: none; cursor: pointer; isolation: isolate; color: inherit; background: none; transition: transform .18s cubic-bezier(.2,.7,.2,1), box-shadow .25s; }
+.btn svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.btn:active { transform: translateY(1px) scale(.98); }
+a:focus-visible, button:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 3px; border-radius: var(--radius); }
+.main { color: var(--on-fill); background: linear-gradient(rgb(255 255 255/.2), rgb(255 255 255/0) 55%, rgb(0 0 0/.07)), var(--fill); box-shadow: 0 0 0 1px rgb(var(--ring)/.5), inset 0 1px 0 rgb(var(--edge)/.75), 0 1px 2px rgb(var(--ink)/.2), 0 12px 24px -12px rgb(210 90 0/.7); }
+.main:active { box-shadow: 0 0 0 1px rgb(var(--ring)/.7), inset 0 2px 4px rgb(0 0 0/.22); }
+.main small { font: 500 13px/1 var(--text); padding-left: 12px; border-left: 1px solid rgb(28 11 0/.3); }
+.main::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 0; transition: opacity .3s; background: radial-gradient(110px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255/.45), transparent 72%); }
+.btn .strings { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 12px; z-index: -1; stroke-width: 1.25; overflow: visible; }
+.strings path { vector-effect: non-scaling-stroke; transition: d .5s var(--out); }
+.strings path:nth-child(1) { d: path('M0 6 C30 6 70 6 100 6'); }
+.strings path:nth-child(2) { d: path('M0 6 C30 6 70 6 100 6'); transition-delay: .03s; }
+.strings path:nth-child(3) { d: path('M0 6 C30 6 70 6 100 6'); transition-delay: .06s; stroke: #d95700; }
+.quiet { padding: 0 2px; }
+@media (hover: hover) {
+  .main:hover::after { opacity: 1; transition-duration: .12s; }
+  .main:hover { box-shadow: 0 0 0 1px rgb(var(--ring)/.6), inset 0 1px 0 rgb(var(--edge)/.95), 0 1px 2px rgb(var(--ink)/.2), 0 18px 32px -12px rgb(210 90 0/.8); }
+  .btn:hover .go { animation: go .45s var(--out); }
+  .quiet:hover .strings path:nth-child(1) { d: path('M0 6 C30 0 70 10 100 6'); }
+  .quiet:hover .strings path:nth-child(2) { d: path('M0 6 C30 10 70 1 100 6'); }
+  .quiet:hover .strings path:nth-child(3) { d: path('M0 6 C40 14 60 -2 100 6'); }
+}
+.quiet:active .strings path, .quiet:focus-visible .strings path:nth-child(3) { d: path('M0 6 C40 14 60 -2 100 6'); }
+@keyframes go { 45% { transform: translateY(3px); } }
+.btn:has(> [data-face]) { overflow: clip; }
+.btn > [data-face] { position: absolute; display: inline-flex; align-items: center; gap: inherit; opacity: 0; visibility: hidden; scale: .8; filter: blur(4px); transition: opacity .2s, visibility .2s, filter .2s, scale .38s var(--out); }
+.btn:not([data-state]) > [data-face=rest], .btn[data-state=rest] > [data-face=rest], .btn[data-state=done] > [data-face=done] { position: static; opacity: 1; visibility: visible; scale: 1; filter: none; }
+.draw { stroke-dasharray: 1; stroke-dashoffset: 1; stroke-width: 1.2; }
+.btn[data-state=done] .draw { stroke-dashoffset: 0; transition: stroke-dashoffset .45s .1s var(--out); }
+.btn[data-state=done] .draw:nth-child(2) { transition-delay: .17s; }
+.btn[data-state=done] .draw:nth-child(3) { transition-delay: .24s; }
+
+.nav { position: fixed; z-index: 10; inset: 0 0 auto; height: 68px; padding: 0 var(--m); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; transition: transform .4s var(--out), visibility .4s; }
+.nav::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--sky); border-bottom: 1px solid rgb(var(--ink)/.14); opacity: 0; transition: opacity .25s; }
+.nav.moved::before { opacity: 1; }
+.nav.away { transform: translateY(-100%); visibility: hidden; }
+.brand { display: inline-flex; align-items: center; gap: 9px; justify-self: start; min-height: 44px; font: 600 20px/1 var(--wide); font-stretch: 135%; letter-spacing: -.02em; text-decoration: none; }
+.brand img { width: 26px; height: 26px; }
+.links { position: relative; display: flex; }
+.links a { padding: 0 16px; font: 500 15px/44px var(--text); color: rgb(var(--ink)/.74); text-decoration: none; transition: color .18s; }
+.links a:hover, .links a[aria-current] { color: rgb(var(--ink)); }
+.links i, .modes i { position: absolute; top: 0; left: 0; pointer-events: none; opacity: 0; transition: transform .38s var(--out), width .38s var(--out), opacity .18s; }
+.links i::after, .modes i::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 5px; height: 5px; background: linear-gradient(rgb(var(--ink)) 0 1px, transparent 1px 2px, #d95700 2px 3px, transparent 3px 4px, rgb(var(--ink)) 4px 5px); }
+.nav .btn { justify-self: end; height: 40px; padding: 0 16px; font-size: 14px; }
+
+.shot { position: relative; overflow: hidden; border-radius: 14px; background: #050507; }
+.shot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(var(--ink)/.3); pointer-events: none; }
+.crop img { position: absolute; height: auto; width: calc(1920 / var(--w) * 100%); max-width: none; left: calc(var(--x) / var(--w) * -100%); top: calc(var(--y) / var(--h) * -100%); }
+.crop { aspect-ratio: var(--w) / var(--h); }
+
+.hero { position: relative; height: 320vh; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+.claim { position: absolute; left: 50%; top: calc(50% + 28px); translate: -50% -50%; width: max-content; text-align: center; z-index: 1; }
+.claim h1 span { display: block; overflow: clip; overflow-clip-margin: .04em; padding-bottom: .14em; margin-bottom: -.14em; }
+.claim h1 b { display: block; font-weight: inherit; }
+.claim .lead { margin: 20px auto 0; max-width: 25em; }
+.cta { display: flex; justify-content: center; align-items: center; gap: 28px; margin-top: 28px; }
+.intro .claim h1 b { transform: translateY(115%); }
+.ready .claim h1 b { animation: rise 1s var(--out) backwards; }
+.ready .claim h1 span:nth-child(2) b { animation-delay: .07s; }
+.ready .claim h1 span:nth-child(3) b { animation-delay: .14s; }
+.ready .claim .lead, .ready .cta { animation: settle .8s .35s var(--out) backwards; }
+.intro .claim .lead, .intro .cta { opacity: 0; }
+@keyframes rise { from { transform: translateY(115%); } }
+@keyframes settle { from { opacity: 0; filter: blur(8px); transform: translateY(12px); } }
+.left, .right { position: absolute; will-change: transform; }
+.left > img { transform-origin: 0 0; }
+.left { background: #1e1e1c; }
+.left > img, .right .zoom { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+.right .zoom img, .right .zoom video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.right video { opacity: 0; transition: opacity .8s; }
+.right video.on { opacity: 1; }
+.land h2 { position: absolute; left: var(--m); right: var(--m); top: 84px; text-align: center; overflow: clip; padding-bottom: .14em; font-size: clamp(32px, min(4vw, 7vh), 64px); }
+.land h2 b { display: block; font-weight: inherit; }
+.land .note { position: absolute; left: 50%; translate: -50%; bottom: max(24px, 3.4vh); display: flex; justify-content: space-between; align-items: center; gap: 32px; width: var(--shot, 1000px); }
+.land .note p { color: rgb(var(--ink)/.76); max-width: 46em; font-size: 17px; }
+.land strong { font-weight: 600; color: rgb(var(--ink)); }
+.land .btn { flex: none; min-width: 84px; }
+.stop { position: absolute; width: 1px; height: 1px; }
+
+.allow { position: relative; padding: 200px 0 0; min-height: 960px; }
+.allow .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; padding-right: 0; max-width: none; }
+.allow .lead, .pull .lead, .rest .lead { margin-top: 24px; }
+.allow .shot { border-radius: 14px 0 0 14px; }
+
+.cost { position: relative; height: 380vh; }
+.cost .top { position: absolute; inset: 0 0 auto; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; padding-top: max(40px, 9vh); }
+.modes { position: relative; display: flex; width: max-content; margin: 24px 0 0 -16px; }
+.modes a { padding: 0 16px; font: 600 15px/48px var(--text); color: rgb(var(--ink)/.7); text-decoration: none; transition: color .18s; }
+.modes a:hover, .modes a[aria-current] { color: rgb(var(--ink)); }
+.read { font-variant-numeric: tabular-nums; }
+.read .big { font-size: clamp(64px, min(10vw, 18vh), 168px); line-height: .9; display: block; margin-left: -.04em; }
+.read .say { display: grid; margin-top: 20px; }
+.read .say p { grid-area: 1/1; opacity: 0; filter: blur(4px); visibility: hidden; transition: opacity .2s, filter .2s, visibility .2s; max-width: 25em; font-size: 19px; color: rgb(var(--ink)/.78); }
+.read .say p.on { opacity: 1; filter: none; visibility: visible; transition: opacity .35s .1s, filter .35s .1s, visibility .1s; }
+.cost .key { position: absolute; left: var(--m); right: var(--m); bottom: 20px; display: flex; justify-content: space-between; gap: 32px; }
+
+.names { padding: 200px var(--m) 220px; }
+.names .big { font-size: clamp(32px, min(5.4vw, 9vh), 96px); line-height: 1.08; text-wrap: pretty; }
+.names .lead { margin-top: 32px; }
+
+.plain { position: relative; padding: 200px 0 0; text-align: center; }
+.plain .lead { margin: 20px auto 24px; text-wrap: balance; }
+.plain .shot { width: min(1180px, 100% - 2 * var(--m)); aspect-ratio: 16/10; margin: 32px auto 0; background: #f0eee6; }
+.plain .shot img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.plain .dark { --r: 0px; mask-image: radial-gradient(circle at var(--cx, 50%) var(--cy, 0%), #000 calc(var(--r) - 60px), transparent var(--r)); transition: --r .6s cubic-bezier(.33,.6,.3,1); }
+.plain .btn { min-width: 118px; }
+.swap { display: grid; justify-items: center; }
+.swap span { grid-area: 1/1; transition: opacity .2s, filter .2s, translate .3s var(--out); }
+[aria-pressed=false] .swap span + span, [aria-pressed=true] .swap span:first-child { opacity: 0; filter: blur(4px); translate: 0 6px; }
+
+.pull { position: relative; padding: 220px 0 0; }
+.pull .wrap { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 96px; }
+.facts { margin-top: 40px; max-width: 620px; }
+.facts li { display: grid; grid-template-columns: 11em 1fr; gap: 24px; padding: 18px 0; border-top: 1px solid rgb(var(--ink)/.18); color: rgb(var(--ink)/.76); }
+.facts b { font-weight: 600; color: rgb(var(--ink)); }
+.pull .small { margin-top: 12px; }
+
+.rest { position: relative; padding: 240px 0 0; }
+.rest .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 80px; padding-right: 0; max-width: none; align-items: start; }
+.rest .shot { border-radius: 14px 0 0 14px; }
+.rest .facts li { padding: 13px 0; }
+.rest .btn { margin-top: 20px; }
+
+.end { position: relative; height: 200vh; margin-top: 180px; }
+.end .words { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -62%; text-align: center; padding: 0 var(--m); }
+.end h2 { font-size: clamp(40px, min(6.4vw, 13vh), 120px); line-height: 1; overflow: clip; padding-bottom: .16em; }
+.end h2 b { display: block; font-weight: inherit; }
+.end .btn { height: 60px; padding: 0 28px; font-size: 17px; margin: 64px 0 60px; }
+.end .words p { margin: 0 auto; max-width: 27em; color: rgb(var(--ink)/.8); }
+footer { display: flex; justify-content: space-between; align-items: center; gap: 16px 48px; padding: 28px var(--m) 36px; }
+footer p { max-width: 52em; }
+footer nav { display: flex; gap: 28px; flex: none; }
+footer a { font-weight: 600; color: rgb(var(--ink)); text-underline-offset: 4px; text-decoration-color: rgb(var(--ink)/.4); padding: 12px 0; transition: text-decoration-color .2s; }
+footer a:hover { text-decoration-color: #d95700; }
+
+.flat .hero { height: auto; }
+.flat .hero .stage { position: relative; height: auto; overflow: clip; padding-bottom: 24px; }
+.flat .claim { position: relative; left: 0; top: 0; translate: none; width: auto; padding: 44px var(--m) 60px; }
+.flat .left, .flat .right { position: relative; transform: none !important; }
+.flat .left { width: 78%; aspect-ratio: 16/10; margin: 84px 0 0 -14%; }
+.flat .right { width: calc(100% - 2 * var(--m)); aspect-ratio: 16/9; margin: 24px auto 0; }
+.flat .right .zoom, .flat .left > img { transform: none !important; }
+.flat .land h2 { position: static; margin: 72px var(--m) 0; }
+.flat .land h2 b { transform: none !important; }
+.flat .land .note { position: static; translate: none; width: auto; margin: 24px var(--m) 0; opacity: 1 !important; }
+.flat .stage { display: flex; flex-direction: column; }
+.flat .right { order: 3; } .flat .land { order: 2; }
+.flat .land .btn { min-width: 0; }
+.calm .cost, .calm .end { height: auto; }
+.calm .cost .stage, .calm .end .stage { position: relative; }
+.calm .claim { order: -1; padding-top: 120px; }
+.calm .left { margin-top: 0; }
+@media (min-width: 721px) { .calm .left { width: 56%; margin-left: -4%; } }
+@media (max-width: 1180px) { .pull .facts li { grid-template-columns: 1fr; gap: 2px; } }
+
+@media (max-width: 1000px) {
+  .links { display: none; }
+  .nav { grid-template-columns: 1fr auto; }
+  .allow .wrap, .rest .wrap { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .allow .shot, .rest .shot { margin-left: 8%; }
+  .pull .wrap { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; }
+  .facts li { grid-template-columns: 1fr; gap: 2px; }
+  .allow { min-height: 0; padding-bottom: 180px; }
+  .rest .wrap > div, .allow .wrap > div { padding-right: var(--m); }
+}
+@media (max-width: 720px) {
+  :root { --m: 20px; }
+  .btn { height: 52px; }
+  .nav .btn { height: 44px; }
+  .cta { flex-direction: column; gap: 8px; }
+  .allow, .names, .plain, .pull, .rest { padding-top: 120px; }
+  .names { padding-bottom: 120px; }
+  .land .note { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .cost { height: 300vh; }
+  .cost .top { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 28px; }
+  .modes { margin-top: 8px; }
+  .read .say { margin-top: 12px; }
+  .read .big { font-size: 64px; }
+  .cost .key { flex-direction: column; gap: 2px; bottom: 16px; }
+  .plain .shot { width: 100%; border-radius: 0; aspect-ratio: 4/5; }
+  .plain .shot img { width: auto; max-width: none; left: 0; right: auto; }
+  .allow .shot { --x: 806 !important; --y: 490 !important; --w: 770 !important; --h: 450 !important; margin-left: var(--m); }
+  .rest .shot { --w: 780 !important; --h: 700 !important; }
+  .flat .left { width: 80%; aspect-ratio: 4/3; margin-left: -14px; }
+  .flat .left > img { width: 215%; height: auto; max-width: none; }
+  .pull .wrap { grid-template-columns: minmax(0, 1fr); gap: 64px; }
+  .pull .words { order: -1; }
+  .pull .shot { width: 88%; }
+  .end { margin-top: 120px; height: 190vh; }
+  footer { flex-direction: column; align-items: flex-start; }
+}
+@media (max-height: 700px) and (min-width: 721px) {
+  .cost .top { padding-top: 24px; }
+  .modes { margin-top: 8px; }
+  .read .say { margin-top: 10px; }
+  .cost .key { bottom: 10px; }
+  .claim .lead { margin-top: 12px; } .cta { margin-top: 16px; }
+  .land h2 { top: 72px; }
+}
+@media (max-height: 520px) {
+  .cost h2 { font-size: 28px; }
+  .read .big { font-size: 56px; }
+  .end h2 { font-size: 44px; }
+  .end .btn { height: 48px; margin: 16px 0 24px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; } }
+</style>
+</head>
+<body id="top">
+<canvas id="sky" aria-hidden="true"></canvas>
+<script>document.documentElement.classList.add('intro')</script>
+
+<header class="nav">
+  <a class="brand" href="#top"><img src="product/icon.png" alt="">Nova</a>
+  <nav class="links" aria-label="Sections"><a href="#strands">Strands</a><a href="#eco">Cost</a><a href="#console">Console</a><a href="#pulls">Pull requests</a><i></i></nav>
+  <a class="btn quiet" href="#get">Get Nova<svg class="strings" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path/><path/><path/></svg></a>
+</header>
+
+<main>
+<section class="hero">
+  <div class="stage">
+    <figure class="shot left"><img src="product/view-console-dark.webp" alt="Nova's Console layout with a chat about rate limiting" width="1920" height="1200"></figure>
+    <div class="claim">
+      <h1 aria-label="See which agent needs you"><span aria-hidden="true"><b>See which</b></span><span aria-hidden="true"><b>agent</b></span><span aria-hidden="true"><b>needs you</b></span></h1>
+      <p class="lead">Nova runs your Claude, Codex and Gemini coding agents in one native window.</p>
+      <div class="cta">
+        <a class="btn main" data-act href="https://github.com/joezhuo2/nova/releases/latest">
+          <span data-face="rest"><svg viewBox="0 0 16 16"><path class="go" d="M8 2v8M4.8 7 8 10.2 11.2 7"/><path d="M2.5 13.5h11"/></svg>Download<small>Windows, macOS, Linux</small></span>
+          <span data-face="done"><svg viewBox="0 0 16 16"><path class="draw" pathLength="1" d="m2 6.5 4 4L14 2"/><path class="draw" pathLength="1" d="m2 9 4 4L14 4.5"/><path class="draw" pathLength="1" d="m2 11.5 4 4L14 7"/></svg>Opening GitHub</span>
+        </a>
+        <a class="btn quiet" href="https://github.com/joezhuo2/nova">View source<svg class="strings" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path/><path/><path/></svg></a>
+      </div>
+    </div>
+    <figure class="shot right"><div class="zoom"><img src="product/view-orbit.webp" alt="Nova's Orbit scene: agents as strands of light around a bright nucleus" width="1920" height="1200"><video muted loop playsinline preload="metadata" src="product/demo.mp4" aria-label="Recording of Nova: zooming in on the strands, opening a chat and answering a permission request"></video></div></figure>
+    <div class="land">
+      <h2><b>One strand per agent</b></h2>
+      <div class="note"><p><strong>Colour is the model, length is the context used.</strong> A tip glowing amber is an agent waiting for you.</p><button class="btn quiet" id="play" type="button" aria-pressed="false"><span class="swap"><span>Pause</span><span>Play</span></span><svg class="strings" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path/><path/><path/></svg></button></div>
+    </div>
+  </div>
+  <i class="stop" id="strands" data-at=".93"></i>
+</section>
+
+<section class="allow" data-sky="#e3ecf5">
+  <div class="wrap">
+    <div><h2>Answer it from the strand</h2>
+    <p class="lead">Point at the amber tip, read the command, allow or deny. On Windows the notification has the same two buttons, even while Nova sits in the tray.</p></div>
+    <figure class="shot crop" style="--x:540;--y:350;--w:1060;--h:600"><img src="product/card.webp" alt="A strand's card asking to run the test suite, with Allow and Deny buttons" loading="lazy" width="1920" height="1200"></figure>
+  </div>
+</section>
+
+<section class="cost" data-sky="#e3ecf5">
+  <div class="stage">
+    <div class="top wrap">
+      <div><h2>Eco drops a third of the cost. <span>Feather, over half.</span></h2>
+      <nav class="modes" aria-label="Modes"><a href="#no-mode" aria-current="true">No mode</a><a href="#eco">Eco</a><a href="#feather">Feather</a><i></i></nav></div>
+      <div class="read"><span class="big" id="less">0%</span>
+        <div class="say"><p class="on">Nova as it comes. Quality in the tests: 97.3%.</p><p>And 42% less time. Quality stayed level: 98.1%, against 97.3% with no mode.</p><p>And 64% less time. Quality came out 1 point lower, so keep it for small, clear tasks.</p></div></div>
+    </div>
+    <div class="key small"><span>100 filaments, one for each percent of a task’s cost</span><span>Nine coding tasks, 63 runs each way per mode, on Claude models</span></div>
+  </div>
+  <i class="stop" id="no-mode" data-at="0"></i><i class="stop" id="eco" data-at=".46"></i><i class="stop" id="feather" data-at=".92"></i>
+</section>
+
+<section class="names" data-sky="#cddff0">
+  <p class="big">Claude, Codex, Gemini, Copilot, Grok, Qwen, Kiro, opencode, Antigravity. <span>Or a model on your own machine.</span></p>
+  <p class="lead">Each runs through its own CLI and sign-in. Local models come from Ollama or your own server.</p>
+</section>
+
+<section class="plain" id="console" data-sky="#edf1f3">
+  <div class="wrap"><h2>Or a plain window</h2>
+  <p class="lead">Console has the same features without the scene. Alt+Shift+O switches live.</p>
+  <button class="btn quiet" id="theme" type="button" aria-pressed="false"><span class="swap"><span>Show it dark</span><span>Show it light</span></span><svg class="strings" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path/><path/><path/></svg></button></div>
+  <figure class="shot"><img src="product/view-console-light.webp" alt="Console in its light theme: session list on the left, a chat on the right" loading="lazy" width="1920" height="1200"><img class="dark" src="product/view-console-dark.webp" alt="" loading="lazy" width="1920" height="1200"></figure>
+</section>
+
+<section class="pull" id="pulls" data-sky="#e3ecf5">
+  <div class="wrap">
+    <figure class="shot crop" style="--x:1222;--y:80;--w:606;--h:975"><img src="product/view-files.webp" alt="A chat's menu with Fix CI, Auto-merge when green, Review and Security review" loading="lazy" width="1920" height="1200"></figure>
+    <div class="words"><h2>Failed checks go back to the agent</h2>
+    <ul class="facts"><li><b>Auto-fix CI</b>Sends the end of the failed log, up to 3 tries per pull request</li><li><b>Auto-merge</b>Merges once checks pass and reviews allow it</li><li><b>Review comments</b>Reach the agent with file, line and author</li></ul>
+    <p class="small">Needs the GitHub CLI, signed in.</p></div>
+  </div>
+</section>
+
+<section class="rest" data-sky="#f3e9df">
+  <div class="wrap">
+    <div><h2>Ctrl K finds the rest</h2>
+    <ul class="facts"><li><b>Coordinator</b>Splits one goal into threads</li><li><b>Worktrees</b>One git worktree per session</li><li><b>Voice</b>Dictation, transcribed on your PC</li><li><b>Other machines</b>Chats over SSH and WSL</li><li><b>Schedules</b>New agents on a timer</li><li><b>Phone</b>Start agents from the Claude app</li><li><b>Computer use</b>Agents work in your Windows apps</li></ul>
+    <a class="btn quiet" href="https://github.com/joezhuo2/nova#features">All features on GitHub<svg class="strings" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path/><path/><path/></svg></a></div>
+    <figure class="shot crop" style="--x:380;--y:110;--w:1160;--h:860"><img src="product/view-search.webp" alt="Nova's search box over the scene, listing sessions, actions and settings" loading="lazy" width="1920" height="1200"></figure>
+  </div>
+</section>
+
+<section class="end" data-sky="#ffdcc0">
+  <div class="stage">
+    <div class="words">
+      <h2><b>Bring them in</b></h2>
+      <a class="btn main" data-act href="https://github.com/joezhuo2/nova/releases/latest">
+        <span data-face="rest"><svg viewBox="0 0 16 16"><path class="go" d="M8 2v8M4.8 7 8 10.2 11.2 7"/><path d="M2.5 13.5h11"/></svg>Download Nova</span>
+        <span data-face="done"><svg viewBox="0 0 16 16"><path class="draw" pathLength="1" d="m2 6.5 4 4L14 2"/><path class="draw" pathLength="1" d="m2 9 4 4L14 4.5"/><path class="draw" pathLength="1" d="m2 11.5 4 4L14 7"/></svg>Opening GitHub</span>
+      </a>
+      <p>Windows 11, Apple silicon Macs and x64 Linux. Nova drives the Claude Code CLI and installs it for you if it is missing.</p>
+    </div>
+  </div>
+  <i class="stop" id="get" data-at=".9"></i>
+</section>
+</main>
+
+<footer>
+  <p class="small">Nova keeps no session data of its own. The agents in the pictures are placeholders from <code>nova --demo</code>.</p>
+  <nav class="small" aria-label="Project"><a href="https://github.com/joezhuo2/nova">Source</a><a href="https://github.com/joezhuo2/nova#privacy">Privacy</a><a href="https://github.com/joezhuo2/nova#license">MIT licence</a></nav>
+</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const root = document.documentElement;
+
+function slideMark(list, mark, { hover = false } = {}) {
+  let over = null, shown = false;
+  const items = () => [...list.children].filter((item) => item !== mark);
+  const place = (instant) => {
+    const on = over || list.querySelector('[aria-current]');
+    if (!on) { mark.style.opacity = 0; shown = false; return; }
+    const jump = instant || !shown;
+    if (jump) mark.style.transition = 'none';
+    mark.style.width = on.offsetWidth + 'px';
+    mark.style.height = on.offsetHeight + 'px';
+    mark.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`;
+    if (jump) { mark.offsetWidth; mark.style.transition = ''; }
+    mark.style.opacity = 1;
+    shown = true;
+  };
+  const sizes = new ResizeObserver(() => place(true));
+  sizes.observe(list);
+  items().forEach((item) => sizes.observe(item));
+  new MutationObserver(() => place(false)).observe(list, { subtree: true, attributeFilter: ['aria-current'] });
+  if (hover) {
+    const go = (item) => { if (item !== over) { over = item; place(false); } };
+    list.addEventListener('pointerover', (e) => { const item = items().find((i) => i.contains(e.target)); if (item && e.pointerType !== 'touch') go(item); });
+    list.addEventListener('pointerleave', () => go(null));
+  }
+  place(true);
+}
+
+function travelLinks() {
+  let job = 0;
+  const stop = () => cancelAnimationFrame(job);
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'popstate']) addEventListener(type, stop, { passive: true });
+  const spot = (to) => Math.max(0, Math.min(root.scrollHeight - innerHeight, to.getBoundingClientRect().top + scrollY + (to.id === 'console' ? 110 : to.id === 'pulls' ? 130 : 0)));
+  addEventListener('click', (e) => {
+    const link = e.target.closest?.('a[href^="#"]');
+    if (!link || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (calm.matches && link.parentElement.matches('.modes')) { e.preventDefault(); calmCost = ['#no-mode', '#eco', '#feather'].indexOf(link.hash) * .46; return; }
+    const to = document.getElementById(link.hash.slice(1));
+    if (!to) return;
+    e.preventDefault(); stop();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    const from = scrollY, ms = calm.matches ? 0 : Math.min(1400, 450 + Math.abs(spot(to) - from) * .16), began = performance.now();
+    const step = (now) => {
+      const t = ms ? Math.min(1, Math.max(0, now - began) / ms) : 1, k = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+      scrollTo({ top: from + (spot(to) - from) * k, behavior: 'instant' });
+      if (t < 1) { job = requestAnimationFrame(step); return; }
+      if (link.parentElement.matches('.modes')) return;
+      if (to.tabIndex < 0 && !to.hasAttribute('tabindex')) to.tabIndex = -1;
+      to.focus({ preventScroll: true });
+    };
+    job = requestAnimationFrame(step);
+  });
+}
+
+function morph(btn, state) {
+  const from = btn.offsetWidth;
+  btn.getAnimations().filter((a) => a.id === 'morph').forEach((a) => a.cancel());
+  if (!btn.__slot) { btn.ariaLive = 'polite'; btn.__slot = from; }
+  const old = [parseFloat(btn.style.marginLeft) || 0, parseFloat(btn.style.marginRight) || 0];
+  btn.dataset.state = state;
+  const to = btn.offsetWidth, half = state === 'rest' ? 0 : (btn.__slot - to) / 2;
+  btn.style.marginLeft = btn.style.marginRight = half ? half + 'px' : '';
+  if (state === 'rest') btn.__slot = null;
+  if (calm.matches || from === to) return;
+  btn.animate({ width: [from + 'px', to + 'px'], marginLeft: [old[0] + 'px', half + 'px'], marginRight: [old[1] + 'px', half + 'px'] }, { id: 'morph', duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' });
+}
+$$('[data-act]').forEach((btn) => btn.addEventListener('click', async () => {
+  if (btn.__acting) return;
+  btn.__acting = true; morph(btn, 'done'); await wait(1800); morph(btn, 'rest'); btn.__acting = false;
+}));
+addEventListener('pointermove', (e) => {
+  const el = e.pointerType !== 'touch' && e.target.closest?.('.main');
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--mx', e.clientX - r.left + 'px'); el.style.setProperty('--my', e.clientY - r.top + 'px');
+}, { passive: true });
+
+const video = $('video'), playBtn = $('#play');
+let held = calm.matches, playing = false;
+playBtn.setAttribute('aria-pressed', held);
+playBtn.onclick = () => { held = !held; playBtn.setAttribute('aria-pressed', held); };
+video.addEventListener('loadedmetadata', () => { video.currentTime = 3; }, { once: true });
+video.addEventListener('playing', () => video.classList.add('on'));
+const runVideo = (want) => { if (want === playing) return; playing = want; want ? video.play().catch(() => { playing = false; }) : video.pause(); };
+
+const themeBtn = $('#theme'), dark = $('.plain .dark');
+themeBtn.onclick = () => {
+  const on = themeBtn.getAttribute('aria-pressed') !== 'true', b = themeBtn.getBoundingClientRect(), r = dark.getBoundingClientRect();
+  const x = b.left + b.width / 2 - r.left, y = b.top + b.height / 2 - r.top;
+  dark.style.setProperty('--cx', x + 'px'); dark.style.setProperty('--cy', y + 'px');
+  dark.style.setProperty('--r', on ? Math.hypot(Math.max(x, r.width - x), r.height - y) + 70 + 'px' : '0px');
+  themeBtn.setAttribute('aria-pressed', on);
+};
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
+const seg = (p, a, b) => smooth((p - a) / (b - a));
+const mix = (a, b, t) => a + (b - a) * t;
+
+const el = { hero: $('.hero'), stage: $('.hero .stage'), claim: $('.claim'), left: $('.left'), leftImg: $('.left img'), right: $('.right'), zoom: $('.zoom'), landH: $('.land h2 b'), note: $('.land .note'), allow: $('.allow'), allowPic: $('.allow .shot'), cost: $('.cost'), costTop: $('.cost .top'), costKey: $('.cost .key'), plain: $('.plain .shot'), pull: $('.pull'), pullPic: $('.pull .shot'), rest: $('.rest .shot'), end: $('.end'), endH: $('.end h2 b'), endBtn: $('.end .btn'), endP: $('.end .words p') };
+const lines = [...$$('.claim h1 span'), $('.claim .lead'), $('.cta')];
+const canvas = $('#sky'), g = canvas.getContext('2d', { alpha: false });
+let W, H, D, flat, M = {}, calmCost = 0;
+
+const place = (node) => { let x = 0, y = 0; for (let n = node; n; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return { x, y, w: node.offsetWidth, h: node.offsetHeight }; };
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+
+function measure() {
+  W = root.clientWidth; H = $('.cost .stage').offsetHeight; if (calm.matches) H = innerHeight;
+  flat = W < 860 || H < 560 || calm.matches;
+  root.classList.toggle('flat', flat); root.classList.toggle('calm', calm.matches);
+  D = 1.5;
+  const cw = Math.round(W * D), ch = Math.round(innerHeight * D);
+  if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  for (const n of [el.left, el.right]) n.style.cssText = '';
+  if (!flat) {
+    const top = 84 + Math.min(4 * W / 100, 7 * H / 100, 64) * 1.2 + 24, room = H - top - Math.max(24, H * .034) - 52 - 24;
+    const w = Math.min(W - 160, room * 16 / 9), h = w * 9 / 16;
+    const h0 = H * .54, gap = el.claim.offsetWidth + 72;
+    Object.assign(M, { w, h, top: top + (room - h) / 2, s0: h0 / h, h0, gap, half: el.claim.offsetHeight / 2 + 30, cy: H / 2 + 28 });
+    Object.assign(el.right.style, { width: w + 'px', height: h + 'px', left: (W - w) / 2 + 'px', top: M.top + 'px' });
+    Object.assign(el.left.style, { width: h0 * 1.6 + 'px', height: h0 + 'px', left: W / 2 - gap / 2 - h0 * 1.6 + 'px', top: M.cy - h0 / 2 + 'px' });
+    el.stage.style.setProperty('--shot', w + 'px');
+  }
+  for (const k of ['hero', 'allow', 'allowPic', 'cost', 'plain', 'pull', 'pullPic', 'rest', 'end', 'left', 'right']) M['$' + k] = place(el[k]);
+  M.endBtn = place(el.endBtn); M.costTop = el.costTop.offsetHeight; M.costKey = el.costKey.offsetHeight;
+  M.words = el.end.querySelector('.words').offsetHeight;
+  M.endBtnY = H / 2 - M.words * .62 + el.endBtn.offsetTop + el.endBtn.offsetHeight / 2;
+  M.allowText = place($('.allow .lead')); M.pullText = place($('.pull .small')); M.restText = place($('.rest .btn'));
+  $$('.stop').forEach((s) => { const sec = s.parentElement; s.style.top = s.dataset.at * Math.max(0, sec.offsetHeight - H) + 'px'; });
+  M.skies = [[0, [227, 236, 245]], ...$$('[data-sky]').map((s) => [place(s).y + Math.min(H * .3, 200), hex(s.dataset.sky)])];
+  if (flat) { el.claim.inert = false; lines.forEach((n) => { n.style.transform = ''; }); }
+}
+
+const N = 100, GROUP = 7;
+const colors = ['#ec6410', '#cf9200', '#2c70cc', '#8095ad', '#1b3a5c', '#e98a3a', '#5b97e2'];
+const strands = Array.from({ length: N }, (_, i) => {
+  const group = Math.floor(i / GROUP), r = Math.sin(i * 127.1) * 43758.5453, q = r - Math.floor(r);
+  return { i, u: i / (N - 1) - .5, group, color: group * 3 % colors.length, tier: Math.floor(q * 3), turn: (i % GROUP) * Math.PI * 2 / GROUP, q };
+});
+const groups = Math.ceil(N / GROUP), nav = $('.nav');
+const pushes = {};
+const specks = Array.from({ length: 130 }, (_, i) => { const r = (k) => { const v = Math.sin(i * k) * 43758.5; return v - Math.floor(v); }; return [r(12.98), r(78.23), 1 + r(37.7) * 1.4, .1 + r(91.1) * .3]; });
+const batches = colors.flatMap((c, color) => [0, 1, 2].map((tier) => ({ c, tier, list: strands.filter((s) => s.color === color && s.tier === tier) })));
+
+let mouse = { x: -999, y: -999, tx: -999, ty: -999, on: 0 }, time = 0, last = 0, seen = 0, p1 = 0, p2 = 0, p3 = 0, intro = 0, lag = 0, lastY = scrollY, skyText = '', lastLess = -1, state = -1, dirY = scrollY;
+addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; if (!mouse.on) { mouse.x = e.clientX; mouse.y = e.clientY; } mouse.tx = e.clientX; mouse.ty = e.clientY; mouse.on = 1; }, { passive: true });
+document.addEventListener('pointerleave', () => { mouse.on = 0; });
+
+const weave = (s, x, amp) => amp * Math.sin(x * .0085 + s.turn + s.group * 1.7 + time * .35) + amp * 1.3 * Math.sin(x * .0031 + s.group * .9 - time * .22);
+
+function draw(shape, { amp = 5, alpha = 1, fade = null, pulses = true, bend = true, tie = 0, key = 'x' } = {}) {
+  const step = W > 900 ? 18 : 12, R = Math.min(260, W * .4), high = 44;
+  const push = pushes[key] ||= Array.from({ length: groups }, () => ({ v: 0, s: 0, sign: 1 }));
+  if (bend) push.forEach((q, k) => {
+    const mid = strands[Math.min(N - 1, k * GROUP + 3)], y = shape(clamp(mouse.x, 0, W), mid) - mouse.y, d = Math.abs(y);
+    if (d > R * .1) q.sign = Math.sign(y);
+    const want = mouse.on ? q.sign * (1 - Math.min(1, d / 170) ** 2) ** 2 : 0;
+    q.v += ((want - q.s) * 90 - q.v * 19) * draw.dt; q.s += q.v * draw.dt;
+  });
+  const at = (s, x) => {
+    let y = shape(x, s) + weave(s, x, amp);
+    if (bend) { const u = (x - mouse.x) / R; if (u > -1 && u < 1) y += push[s.group].s * high * (1 - u * u) ** 2 * (tie ? smooth((Math.abs(x - W / 2) - tie) / 240) : 1); }
+    return y;
+  };
+  g.lineJoin = 'round';
+  const trace = (s, a, b) => { g.moveTo(a, at(s, a)); for (let x = a + step; x < b; x += step) g.lineTo(x, at(s, x)); g.lineTo(b, at(s, b)); };
+  for (const b of batches) {
+    g.strokeStyle = b.c; g.lineWidth = [1, 1.35, 1.8][b.tier]; g.globalAlpha = [.55, .78, .95][b.tier] * alpha;
+    const loose = [];
+    g.beginPath();
+    for (const s of b.list) { const f = fade ? fade(s) : 1; if (f >= 1) trace(s, -4, W + 4); else if (f > .01) loose.push([s, f]); }
+    g.stroke();
+    for (const [s, f] of loose) { g.globalAlpha = [.55, .78, .95][b.tier] * f; g.beginPath(); trace(s, -4, W + 4); g.stroke(); }
+  }
+  if (pulses && !calm.matches) for (let k = 0; k < 3; k++) {
+    const head = ((time * .11 + k * .37) % 1.25 - .1) * W, gr = [2, 7, 11][k];
+    g.strokeStyle = '#ff6a00';
+    for (let j = 0; j < 14; j++) {
+      const a = head - (14 - j) * 16, b = a + 16, f = Math.sin((j + .5) / 14 * Math.PI) ** 1.4; if (b < 0 || a > W) continue;
+      g.globalAlpha = f * alpha; g.lineWidth = .8 + f * 1.9; g.beginPath();
+      for (const s of strands) if (s.group === gr && s.i % 3 === 0) { g.moveTo(a, at(s, a)); g.lineTo(b, at(s, b)); }
+      g.stroke();
+    }
+  }
+  g.globalAlpha = 1;
+}
+
+const held2 = (sec, scroll) => { const rel = sec.y - scroll, spare = sec.h - H; return rel > 0 ? rel : rel < -spare ? rel + spare : 0; };
+const near = (top, h) => top < innerHeight + 80 && top + h > -80;
+const lane = (x, u, yl, yr, a, b, half) => mix(yl, yr, smooth((x - a) / (b - a))) + u * 2 * half * (1 + .7 * Math.abs(x / W - .5) * 2);
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, Math.max(.001, (now - last) / 1000)); last = now; draw.dt = dt;
+  if (!calm.matches) time += dt;
+  const y = scrollY;
+  if (Math.abs(y - lastY) > .5) seen = now;
+  lag += ((y - lastY) - lag) * (1 - Math.exp(-dt * 8)); lastY = y;
+  const ease = calm.matches ? 1 : 1 - Math.exp(-dt * 9);
+  mouse.x += (mouse.tx - mouse.x) * (1 - Math.exp(-dt * 14)); mouse.y += (mouse.ty - mouse.y) * (1 - Math.exp(-dt * 14));
+  const goal = (s) => clamp((y - s.y) / Math.max(1, s.h - H));
+  p1 += (goal(M.$hero) - p1) * ease; p2 += ((calm.matches ? calmCost : goal(M.$cost)) - p2) * ease; p3 += ((calm.matches ? 1 : clamp((y - M.$end.y + H * .6) / Math.max(1, M.$end.h - H * .4))) - p3) * ease;
+  if (root.classList.contains('ready')) intro = calm.matches ? 1 : Math.min(1, intro + dt / 1.4);
+  const opened = 1 - (1 - intro) ** 4;
+
+  let sky = M.skies[0][1];
+  for (let k = 1; k < M.skies.length; k++) { const t = smooth((y + H * .5 - (M.skies[k][0] - H * .35)) / (H * .6)); sky = sky.map((v, j) => mix(v, M.skies[k][1][j], t)); }
+  const text = `rgb(${sky.map(Math.round)})`;
+  if (text !== skyText) { skyText = text; nav.style.setProperty('--sky', text); }
+
+  g.setTransform(D, 0, 0, D, 0, 0);
+  g.fillStyle = text; g.fillRect(0, 0, W, innerHeight);
+  g.fillStyle = '#101a26';
+  for (const [sx, sy, r, a] of specks) {
+    let x = sx * W, yy = ((sy * innerHeight * 1.2 - y * .06 * r) % (innerHeight * 1.2) + innerHeight * 1.2) % (innerHeight * 1.2);
+    const dx = x - mouse.x, dy = yy - mouse.y, d = Math.hypot(dx, dy);
+    if (mouse.on && d < 150 && d > 1) { const f = 26 * (1 - (d / 150) ** 2) ** 2 * Math.min(1, d / 40); x += dx / d * f; yy += dy / d * f; }
+    g.globalAlpha = a; g.fillRect(x, yy, r, r);
+  }
+  g.globalAlpha = 1;
+  const amp = 5 + Math.min(9, Math.abs(lag) * .12);
+
+  if (!flat) {
+    const go = seg(p1, .1, .66), grow = seg(p1, .3, .72), cx = W / 2, top = held2(M.$hero, y);
+    const s = mix(M.s0, 1, grow), x = (M.gap / 2 + M.s0 * M.w / 2) * (1 - go), yy = (M.cy - (M.top + M.h / 2)) * (1 - grow);
+    if (near(top, H)) {
+      el.right.style.transform = `translate3d(${x}px,${yy}px,0) scale(${s})`;
+      const z = seg(p1, .22, .74), zs = mix(1.75, 1, z);
+      el.zoom.style.transform = `translate3d(${mix(-26, 0, z)}%,0,0) scale(${zs})`;
+      const peek = W / 2 - M.gap / 2, out = seg(p1, .01, .27);
+      el.left.style.transform = `translate3d(${-out * (peek + 20)}px,0,0)`;
+      el.leftImg.style.transform = `translate3d(${M.h0 * 1.6 - peek + out * 60}px,${-M.h0 * .06}px,0) scale(${Math.max(1.1, peek / (.3125 * M.h0 * 1.6))})`;
+      lines.forEach((n, k) => { n.style.transform = `translate3d(${-seg(p1, .09 + k * .014, .54 + k * .014) * (W / 2 + el.claim.offsetWidth0 / 2 + 160)}px,0,0)`; });
+      el.claim.inert = p1 > .4; el.claim.style.visibility = p1 > .62 ? 'hidden' : '';
+      el.landH.style.transform = `translateY(${(1 - seg(p1, .6, .78)) * 125}%)`;
+      const nt = seg(p1, .7, .84); el.note.style.opacity = nt; el.note.inert = nt < .5;
+      const lens = cx - seg(p1, .12, .59) * (W / 2 + M.gap + 120), cy = top + mix(M.cy, M.top + M.h / 2, grow), a = M.gap / 2;
+      const spread = mix(105, Math.min(150, M.h * .32), grow), air = Math.max(24, M.cy - M.half - 84);
+      draw((px, q) => {
+        const e = Math.abs(px - lens), b = (1 - smooth((e - a * .78) / (a * .95))) * opened, arch = (1 - Math.min(1, e / a / 1.5) ** 2) ** 2;
+        return cy + q.u * 2 * spread * (1 - b) * (1 + .5 * grow * Math.abs(px / W - .5) * 2) + b * ((q.u < 0 ? -1 : 1) * M.half + q.u * 2 * air * (.3 + .6 * arch));
+      }, { amp, key: 'hero' });
+    }
+    runVideo(!held && p1 > .74 && top > -H * .8);
+  } else {
+    const l = M.$left, r = M.$right;
+    if (near(l.y - y, l.h)) draw((px, q) => l.y - y + l.h / 2 + q.u * l.h * .7 * opened, { amp });
+    if (near(r.y - y, r.h)) draw((px, q) => r.y - y + r.h / 2 + q.u * r.h * .7, { amp, pulses: false });
+    runVideo(!held && near(r.y - y + 200, r.h - 400));
+  }
+
+  const a = M.$allowPic, wide = W > 1000;
+  if (near(a.y - y - 100, M.$allow.h + 200)) {
+    const mid = a.y - y + a.h / 2, low = Math.max(M.allowText.y + M.allowText.h + 160, a.y + a.h * .86) - y;
+    draw((px, q) => wide ? lane(px, q.u, low, mid, a.x - 150, a.x + 280, 62) : a.y - y + a.h / 2 + q.u * a.h * .6, { amp, key: 'allow' });
+  }
+
+  const ct = held2(M.$cost, y);
+  if (near(ct, H)) {
+    const t0 = ct + M.costTop + 28, t1 = ct + H - M.costKey - 34, gap = Math.min(4.4, (t1 - t0) / N), y0 = t1 - gap * N;
+    const f = strands.map((s) => { const j = N - 1 - s.i; return j < 33 ? seg(p2, .1 + j * .0055, .2 + j * .0055) : j < 57 ? seg(p2, .55 + (j - 33) * .008, .65 + (j - 33) * .008) : 0; });
+    g.strokeStyle = '#101a26'; g.lineWidth = 1; g.globalAlpha = .13; g.beginPath();
+    for (const s of strands) if (f[s.i] > 0) { const gy = Math.round(y0 + s.i * gap) + .5; g.moveTo(0, gy); g.lineTo(W, gy); }
+    g.stroke(); g.globalAlpha = 1;
+    draw((px, s) => { const t = f[s.i], k = px / W; return y0 + s.i * gap + t * t * H * .75 * (.12 + .88 * k) + Math.sin(k * Math.PI) * 90 * t * (1 - t * .5); }, { amp: .9 + Math.min(3, Math.abs(lag) * .04), fade: (s) => 1 - smooth((f[s.i] - .6) / .4), pulses: false, bend: false });
+    const less = f.reduce((sum, t) => sum + (t > .5), 0);
+    if (less !== lastLess) { lastLess = less; $('#less').textContent = less ? `−${less}%` : '0%'; }
+    const now2 = less >= 45 ? 2 : less >= 17 ? 1 : 0;
+    if (now2 !== state) { state = now2; $$('.say p').forEach((n, k) => n.classList.toggle('on', k === state)); $$('.modes a').forEach((n, k) => k === state ? n.setAttribute('aria-current', 'true') : n.removeAttribute('aria-current')); }
+  }
+
+  const c = M.$plain;
+  if (near(c.y - y, c.h)) draw((px, q) => c.y - y + c.h * .52 + q.u * c.h * .5 * (1 + .5 * Math.abs(px / W - .5) * 2), { amp });
+  const d = M.$pullPic;
+  if (near(d.y - y - 60, d.h + 260)) {
+    const low = Math.max(M.pullText.y + M.pullText.h + 130, d.y + d.h * .8) - y;
+    draw((px, q) => W > 720 ? lane(px, q.u, d.y - y + d.h * .6, low, d.x + d.w * .3, d.x + d.w + (W - d.x - d.w) * .45, 62) : d.y - y + d.h * .5 + q.u * 170, { amp, key: 'pull' });
+  }
+  const e = M.$rest;
+  if (near(e.y - y - 60, e.h + 300)) {
+    const low = Math.max(M.restText.y + M.restText.h + 100, e.y + e.h * .9) - y;
+    draw((px, q) => wide ? lane(px, q.u, low, e.y - y + e.h * .5, e.x - 150, e.x + 280, 50) : e.y - y + e.h / 2 + q.u * e.h * .7, { amp, key: 'rest' });
+  }
+
+  const et = held2(M.$end, y);
+  if (near(et, H)) {
+    const by = et + M.endBtnY, bw = M.endBtn.w / 2, half = H * .5, reach = Math.max(1, W / 2 - bw);
+    draw((px, q) => {
+      const ex = Math.max(0, Math.abs(px - W / 2) - bw), t = seg(p3, .02 + (.5 - Math.abs(q.u)) * .14, .5 + (.5 - Math.abs(q.u)) * .14);
+      const k = Math.pow(ex / reach, W > 800 ? 3.6 : 5);
+      return mix(et + H * (q.u + .5), by + q.u * 34 + (et + H * (q.u + .5) - by - q.u * 34) * k * .96, t);
+    }, { amp: amp * mix(1, .45, seg(p3, .2, .8)), tie: p3 > .5 ? bw : 0, key: 'end' });
+    const h = seg(p3, .36, .6), o = seg(p3, .5, .7);
+    el.endH.style.transform = `translateY(${(1 - h) * 130}%)`;
+    el.endBtn.style.opacity = o; el.endBtn.inert = o < .5; el.endP.style.opacity = seg(p3, .6, .8);
+  }
+
+  const cy = y + H * .5, cur = y >= M.$pull.y - H * .5 && cy < M.$rest.y ? 3 : cy > M.$plain.y - 300 && cy < M.$pull.y ? 2 : cy > M.$cost.y && cy < M.$cost.y + M.$cost.h ? 1 : !flat && p1 > .5 && cy < M.$allow.y ? 0 : -1;
+  if (cur !== frame.cur) { frame.cur = cur; $$('.links a').forEach((n, k) => k === cur ? n.setAttribute('aria-current', 'true') : n.removeAttribute('aria-current')); }
+  if (Math.abs(y - dirY) > 6) { nav.classList.toggle('away', y > dirY && y > 90 && !nav.contains(document.activeElement?.matches(':focus-visible') ? document.activeElement : null)); dirY = y; }
+  nav.classList.toggle('moved', y > 60);
+}
+
+function start() {
+  el.claim.offsetWidth0 = el.claim.offsetWidth;
+  measure(); p1 = clamp((scrollY - M.$hero.y) / Math.max(1, M.$hero.h - H)); p2 = clamp((scrollY - M.$cost.y) / Math.max(1, M.$cost.h - H));
+  root.classList.remove('intro'); root.classList.add('ready');
+  requestAnimationFrame(frame);
+}
+slideMark($('.links'), $('.links i'), { hover: true });
+slideMark($('.modes'), $('.modes i'), { hover: true });
+travelLinks();
+Promise.race([document.fonts.load('600 80px Anybody').then(() => document.fonts.ready), wait(1500)]).then(start);
+const again = () => { if (!M.$hero) return; el.claim.style.visibility = ''; measure(); el.claim.offsetWidth0 = el.claim.offsetWidth; };
+new ResizeObserver(again).observe(document.body);
+addEventListener('resize', again); calm.addEventListener('change', again);
+</script>
+</body>
+</html>

@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nova: every coding agent you run, in one window</title>
+<meta name="description" content="Nova is a native desktop app for running many AI coding agents at once. See who is working, who is done and who is waiting for you.">
+<meta name="theme-color" content="#050507">
+<meta property="og:title" content="Nova: every coding agent you run, in one window">
+<meta property="og:image" content="product/constellation.webp">
+<link rel="icon" href="product/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:opsz,wght@7..72,300..500&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<style>
+@property --x{syntax:"<number>";inherits:true;initial-value:735}
+@property --y{syntax:"<number>";inherits:true;initial-value:452}
+@property --r{syntax:"<number>";inherits:true;initial-value:120}
+:root{
+  --night:#050507;--ink:#eceef4;--dim:#a5a7ad;--line:rgba(236,238,244,.13);
+  --body:#17181c;--orange:#ff7a1a;--ice:#e6ecf4;--ice-ink:#0c1118;--ice-dim:#4d5765;
+  --gold:#ffd36b;--opus:#ff8a3c;--sonnet:#9cc4ff;--haiku:#eaf4ff;
+  --m:48px;--ease:cubic-bezier(.22,1,.36,1);--quick:cubic-bezier(.2,.7,.2,1);
+  --serif:"Literata",Georgia,serif;--sans:"Inter",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+  --h2:clamp(34px,min(4.6vw,8.4vh),72px);
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--night);color:var(--ink);font:400 17px/1.5 var(--sans);-webkit-font-smoothing:antialiased;scroll-behavior:smooth;scrollbar-color:#3a3c44 var(--night)}
+body{overflow-x:clip}
+::selection{background:var(--orange);color:#160800}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:7px}
+img,video,canvas{display:block}
+h1,h2,.names{font-family:var(--serif);font-weight:350;text-wrap:balance}
+h2{font-size:var(--h2);line-height:1.08;letter-spacing:-.028em}
+h2 span{color:var(--dim)}
+#stage{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1}
+section{position:relative}
+.night{background:var(--night)}
+.wrap{padding-inline:var(--m);max-width:1536px;margin-inline:auto}
+
+.go{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 26px;border-radius:10px;background:var(--orange);color:#160800;font-weight:600;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,236,214,.75),inset 0 -1px 0 rgba(120,40,0,.35);transition:transform .16s var(--quick),background .16s var(--quick)}
+.go::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,250,240,.75) 50%,transparent 70%);transform:translateX(-110%)}
+.go:hover{background:#ff8a35}
+.go:hover::before{transform:translateX(110%);transition:transform .7s var(--ease)}
+.go:active{transform:scale(.97)}
+.text{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:underline;text-decoration-color:rgba(236,238,244,.35);text-underline-offset:5px;transition:text-decoration-color .16s}
+.text:hover{text-decoration-color:var(--ink)}
+
+.hero{min-height:max(100svh,620px);display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;height:88px;width:100%}
+.logo{display:flex;align-items:center;gap:10px;font:450 21px var(--serif)}
+.logo img{width:30px;height:30px}
+.top nav{display:flex;gap:32px;font-size:15px}
+.top nav a{min-height:44px;display:flex;align-items:center;color:var(--ink);opacity:.8;transition:opacity .16s}
+.top nav a:hover{opacity:1}
+h1{font-size:clamp(46px,min(7.5vw,14.5vh),140px);line-height:1;letter-spacing:-.042em;margin:min(5.5vh,56px) 0 0 -.05em;padding-bottom:.12em;animation:rise 1.1s var(--ease) both}
+h1 b{font-weight:inherit;display:block}
+@keyframes rise{from{clip-path:inset(0 0 100% 0);transform:translateY(.35em)}to{clip-path:inset(0 0 -10% 0);transform:none}}
+.lede{max-width:27em;margin-top:20px;font-size:18px;color:#c4c6cc}
+.lede em{font-style:normal;color:var(--ink)}
+.act{display:flex;align-items:center;gap:28px;margin-top:32px}
+.under{margin-top:14px;font-size:13px;color:var(--dim)}
+.legend{margin-top:auto;padding-block:32px;display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:13px;color:var(--dim)}
+.legend p{margin-right:12px}
+.legend button{display:flex;align-items:center;gap:9px;height:44px;padding:0 10px;color:var(--ink);border-radius:7px;font:400 15px var(--serif);transition:opacity .2s}
+.legend i{width:22px;height:8px;background:repeating-linear-gradient(var(--c) 0 1.5px,transparent 1.5px 3px);-webkit-mask:linear-gradient(90deg,#000 40%,transparent);mask:linear-gradient(90deg,#000 40%,transparent);transition:width .25s var(--ease)}
+.legend button:is(:hover,:focus-visible,[aria-pressed=true]) i{width:34px}
+#launch{position:absolute;width:132px;height:132px;border-radius:50%;transform:translate(-50%,-50%);left:70%;top:63%}
+#launch span{position:absolute;left:50%;top:calc(100% - 14px);transform:translateX(-50%);white-space:nowrap;font-size:13px;color:var(--ink);background:rgba(23,24,28,.88);border:1px solid var(--line);padding:5px 11px;border-radius:10px;opacity:0;transition:opacity .2s}
+#launch:is(:hover,:focus-visible) span{opacity:1}
+.nogl .hero{background:linear-gradient(rgba(5,5,7,.55),rgba(5,5,7,.2)),url(product/constellation.webp) 62% 40%/cover}
+.nogl #launch{display:none}
+
+.demo{padding-block:22vh 144px;background:linear-gradient(transparent,var(--night) 46vh)}
+.film{margin:0 auto;width:min(100%,calc((100vh - 270px)*1.7778),1180px)}
+.film video{width:100%;aspect-ratio:16/9;border-radius:14px;background:#000;border:1px solid var(--line);box-shadow:0 0 0 1px #000,0 -30px 140px rgba(255,122,26,.13)}
+.reel{display:grid;grid-template-columns:44px 1fr;gap:16px;margin-top:20px;align-items:start}
+.play{width:44px;height:44px;border-radius:10px;background:var(--body);border:1px solid var(--line);display:grid;place-items:center;transition:transform .16s var(--quick),background .16s}
+.play:hover{background:#24262c}.play:active{transform:scale(.95)}
+.play svg{width:18px;height:18px;fill:var(--ink)}
+.play .b,.play.on .a{display:none}.play.on .b{display:block}
+.chap{display:grid;grid-template-columns:var(--cols);gap:3px}
+.chap button{padding:0 8px 0 0;min-height:44px;font-size:13px;line-height:1.35;color:var(--dim);transition:color .16s}
+.chap button::before{content:"";display:block;height:10px;margin-bottom:9px;margin-right:-8px;background:
+  linear-gradient(90deg,var(--orange),#ffe0b8) 0 0/calc(var(--p,0)*100%) 100% no-repeat,rgba(236,238,244,.2);
+  -webkit-mask:repeating-linear-gradient(#000 0 1.5px,transparent 1.5px 4.2px);mask:repeating-linear-gradient(#000 0 1.5px,transparent 1.5px 4.2px)}
+.chap button:hover,.chap button[aria-current=true]{color:var(--ink)}
+.cap{text-wrap:balance;font-size:13px;color:var(--dim)}
+.film .cap{margin-top:20px}
+
+.read{--k:.9;height:calc(860*var(--k)*1px);min-height:680px;overflow:hidden}
+.plate{position:absolute;left:calc(50% - 1000px*var(--k));top:calc(-62px*var(--k));width:calc(1920px*var(--k));height:calc(1200px*var(--k));mix-blend-mode:screen;
+  transition:--x .7s var(--ease),--y .7s var(--ease),--r .7s var(--ease)}
+.plate img{width:100%;height:100%;-webkit-mask:linear-gradient(90deg,transparent 14%,#000 26%,#000 66%,transparent 74%);mask:linear-gradient(90deg,transparent 14%,#000 26%,#000 66%,transparent 74%)}
+.plate::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6);--g:radial-gradient(circle calc(var(--r)*var(--k)*1px) at calc(var(--x)*var(--k)*1px) calc(var(--y)*var(--k)*1px),transparent 62%,#000);-webkit-mask:var(--g);mask:var(--g)}
+.read::after{content:"";position:absolute;inset:auto 0 0;height:120px;background:linear-gradient(transparent,var(--night));pointer-events:none}
+.read .wrap{position:relative;height:100%;z-index:1}
+.keys{position:absolute;right:var(--m);top:50%;transform:translateY(-50%);width:372px}
+.keys button{display:block;width:100%;padding:18px 0 18px 24px;border-top:1px solid var(--line);color:var(--dim);font-size:15px;transition:color .2s}
+.keys button:last-child{border-bottom:1px solid var(--line)}
+.keys strong{display:block;font:400 23px/1.3 var(--serif);letter-spacing:-.01em;transition:color .2s}
+.keys button:hover,.keys button[aria-pressed=true]{color:#c4c6cc}
+.keys button:hover strong,.keys button[aria-pressed=true] strong{color:var(--ink)}
+.keys small{display:grid;grid-template-rows:0fr;font-size:15px;line-height:1.5;transition:grid-template-rows .32s var(--ease)}
+.keys small span{overflow:hidden}
+.keys [aria-pressed=true] small{margin-top:4px}
+.keys kbd{padding:1px 7px;line-height:1.3}
+.keys [aria-pressed=true] small{grid-template-rows:1fr}
+#wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;fill:none;stroke-width:1.25}
+#wire path{stroke-dasharray:1;animation:draw .7s var(--ease) both}
+#wire circle{stroke-width:1.25}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+.readhead{padding-block:64px 24px}
+.readhead h2{max-width:17em}
+.yes{padding-top:144px}
+.yes h2{max-width:16em}
+.track{height:210vh;margin-top:32px}
+.pin{position:sticky;top:0;height:100vh;overflow:hidden}
+.pin img{position:absolute;left:0;top:0;width:1920px;height:1200px;max-width:none;transform-origin:0 0;will-change:transform}
+.pin::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(var(--night),transparent 14%),linear-gradient(0deg,var(--night) 150px,transparent 270px)}
+.hot{position:absolute;z-index:2;left:0;right:0;bottom:96px;display:flex;justify-content:space-between;gap:24px;font-size:15px;color:#c4c6cc}
+.hot div{display:flex;align-items:center;gap:12px}
+kbd{font:500 13px var(--sans);color:var(--ink);background:var(--body);border:1px solid var(--line);border-top-color:rgba(236,238,244,.26);border-radius:7px;padding:6px 10px;white-space:nowrap}
+
+.chat{padding-block:112px 144px;overflow:hidden}
+.chat .wrap{display:grid;grid-template-columns:minmax(0,440px) 1fr;gap:72px;align-items:center}
+.chat h2{font-size:clamp(32px,min(3.4vw,7vh),52px)}
+.shot{position:relative;height:760px;--k:.8;margin-right:calc(-1*var(--m) - max(0px,(100vw - 1536px)/2))}
+.shot div{position:absolute;inset:0;overflow:hidden;border-radius:14px 0 0 14px;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
+.shot img{position:absolute;max-width:none;height:auto;width:calc(1920px*var(--k));left:calc(-320px*var(--k));top:calc(-117px*var(--k))}
+.facts{margin-top:40px}
+.facts div{padding:16px 0;border-top:1px solid var(--line);color:var(--dim);font-size:16px}
+.facts dt,.facts dd{display:inline}
+.facts dt{color:var(--ink);font-weight:500;margin-right:.35em}
+
+.save{padding-block:96px 144px;overflow-x:clip}
+.save .head{display:grid;grid-template-columns:1fr auto;align-items:end;gap:48px}
+.save h2{max-width:15em}
+.tabs{display:flex;position:relative;background:var(--body);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tabs button{height:40px;width:92px;text-align:center;font-size:15px;color:var(--dim);position:relative;border-radius:8px;transition:color .2s}
+.tabs button[aria-selected=true]{color:var(--ink)}
+.tabs i{position:absolute;top:4px;bottom:4px;left:4px;width:92px;border-radius:8px;background:#33353d;transition:transform .32s var(--ease)}
+.chart{margin-top:56px;--a:152px;--b:230px}
+.row{display:grid;grid-template-columns:var(--a) 1fr var(--b);align-items:center;border-top:1px solid var(--line)}
+.row h3{font:400 23px var(--serif)}
+.row canvas{width:calc(100% + 80px);margin-inline:-40px;height:124px;pointer-events:none}
+.row p{text-align:right;font:350 46px/1 var(--serif);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row p small{font-size:22px;color:var(--dim);letter-spacing:-.01em}
+.row p.base{font-size:22px;color:var(--dim);letter-spacing:-.01em}
+.scale{display:flex;justify-content:space-between;margin:0 var(--b) 0 var(--a);border-top:1px solid var(--line);font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.scale span{width:0;display:flex;flex-direction:column;align-items:center;white-space:nowrap}
+.scale span::before{content:"";width:1px;height:8px;background:var(--dim);margin-bottom:6px}
+.scale span:nth-child(even)::before{height:5px;margin-bottom:9px}
+.note{display:grid;grid-template-columns:1fr 1fr;gap:24px 72px;margin-top:56px;color:var(--dim);font-size:16px}
+.note strong{color:var(--ink);font-weight:500}
+details{margin-top:24px;font-size:15px}
+summary{min-height:44px;display:inline-flex;align-items:center;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(236,238,244,.35);text-underline-offset:5px;list-style:none}
+summary::-webkit-details-marker{display:none}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:8px}
+th,td{height:48px;text-align:right;border-top:1px solid var(--line);font-weight:400}
+th:first-child{text-align:left}
+thead th{font-size:13px;color:var(--dim);border:0}
+
+.rest{min-height:max(100vh,560px);display:flex;align-items:flex-start;padding-top:24vh}
+.rest h2{font-size:clamp(44px,min(7.5vw,14vh),132px);line-height:1.02;letter-spacing:-.04em}
+.rest .cap{margin-top:28px;font-size:15px}
+.rest::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--night),transparent 30%);z-index:-1}
+.nogl .rest{background:var(--night)}
+
+.ice{background:var(--ice);color:var(--ice-ink);padding-block:128px 144px;min-height:110vh;--line:rgba(12,17,24,.16)}
+.ice h2 span{color:var(--ice-dim)}
+.ice h2{max-width:17em}
+.names{display:flex;flex-wrap:wrap;gap:4px .62em;margin:72px 0 0;padding:0;list-style:none;font-size:clamp(25px,2.9vw,44px);line-height:1.3;letter-spacing:-.025em}
+.list{display:grid;grid-template-columns:repeat(12,1fr);margin-top:80px}
+.list div{grid-column:4/-1;display:grid;grid-template-columns:3fr 6fr;gap:24px;padding:20px 0;border-top:1px solid var(--line)}
+.list dt{font-weight:600}
+.list dd{color:var(--ice-dim);max-width:39em}
+.list code,.end code{font:500 .9em var(--mono)}
+.ice .list kbd{background:#fff;color:var(--ice-ink);padding:3px 8px}
+
+.end{min-height:max(100vh,660px);display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:13vh}
+.end h2{font-size:clamp(44px,min(7vw,13vh),124px);line-height:1;letter-spacing:-.042em;max-width:9em}
+.end .go{margin-top:36px;height:60px;padding:0 36px;font-size:19px}
+.end p{margin-top:18px;padding-inline:var(--m);text-wrap:balance;font-size:15px;color:#c4c6cc}
+.foot{margin-top:auto;width:100%;display:flex;justify-content:space-between;align-items:center;gap:24px;padding-block:20px;font-size:14px;color:#c4c6cc;background:linear-gradient(transparent,var(--night) 70%)}
+.foot nav{display:flex;gap:28px}
+.nogl .end{background:var(--night)}
+
+.bar{position:fixed;z-index:5;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:28px;height:60px;padding:0 6px 0 18px;border-radius:16px;background:var(--body);border:1px solid rgba(236,238,244,.16);border-top-color:rgba(236,238,244,.28);box-shadow:0 2px 6px rgba(0,0,0,.4),0 18px 50px rgba(0,0,0,.45);font-size:15px;transform:translate(-50%,0);transition:transform .4s var(--ease),opacity .25s,visibility 0s}
+.bar.off{transform:translate(-50%,24px);opacity:0;visibility:hidden;transition:transform .2s,opacity .15s,visibility 0s .2s}
+.bar .logo{font-size:18px}.bar .logo img{width:24px;height:24px}
+.bar>a:not(.logo,.go){color:#c4c6cc;min-height:44px;display:flex;align-items:center;transition:color .16s}
+.bar>a:not(.logo,.go):hover{color:var(--ink)}
+.bar .go{height:46px;padding:0 20px;font-size:15px}
+
+@media (max-width:1180px){
+  .read{--k:.74}.keys{width:310px}
+  .chat .wrap{gap:48px;grid-template-columns:minmax(0,380px) 1fr}
+  .shot{--k:.66}
+  .hot{flex-wrap:wrap;justify-content:flex-start;gap:12px 32px}
+}
+@media (max-width:900px){
+  :root{--m:32px}
+  .read{height:auto;min-height:0;--k:.62}
+  .legend p{display:none}
+  .plate{position:relative;top:auto;clip-path:inset(0 0 21%);margin-top:calc(-50px*var(--k));margin-bottom:calc(-250px*var(--k));left:calc(50% - 950px*var(--k))}
+  .read .wrap{height:auto}.keys{position:static;transform:none;width:auto}
+  .read::after,#wire{display:none}
+  .keys button{padding-left:0}
+  .chat .wrap{grid-template-columns:1fr}
+  .shot{height:600px;--k:.7}
+  .save .head{grid-template-columns:1fr;gap:32px;justify-items:start}
+  .chart{--b:170px;--a:110px}.row p{font-size:36px}
+  .list div{grid-column:1/-1}
+}
+@media (max-width:600px){
+  :root{--m:20px}
+  html{font-size:16px}
+  .top{height:72px}.top nav{gap:20px}.top nav a:nth-child(-n+2){display:none}
+  h1{margin-top:12px;font-size:clamp(42px,min(13.4vw,9vh),60px)}h1 b{display:inline}
+  .lede{font-size:16px;margin-top:12px}
+  .act{margin-top:24px;gap:22px}
+  #launch{left:62%;top:76%;width:96px;height:96px}
+  .legend{justify-content:space-between;gap:0;padding-block:48px 12px;background:linear-gradient(transparent,rgba(5,5,7,.94) 55%)}.legend p{display:none}.legend button{padding:0 4px;font-size:14px}.legend i{width:16px}
+  .demo{padding-block:12vh 88px}
+  .chap{grid-template-columns:1fr;gap:0}
+  .chap button{display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:center;font-size:15px}
+  .chap button::before{margin:0}
+  .film video{border-radius:10px}
+  .readhead{padding-block:24px 8px}
+  .read{--k:.44}
+  .yes{padding-top:96px}
+  .track{height:170vh}
+  .hot{flex-direction:column;gap:10px;bottom:100px;font-size:14px}
+  .hot kbd{min-width:112px;text-align:center}
+  .pin::before{background:linear-gradient(var(--night),transparent 10%),linear-gradient(0deg,var(--night) 290px,transparent 350px)}
+  .chat{padding-block:48px 88px}
+  .shot{height:440px;--k:.52}
+  .save{padding-block:48px 96px}
+  .tabs{width:100%}.tabs button{flex:1;width:auto}.tabs i{width:calc((100% - 8px)/3)}
+  .chart{--a:0px;--b:0px;margin-top:32px}
+  .row{grid-template-columns:1fr auto;padding-top:14px}.row canvas{grid-column:1/-1;grid-row:2;height:84px}
+  .row p{font-size:32px}
+  .scale span:first-child{align-items:flex-start}.scale span:last-child{align-items:flex-end}
+  .note{grid-template-columns:1fr;margin-top:40px}
+  table{font-size:13px}
+  .ice{padding-block:88px 128px}
+  .names{margin-top:48px}
+  .list{margin-top:48px}.list div{grid-template-columns:1fr;gap:4px}
+  .foot{flex-direction:column;gap:4px;padding-bottom:16px}
+  .bar{width:calc(100% - 40px);justify-content:space-between}
+  .bar>a:not(.logo,.go){display:none}
+}
+@media (max-height:700px) and (min-width:601px){
+  .top{height:64px}.lede{font-size:16px;margin-top:8px}.act{margin-top:18px}.legend{padding-block:24px 8px;background:linear-gradient(transparent,rgba(5,5,7,.92) 60%)}
+  h1{margin-top:8px}
+  .hot{bottom:88px}
+}
+@media (max-width:600px) and (max-height:740px){#launch{display:none}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  .track{height:100vh}
+}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<main>
+  <section class="hero" id="top">
+    <div class="wrap top">
+      <a class="logo" href="#top"><img src="product/icon.png" alt="">Nova</a>
+      <nav aria-label="Main"><a href="#demo">Demo</a><a href="#modes">Modes</a><a href="#setup">Setup</a><a href="https://github.com/joezhuo2/nova">GitHub</a></nav>
+    </div>
+    <div class="wrap" style="width:100%">
+      <h1><b>Every agent you run, </b><b>in one window.</b></h1>
+      <p class="lede">Nova is a native desktop app that shows each coding agent as a strand of light. You see <em>who is working</em>, who is done and <em>who is waiting for you</em>.</p>
+      <div class="act"><a class="go" href="https://github.com/joezhuo2/nova/releases/latest">Download Nova</a><a class="text" href="https://github.com/joezhuo2/nova">Read the source</a></div>
+      <p class="under">Windows, macOS and Linux. MIT license.</p>
+    </div>
+    <button id="launch" aria-label="Launch a strand"><span>Launch a strand</span></button>
+    <div class="wrap legend" style="width:100%">
+      <p>Colour is the model</p>
+      <button data-m="0" style="--c:var(--gold)" aria-pressed="false"><i></i>Fable</button>
+      <button data-m="1" style="--c:var(--opus)" aria-pressed="false"><i></i>Opus</button>
+      <button data-m="2" style="--c:var(--sonnet)" aria-pressed="false"><i></i>Sonnet</button>
+      <button data-m="3" style="--c:var(--haiku)" aria-pressed="false"><i></i>Haiku</button>
+    </div>
+  </section>
+
+  <section class="demo" id="demo">
+    <div class="wrap"><div class="film">
+      <video src="product/demo.mp4" muted loop playsinline preload="auto" aria-label="Screen recording of Nova: zooming in on strands, opening a chat, choosing a mode and allowing a permission request"></video>
+      <div class="reel">
+        <button class="play" aria-label="Play the demo"><svg class="a" viewBox="0 0 18 18"><path d="M5 2.6v12.8L15.4 9z"/></svg><svg class="b" viewBox="0 0 18 18"><path d="M4 3h3.4v12H4zM10.6 3H14v12h-3.4z"/></svg></button>
+        <div class="chap"></div>
+      </div>
+      <p class="cap">A recording of the app, running the placeholder agents from <span style="font-family:var(--mono)">nova --demo</span>.</p>
+    </div></div>
+  </section>
+
+  <section class="night readhead"><div class="wrap"><h2>Stop checking five terminals. <span>One look tells you which agent is stuck.</span></h2></div></section>
+  <section class="night read" id="read">
+    <div class="plate"><img src="product/constellation.webp" alt="Nova showing twelve agents in four project folders as strands of light, one glowing amber and one glowing red" loading="lazy"></div>
+    <svg id="wire" aria-hidden="true"></svg>
+    <div class="wrap"><div class="keys">
+      <button aria-pressed="true" data-s="735,452,210,#ffc857,785,378"><strong>Amber needs you</strong><small><span>The agent is waiting for a permission or an answer. <kbd>Alt+U</kbd> opens the next one.</span></small></button>
+      <button aria-pressed="false" data-s="1003,283,210,#ff6b5e,1040,315"><strong>Red has failed</strong><small><span>The agent stopped on an error.</span></small></button>
+      <button aria-pressed="false" data-s="720,750,290,#9cc4ff,822,697"><strong>Length is context</strong><small><span>A longer strand has used more of its context window.</span></small></button>
+      <button aria-pressed="false" data-s="770,640,380,#ff8a3c,905,700"><strong>Colour is the model</strong><small><span>You can change the colour of each one in Settings.</span></small></button>
+      <button aria-pressed="false" data-s="1110,625,230,#c4c6cc,1160,646"><strong>Direction is the project</strong><small><span>Agents from the same folder leave together, under its name.</span></small></button>
+    </div></div>
+  </section>
+
+  <section class="night yes">
+    <div class="wrap"><h2>One of them needs a yes. <span>Hover its strand, read the command, answer there.</span></h2></div>
+    <div class="track"><div class="pin">
+      <img src="product/card.webp" alt="The card of an agent that wants to run the test suite, with Allow and Deny buttons" loading="lazy">
+      <div class="wrap hot">
+        <div><kbd>Alt+U</kbd>Next agent that needs you</div><div><kbd>Ctrl+Alt+Space</kbd>New chat from any app</div><div><kbd>Ctrl+Alt+N</kbd>Show or hide Nova</div><div><kbd>Ctrl+K</kbd>Search everything</div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="night chat"><div class="wrap">
+    <div>
+      <h2>Click a strand to open its chat. <span>Files, diffs and a terminal come with it.</span></h2>
+      <dl class="facts">
+        <div><dt>Diffs</dt><dd>Comment on a line, or accept and reject each hunk.</dd></div>
+        <div><dt>Pull requests</dt><dd>Nova can send failing CI back to the agent, and merge when the checks pass.</dd></div>
+        <div><dt>Rewind</dt><dd>Fork a chat from any message you sent, with or without its file changes.</dd></div>
+        <div><dt>Handoff</dt><dd>Near the context limit, continue from a summary on any model you are signed in to.</dd></div>
+      </dl>
+    </div>
+    <div class="shot"><div><img src="product/chat.webp" alt="A chat in Nova with a formatted reply, a Rust code block and a table" width="1920" height="1200"></div></div>
+  </div></section>
+
+  <section class="night save" id="modes"><div class="wrap">
+    <div class="head">
+      <h2>Eco costs 33% less. Feather, 57%. <span>Pick a mode when you start an agent.</span></h2>
+      <div class="tabs" role="tablist" aria-label="Measure"><i></i><button role="tab" aria-selected="true">Cost</button><button role="tab" aria-selected="false" tabindex="-1">Time</button><button role="tab" aria-selected="false" tabindex="-1">Quality</button></div>
+    </div>
+    <div class="chart" role="tabpanel" aria-label="Measured results by mode">
+      <div class="row"><h3>No mode</h3><canvas></canvas><p></p></div>
+      <div class="row"><h3>Eco</h3><canvas></canvas><p></p></div>
+      <div class="row"><h3>Feather</h3><canvas></canvas><p></p></div>
+      <div class="scale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
+    </div>
+    <div class="note">
+      <p><strong>How it was measured.</strong> Nine coding tasks against the same tasks with no mode on, 63 runs each way per mode, all on Claude models. The modes work on every provider, but savings there are not measured.</p>
+      <p><strong>When to leave them off.</strong> Security reviews, risky changes and vague requests. Read Eco’s quality score as no loss, since the gap is within normal variation between runs.</p>
+    </div>
+    <details><summary>See all the numbers</summary>
+      <table><thead><tr><th scope="col"></th><th scope="col">No mode</th><th scope="col">Eco</th><th scope="col">Feather</th></tr></thead><tbody>
+        <tr><th scope="row">Cost</th><td>Baseline</td><td>33% less</td><td>57% less</td></tr>
+        <tr><th scope="row">Time</th><td>Baseline</td><td>42% less</td><td>64% less</td></tr>
+        <tr><th scope="row">Quality, all models</th><td>97.3%</td><td>98.1%</td><td>96.3%</td></tr>
+        <tr><th scope="row">Quality, Opus 5.5</th><td>99.5%</td><td>100.0%</td><td>99.4%</td></tr>
+        <tr><th scope="row">Quality, Sonnet 5.5</th><td>97.2%</td><td>98.1%</td><td>97.9%</td></tr>
+        <tr><th scope="row">Quality, Haiku 5.5</th><td>95.2%</td><td>96.2%</td><td>91.8%</td></tr>
+        <tr><th scope="row">False claims per written answer</th><td>0.6</td><td>0.7</td><td>0.9</td></tr>
+      </tbody></table>
+    </details>
+  </div></section>
+
+  <section class="rest" id="rest"><div class="wrap" style="width:100%"><h2>Close the window.<br><span>Your agents keep working.</span></h2><p class="cap">On Windows, Nova hides to the tray until you quit it.</p></div></section>
+
+  <section class="ice" id="setup"><div class="wrap">
+    <h2>It runs the agents you already use. <span>Each one keeps its own CLI and its own sign-in.</span></h2>
+    <ul class="names"><li>Claude</li><li>Codex</li><li>opencode</li><li>Kiro</li><li>GitHub Copilot</li><li>Gemini</li><li>Qwen</li><li>Antigravity</li><li>Grok</li></ul>
+    <dl class="list">
+      <div><dt>Terminal sessions</dt><dd>Claude Code sessions you start in a terminal appear in Nova as strands. Once one is idle, send it a message to resume it there.</dd></div>
+      <div><dt>Many at once</dt><dd>Give each session its own git worktree. Or tell a coordinator the goal: it splits the work into threads and reports when one finishes, fails or needs you.</dd></div>
+      <div><dt>Other machines</dt><dd>Start and resume chats on SSH hosts and WSL distros.</dd></div>
+      <div><dt>Local models</dt><dd>Models in Ollama join the list by themselves, with no Claude account and no cost.</dd></div>
+      <div><dt>Two layouts</dt><dd>Orbit is the space scene. Console is a flat window with a session list and split chats. <kbd>Alt+Shift+O</kbd> switches between them.</dd></div>
+      <div><dt>Privacy</dt><dd>Nova keeps no session data of its own. Tokens are never logged or sent anywhere but Anthropic, and dictation stays on your PC.</dd></div>
+      <div><dt>What you need</dt><dd>The Claude Code CLI. If it is missing or signed out, a Setup card opens on start, installs it and signs you in.</dd></div>
+      <div><dt>Built with</dt><dd>Rust, drawn with wgpu.</dd></div>
+    </dl>
+  </div></section>
+
+  <section class="end" id="end">
+    <h2>Bring your agents together.</h2>
+    <a class="go" href="https://github.com/joezhuo2/nova/releases/latest">Download Nova</a>
+    <p>An installer for Windows. A .tar.gz for macOS on Apple silicon and Linux on x64.</p>
+    <div class="foot wrap"><span class="logo"><img src="product/icon.png" alt="">Nova</span><nav aria-label="Footer"><a class="text" href="https://github.com/joezhuo2/nova">GitHub</a><a class="text" href="https://github.com/joezhuo2/nova/releases">Releases</a><a class="text" href="https://github.com/joezhuo2/nova/blob/HEAD/LICENSE">MIT license</a></nav></div>
+  </section>
+</main>
+<div class="bar off"><a class="logo" href="#top"><img src="product/icon.png" alt="">Nova</a><a href="#demo">Demo</a><a href="#modes">Modes</a><a href="#setup">Setup</a><a class="go" href="https://github.com/joezhuo2/nova/releases/latest">Download</a></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+{
+  const video = $('video'), chap = $('.chap'), play = $('.play');
+  const marks = [[0, 'All agents'], [3, 'Fly in to one'], [8.6, 'Open its chat'], [12, 'Pick a mode'], [15.8, 'Use the menu'], [20, 'Allow a request'], [30, 'Back to all']], end = 35.83;
+  chap.style.setProperty('--cols', marks.map(([t], i) => ((marks[i + 1]?.[0] ?? end) - t + 1.6).toFixed(1) + 'fr').join(' '));
+  const parts = marks.map(([t, name]) => {
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.onclick = () => { video.currentTime = t + .05; paint(); };
+    chap.append(b);
+    return b;
+  });
+  const paint = () => parts.forEach((b, i) => {
+    const from = marks[i][0], to = marks[i + 1]?.[0] ?? end, t = video.currentTime;
+    b.style.setProperty('--p', clamp((t - from) / (to - from)).toFixed(3));
+    b.setAttribute('aria-current', t >= from && t < to);
+  });
+  video.currentTime = 3.2;
+  let held = still, seen = false;
+  const loop = () => { paint(); if (!video.paused) requestAnimationFrame(loop); };
+  const label = () => { play.classList.toggle('on', !video.paused); play.setAttribute('aria-label', video.paused ? 'Play the demo' : 'Pause the demo'); };
+  video.onplay = () => { label(); loop(); };
+  video.onpause = label;
+  video.onseeked = paint;
+  const toggle = () => { held = !video.paused; held ? video.pause() : video.play().catch(() => {}); };
+  play.onclick = video.onclick = toggle;
+  new IntersectionObserver(([e]) => {
+    seen = e.isIntersecting;
+    if (seen && !held) video.play().catch(() => {}); else video.pause();
+  }, { threshold: .35 }).observe(video);
+  paint();
+}
+
+{
+  const read = $('#read'), plate = $('.plate'), wire = $('#wire'), keys = $$('.keys button');
+  let now = keys[0];
+  const draw = () => {
+    const [x, y, r, c, wx, wy] = now.dataset.s.split(','), box = read.getBoundingClientRect(), p = plate.getBoundingClientRect(), b = now.getBoundingClientRect(), k = p.width / 1920;
+    plate.style.setProperty('--x', x); plate.style.setProperty('--y', y); plate.style.setProperty('--r', r);
+    const sx = p.left - box.left + wx * k, sy = p.top - box.top + wy * k, ex = b.left - box.left + 8, ey = b.top - box.top + 34, mid = (ex - sx) * .5;
+    wire.innerHTML = [-3, 0, 3].map((o) => `<path pathLength="1" stroke="${c}" stroke-opacity="${o ? .35 : .9}" d="M${sx} ${sy} C${sx + mid} ${sy + o * 4} ${ex - mid} ${ey + o * 3} ${ex} ${ey}"/>`).join('') + `<circle cx="${ex}" cy="${ey}" r="3" fill="${c}" stroke="none"/>`;
+  };
+  const pick = (b) => {
+    if (b === now) return;
+    now = b;
+    keys.forEach((k) => k.setAttribute('aria-pressed', k === b));
+    draw();
+    setTimeout(draw, 340);
+  };
+  keys.forEach((b) => { b.onclick = () => pick(b); });
+  new ResizeObserver(draw).observe(read);
+}
+
+{
+  const pin = $('.pin'), track = $('.track'), img = $('img', pin);
+  let at = null, last = 0;
+  const place = (p) => {
+    const w = innerWidth, h = pin.clientHeight, phone = w < 601;
+    const s0 = Math.max(w / 1920, h / 1500) * (phone ? .8 : 1), s1 = phone ? (w - 24) / 740 : Math.min(1.25, w / 1050, (h - 220) / 430);
+    const e = p * p * (3 - 2 * p), s = s0 * (s1 / s0) ** e, mix = (a, b) => a + (b - a) * e;
+    const fx = mix(phone ? 900 : 960, phone ? 1184 : 1120), fy = mix(600, 715), ty = h * mix(.5, phone ? .36 : .43);
+    img.style.transform = `translate(${w / 2 - fx * s}px,${ty - fy * s}px) scale(${s})`;
+  };
+  const tick = (t) => {
+    const r = track.getBoundingClientRect(), dt = Math.min(.05, (t - last) / 1000); last = t;
+    if (r.top < innerHeight && r.bottom > 0) {
+      const goal = still ? 1 : clamp((-r.top + innerHeight * .25) / Math.max(1, r.height - innerHeight * .95));
+      at = at === null ? goal : at + (goal - at) * (1 - Math.exp(-dt * 9));
+      place(at);
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+{
+  const rows = $$('.row'), tabs = $$('.tabs button'), pill = $('.tabs i'), chart = $('.chart');
+  const sets = [
+    { v: [100, 67, 43], t: ['Baseline', '33% <small>less</small>', '57% <small>less</small>'] },
+    { v: [100, 58, 36], t: ['Baseline', '42% <small>less</small>', '64% <small>less</small>'] },
+    { v: [97.3, 98.1, 96.3], t: ['97.3%', '98.1%', '96.3%'] },
+  ];
+  const tint = [[150, 156, 168], [255, 138, 60], [255, 138, 60]], shown = [0, 0, 0];
+  let set = 0, seen = false, last = 0;
+  const say = () => rows.forEach((r, i) => { const p = $('p', r); p.innerHTML = sets[set].t[i]; p.className = sets[set].t[i] === 'Baseline' ? 'base' : ''; });
+  const pick = (i) => {
+    set = i; say();
+    tabs.forEach((b, n) => { b.setAttribute('aria-selected', n === i); b.tabIndex = n === i ? 0 : -1; });
+    pill.style.transform = `translateX(${i * 100}%)`;
+  };
+  tabs.forEach((b, i) => {
+    b.onclick = () => pick(i);
+    b.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = (i + d + 3) % 3; pick(n); tabs[n].focus(); } };
+  });
+  say();
+  const rnd = (n) => { const s = Math.sin(n * 91.7) * 43758.5; return s - Math.floor(s); };
+  const cans = rows.map((r) => $('canvas', r)), gs = cans.map((c) => c.getContext('2d'));
+  const size = () => cans.forEach((c) => { const d = Math.min(2, devicePixelRatio); c.width = c.clientWidth * d; c.height = c.clientHeight * d; });
+  new ResizeObserver(size).observe(chart);
+  const draw = (g, c, i, time) => {
+    const d = Math.min(2, devicePixelRatio), w = c.width / d, h = c.height / d, len = (w - 80) * shown[i] / 100, m = h / 2, col = tint[i].join();
+    g.setTransform(d, 0, 0, d, 0, 0);
+    g.clearRect(0, 0, w, h);
+    g.translate(40, 0);
+    if (len < 2) return;
+    g.fillStyle = 'rgba(236,238,244,.05)';
+    for (let k = -2; k <= 2; k++) g.fillRect(0, m + k * 7, w - 80, 1);
+    g.globalCompositeOperation = 'lighter';
+    const fade = g.createLinearGradient(0, 0, len, 0);
+    fade.addColorStop(0, 'rgba(255,240,224,1)'); fade.addColorStop(.1, `rgba(${col},.95)`); fade.addColorStop(.8, `rgba(${col},.75)`); fade.addColorStop(1, `rgba(${col},1)`);
+    g.strokeStyle = fade; g.lineCap = 'round';
+    const run = (time * .22 + i * .37) % 1.7 * len, glint = g.createLinearGradient(run - 90, 0, run + 14, 0);
+    glint.addColorStop(0, 'rgba(255,240,224,0)'); glint.addColorStop(.86, 'rgba(255,240,224,.8)'); glint.addColorStop(1, 'rgba(255,240,224,0)');
+    for (let n = 0; n < 11; n++) {
+      const f = n / 5 - 1, a = rnd(n + i * 20), b = rnd(n * 3 + i * 7);
+      const path = new Path2D();
+      for (let s = 0; s <= 48; s++) {
+        const t = s / 48, sway = Math.sin(time * .5 + t * 4 + a * 5) * 2.2 * t;
+        const y = m + (f * (.55 + a * .6) * (Math.sin(t * 3.1416) * h * .1 + t * t * h * .17)) + Math.sin(t * 5 + b * 6) * 2.4 * Math.sin(t * 3.1416) + sway * (1 - t);
+        s ? path.lineTo(t * len, y) : path.moveTo(0, y);
+      }
+      g.globalAlpha = .08; g.lineWidth = 9; g.stroke(path);
+      g.globalAlpha = .42 + a * .4; g.lineWidth = 1 + b * .7; g.stroke(path);
+      if (run < len) { g.strokeStyle = glint; g.lineWidth = 1.8; g.stroke(path); g.strokeStyle = fade; }
+    }
+    g.globalAlpha = 1;
+    for (const [x, r, k] of [[0, 40, .5], [len, 38, .5]]) {
+      const o = g.createRadialGradient(x, m, 0, x, m, r);
+      o.addColorStop(0, `rgba(255,246,236,${k})`); o.addColorStop(.14, `rgba(${col},${k * .75})`); o.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = o; g.fillRect(x - r, 0, r * 2, h);
+    }
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = '#fff7ee'; g.fillRect(len - 1, m - h * .24, 2, h * .48);
+  };
+  const tick = (t) => {
+    const dt = Math.min(.05, (t - last) / 1000); last = t;
+    sets[set].v.forEach((v, i) => { shown[i] = still ? v : shown[i] + (v - shown[i]) * (1 - Math.exp(-dt * 4.5)); draw(gs[i], cans[i], i, still ? 2 : t / 1000); });
+    if (seen) requestAnimationFrame(tick);
+  };
+  new IntersectionObserver(([e]) => { if (e.isIntersecting && !seen) { seen = true; last = performance.now(); requestAnimationFrame(tick); } seen = e.isIntersecting; }, { threshold: .05 }).observe(chart);
+}
+
+{
+  const bar = $('.bar'), view = new Map();
+  const io = new IntersectionObserver((es) => { es.forEach((e) => view.set(e.target.id, e.isIntersecting)); bar.classList.toggle('off', !!(view.get('top') || view.get('end'))); }, { rootMargin: '-8% 0px -8% 0px' });
+  io.observe($('#top')); io.observe($('#end'));
+}
+</script>
+<script type="module">
+const root = document.documentElement;
+const start = async () => {
+  const THREE = await import('three');
+  const canvas = $('#stage');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, .1, 60);
+  const u = {
+    uTime: { value: 0 }, uShift: { value: new THREE.Vector2(.4, -.27) }, uPtr: { value: new THREE.Vector2(99, 99) }, uPush: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) },
+    uWide: { value: 0 }, uFocus: { value: 10 }, uOpen: { value: 1 }, uPick: { value: new THREE.Vector4(1, 1, 1, 1) }, uFlare: { value: 0 }, uDrift: { value: 0 }, uNdc: { value: new THREE.Vector2(9, 9) }, uGain: { value: 1 },
+  };
+  const hues = ['#ffd36b', '#ff8a3c', '#9cc4ff', '#eaf4ff'].map((c) => new THREE.Color(c));
+  const deg = Math.PI / 180, F = 11, SPARE = 10;
+  const list = [
+    [193, 7.6, .5, .5, 2], [200, 8.2, -1.2, .35, 0], [207, 6.4, 1.6, .3, 1], [216, 7.4, 2.4, .5, 2], [226, 4.6, -.6, -.3, 3], [236, 5.2, 1, .1, 1],
+    [264, 1.9, 0, -.3, 0], [292, 2, .8, .3, 2], [334, 4.4, 1.4, -.4, 1], [349, 5.8, 2.6, .3, 0], [6, 4.8, -1, -.35, 2], [27, 5.6, 1.4, -.5, 1], [47, 4.7, 0, .4, 0], [64, 4.3, -1.4, -.3, 2], [73, 2.6, .5, .3, 3],
+  ];
+  const wide = [2, 177, -7, 185, 7, 171, -15, 194, 10, 181, -3, 167, 4, 189, -11];
+  const total = (list.length + SPARE) * F, A = new Float32Array(total * 4), B = new Float32Array(total * 4), S = new Float32Array(total * 4), C = new Float32Array(total * 3), born = new Float32Array(total).fill(1e6);
+  const put = (i, [ang, len, z, bend, model], flat, when) => {
+    const c = hues[model], phase = Math.random();
+    for (let f = 0; f < F; f++) {
+      const n = i * F + f;
+      A.set([ang * deg, len, z, bend], n * 4);
+      B.set([flat * deg, 6 + (i * 37 % 10) * .55, model, (i % 2 ? 1 : -1) * (.12 + (i % 4) * .09)], n * 4);
+      S.set([f / (F - 1) * 2 - 1, Math.random(), Math.random(), phase], n * 4);
+      C.set([c.r, c.g, c.b], n * 3);
+      born[n] = when;
+    }
+  };
+  list.forEach((s, i) => put(i, s, wide[i], still ? -9 : .15 + i * .055));
+  const SEG = 56, pos = [], idx = [];
+  for (let i = 0; i <= SEG; i++) { pos.push(i / SEG, -1, 0, i / SEG, 1, 0); if (i < SEG) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
+  const geo = new THREE.InstancedBufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
+  const at = { aA: [A, 4], aB: [B, 4], aS: [S, 4], aC: [C, 3], aBorn: [born, 1] };
+  for (const k in at) geo.setAttribute(k, at[k] = new THREE.InstancedBufferAttribute(...at[k]));
+  geo.instanceCount = total;
+  const add = { transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, side: THREE.DoubleSide, uniforms: u };
+  const strands = new THREE.Mesh(geo, new THREE.ShaderMaterial({
+    ...add,
+    vertexShader: `
+      attribute vec4 aA, aB, aS; attribute vec3 aC; attribute float aBorn;
+      uniform float uTime, uPush, uWide, uOpen, uFocus; uniform vec2 uShift, uPtr, uRes; uniform vec4 uPick;
+      varying float vT, vV, vI, vPhase, vSeed; varying vec3 vC;
+      vec3 path(float t, float grow){
+        float ang = mix(aA.x, aB.x, uWide), len = mix(aA.y, aB.y, uWide) * (1. - .13 * aS.y) * grow, bend = mix(aA.w, aB.w, uWide);
+        vec2 d = vec2(cos(ang), sin(ang)), n = vec2(-d.y, d.x);
+        float open = sin(3.1416 * min(t * .92, 1.)) * .13 + t * t * .13;
+        vec3 p = vec3(d * len * t, aA.z * t * (1. - uWide * .5));
+        p.xy += n * bend * len * .55 * t * (1. - t);
+        p.xy += n * aS.x * open * (.6 + .8 * aS.z);
+        p.z += (aS.z - .5) * open * 2.;
+        p.xy += n * (sin(uTime * .34 + aS.w * 20. + t * 2.6) * .07 + sin(uTime * .5 + aS.y * 9. + t * 5.) * .018) * t;
+        vec2 away = p.xy - uPtr; float q = dot(away, away);
+        p.xy += away / sqrt(q + .02) * exp(-q * 1.5) * uPush * smoothstep(.0, .16, t);
+        return p;
+      }
+      void main(){
+        float t = position.x, age = clamp((uTime - aBorn) / 1.5, 0., 1.), grow = (1. - pow(1. - age, 4.)) * uOpen;
+        vec4 a = projectionMatrix * viewMatrix * vec4(path(t, grow), 1.), b = projectionMatrix * viewMatrix * vec4(path(t + .012, grow), 1.);
+        vec2 dir = normalize((b.xy / b.w - a.xy / a.w) * uRes + 1e-5), n = vec2(-dir.y, dir.x);
+        float blur = abs(a.w - uFocus) * uRes.y / 900. * .8, core = uRes.y / 900. * (1.15 + aS.y * 1.1) * 10. / a.w, w = core + blur;
+        a.xy += (n * position.y * w * 2.2 / uRes * 2.) * a.w;
+        a.xy += uShift * a.w;
+        gl_Position = a;
+        float m = aB.z; vT = t; vV = position.y; vC = aC; vPhase = aS.w; vSeed = aS.y;
+        float pick = m < .5 ? uPick.x : m < 1.5 ? uPick.y : m < 2.5 ? uPick.z : uPick.w;
+        vI = pick * smoothstep(0., .12, age) * core / w * (.55 + .9 * aS.z);
+      }`,
+    fragmentShader: `
+      uniform float uTime, uGain; varying float vT, vV, vI, vPhase, vSeed; varying vec3 vC;
+      void main(){
+        float g = exp(-vV * vV * 4.6) - .01;
+        float run = fract(uTime * .11 + vPhase) * 2.2, d = vT - run;
+        float pulse = exp(-d * d * (d > 0. ? 2600. : 160.)) * 2.6 * (1. - vT * .4);
+        float body = (.42 + 1.1 * pow(1. - vT, 3.)) * smoothstep(1., .55 + vSeed * .2, vT);
+        vec3 c = mix(vC, vec3(1., .93, .85), exp(-vT * 9.) * .75);
+        gl_FragColor = vec4(max(g, 0.) * vI * uGain * (body + pulse * smoothstep(1., .9, vT)) * c * .62, 1.);
+      }`,
+  }));
+  const stars = new THREE.BufferGeometry(), N = 850, sp = new Float32Array(N * 3), ss = new Float32Array(N);
+  for (let i = 0; i < N; i++) { sp.set([Math.random() * 2 - 1, Math.random() * 2.4 - 1.2, Math.random()], i * 3); ss[i] = Math.random(); }
+  stars.setAttribute('position', new THREE.BufferAttribute(sp, 3)); stars.setAttribute('aR', new THREE.BufferAttribute(ss, 1));
+  const sky = new THREE.Points(stars, new THREE.ShaderMaterial({
+    ...add,
+    vertexShader: `
+      attribute float aR; uniform vec2 uNdc, uRes; uniform float uTime, uDrift; varying float vL;
+      void main(){
+        vec2 p = position.xy; p.y = mod(p.y + uDrift * (.05 + .25 * position.z) + 1.2, 2.4) - 1.2;
+        vec2 k = vec2(uRes.x / uRes.y, 1.), d = (p - uNdc) * k; float q = length(d) + .0001;
+        p += d / q / k * .075 * exp(-q * q * 16.);
+        gl_Position = vec4(p, 0., 1.);
+        float big = pow(aR, 9.);
+        gl_PointSize = (1.3 + big * 3.4) * uRes.y / 900.;
+        float cycle = fract(uTime / (9. + aR * 14.) + position.z * 7.);
+        vL = (.1 + .5 * aR * aR + big * .6) * (1. - .8 * exp(-pow((cycle - .5) * 40., 2.)));
+      }`,
+    fragmentShader: `varying float vL; void main(){ float r = length(gl_PointCoord - .5); gl_FragColor = vec4(vec3(.93, .96, 1.) * vL * smoothstep(.5, .2, r), 1.); }`,
+  }));
+  const sun = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.ShaderMaterial({
+    ...add,
+    vertexShader: `uniform vec2 uShift; varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); gl_Position.xy += uShift * gl_Position.w; }`,
+    fragmentShader: `
+      uniform float uTime, uFlare, uGain; varying vec2 vP;
+      void main(){
+        float r = length(vP), a = atan(vP.y, vP.x), beat = 1. + .07 * sin(uTime * 1.3) + uFlare * .8;
+        float rays = pow(abs(cos(a * 4. + .2)), 30.) * .5 + pow(abs(cos(a * 7. + 1.)), 60.) * .3;
+        vec3 c = vec3(1., .95, .86) * 26. * exp(-r * r * 170. / beat);
+        c += vec3(1., .5, .16) * 2.6 * exp(-r * 7.5 / beat) * (1. + rays);
+        c += vec3(1., .3, .08) * .24 * exp(-r * 1.55) * beat;
+        gl_FragColor = vec4(c * uGain * smoothstep(4.5, 2.6, r), 1.);
+      }`,
+  }));
+  for (const m of [sky, sun, strands]) { m.frustumCulled = false; scene.add(m); }
+
+  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 2, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthBuffer: false });
+  const post = new THREE.Scene(), flat = new THREE.Camera();
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    depthTest: false, depthWrite: false, uniforms: { t: { value: rt.texture }, uRes: u.uRes, uTime: u.uTime },
+    vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: `
+      uniform sampler2D t; uniform vec2 uRes; uniform float uTime;
+      vec3 soft(vec2 p, float l){ vec2 s = exp2(l) * .5 / uRes; return .25 * (textureLod(t, p + s, l).rgb + textureLod(t, p - s, l).rgb + textureLod(t, p + vec2(s.x, -s.y), l).rgb + textureLod(t, p + vec2(-s.x, s.y), l).rgb); }
+      void main(){
+        vec2 p = gl_FragCoord.xy / uRes;
+        vec3 c = textureLod(t, p, 0.).rgb + soft(p, 2.) * .1 + soft(p, 3.) * .08 + soft(p, 4.) * .06 + soft(p, 5.) * .045 + soft(p, 6.) * .03;
+        gl_FragColor = vec4(c + vec3(.0022, .0022, .0032), 1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy + fract(uTime) * 91., vec2(12.9898, 78.233))) * 43758.5453) - .5) * .018;
+      }`,
+  }));
+  quad.frustumCulled = false; post.add(quad);
+
+  const parts = ['top', 'rest', 'end'].map((id) => document.getElementById(id)), launch = $('#launch'), legend = $('.legend');
+  let boxes = [], W = 1, H = 1, phone = false;
+  const measure = () => {
+    W = root.clientWidth; H = canvas.clientHeight; phone = W < 601;
+    camera.aspect = W / H; camera.updateProjectionMatrix();
+    renderer.setSize(W, H, false); renderer.getDrawingBufferSize(u.uRes.value); rt.setSize(u.uRes.value.x, u.uRes.value.y);
+    boxes = parts.map((e) => { const r = e.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY]; });
+  };
+  new ResizeObserver(measure).observe(document.body); addEventListener('resize', measure); measure();
+
+  const mouse = { x: 9, y: 9, on: 0 }, pick = [1, 1, 1, 1];
+  let chosen = -1, hover = -1, flare = 0, next = 0, time = 0, last = performance.now(), scroll = scrollY, gaps = [], wait = 60;
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; mouse.x = e.clientX / W * 2 - 1; mouse.y = 1 - e.clientY / H * 2; mouse.on = 1; }, { passive: true });
+  root.addEventListener('pointerleave', () => { mouse.on = 0; });
+  $$('.legend button').forEach((b, i) => {
+    b.onpointerenter = (e) => { if (e.pointerType !== 'touch') hover = i; }; b.onpointerleave = () => { hover = -1; };
+    b.onclick = () => { chosen = chosen === i ? -1 : i; $$('.legend button').forEach((o, n) => o.setAttribute('aria-pressed', n === chosen)); };
+  });
+  $$('.go').forEach((b) => b.addEventListener('pointerenter', () => { flare = Math.max(flare, .6); }));
+  launch.onclick = () => {
+    const i = list.length + next++ % SPARE;
+    put(i, [190 + Math.random() * 230, 3.2 + Math.random() * 3.4, Math.random() * 3 - 1, Math.random() - .5, Math.random() * 4 | 0], Math.random() < .5 ? Math.random() * 24 - 12 : 168 + Math.random() * 24, time);
+    for (const k in at) at[k].needsUpdate = true;
+    flare = 1;
+  };
+  const pace = (gap) => {
+    if (gap > 200 || wait-- > 0) return;
+    gaps.push(gap); if (gaps.length < 60) return;
+    gaps.sort((a, b) => a - b); const mid = gaps[30], r = renderer.getPixelRatio(); gaps = [];
+    if (mid > 19 && r > 1 && Math.abs(scroll - scrollY) < 1) { renderer.setPixelRatio(Math.max(1, r * .85)); measure(); wait = 40; }
+  };
+  const frame = (now) => {
+    requestAnimationFrame(frame);
+    const gap = now - last, dt = Math.min(.05, gap / 1000); last = now; time += dt;
+    const damp = (a, b, k) => a + (b - a) * (1 - Math.exp(-dt * k));
+    scroll = still ? scrollY : damp(scroll, scrollY, 12);
+    const which = boxes.findIndex(([a, b]) => b + H * .5 * 0 > scrollY && a < scrollY + H || (a === 0 && scrollY < b + H * .5));
+    canvas.style.visibility = which < 0 ? 'hidden' : '';
+    if (which < 0) return;
+    pace(gap);
+    const p = (scroll - boxes[which][0]) / H, half = Math.tan(20 * deg);
+    let x, y, z = 10, gain = 1, open = 1;
+    if (which === 0) { x = phone ? .24 : .4; y = (phone ? -.52 : -.26) + p * .55; z = (phone ? 13 : 10) - clamp(p, 0, 1.2) * 4.2; open = phone ? .72 : 1; gain = 1 - clamp(p - .55, 0, 1) * .9; }
+    else if (which === 1) { x = -1.02 - Math.max(p, 0) * .25; y = -.58 + p * 2; z = 9.5; gain = .75; open = 1.45; }
+    else { x = 0; y = phone ? -.52 : -.56; z = (phone ? 13 : 10) - (p + 1) * .6; gain = phone ? .5 : .75; open = .3 + .8 * clamp(p + 1); }
+    u.uShift.value.set(x, y); u.uWide.value = which ? 1 : 0; u.uOpen.value = open; u.uGain.value = gain;
+    camera.position.z = z; u.uFocus.value = z;
+    if (which === 0) { legend.style.opacity = 1 - clamp(p * 5); legend.style.visibility = p > .2 ? 'hidden' : ''; launch.style.left = (x + 1) * 50 + '%'; launch.style.top = (phone ? .76 : .63) * H + 'px'; }
+    u.uPush.value = damp(u.uPush.value, mouse.on && !still ? .62 : 0, 5);
+    const tx = (mouse.x - x) * half * z * camera.aspect, ty = (mouse.y - y) * half * z, P = u.uPtr.value, Q = u.uNdc.value;
+    if (Math.abs(P.x) > 50) { P.set(tx, ty); Q.set(mouse.x, mouse.y); }
+    P.set(damp(P.x, tx, 9), damp(P.y, ty, 9)); Q.set(damp(Q.x, mouse.x, 9), damp(Q.y, mouse.y, 9));
+    const lit = hover >= 0 ? hover : chosen;
+    pick.forEach((v, i) => { pick[i] = damp(v, lit < 0 ? 1 : i === lit ? 1.7 : .1, 7); }); u.uPick.value.fromArray(pick);
+    flare = damp(flare, 0, 2.6); u.uFlare.value = flare;
+    u.uTime.value = still ? 3 : time; u.uDrift.value = still ? 0 : scroll / H;
+    renderer.setRenderTarget(rt); renderer.render(scene, camera);
+    renderer.setRenderTarget(null); renderer.render(post, flat);
+  };
+  requestAnimationFrame(frame);
+};
+start().catch((e) => { console.warn(e); root.classList.add('nogl'); });
+</script>
+</body>
+</html>

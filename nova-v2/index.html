@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nova: see every coding agent at once</title>
+<meta name="description" content="Nova is a native desktop app that draws each running coding agent as a strand of light, so you can see which are working, done or waiting for you.">
+<meta name="theme-color" content="#050507">
+<meta property="og:title" content="Nova: see every coding agent at once">
+<meta property="og:description" content="A native desktop app for running many AI coding agents in one window.">
+<meta property="og:image" content="product/constellation.webp">
+<link rel="icon" href="product/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cascadia+Mono&family=Inter:wght@400;500&family=Literata:opsz,wght@7..72,400&display=swap">
+<style>
+:root{
+  --space:#050507; --ink:#eceef4; --ink-2:#b4b6be; --line:rgba(236,238,244,.13);
+  --nova:#ff7a1a; --amber:#ffc857;
+  --paper:#f0eee6; --soot:#1f1c17; --soot-2:#5f594e; --paper-line:rgba(31,28,23,.16);
+  --m:48px; --serif:Literata,Georgia,serif; --sans:Inter,system-ui,sans-serif; --mono:"Cascadia Mono",Consolas,monospace;
+  --display:clamp(44px,min(7.4vw,13vh),112px); --head:clamp(36px,min(5vw,9vh),72px);
+  --out:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--space);color:var(--ink);scrollbar-color:#3b3c42 var(--space);-webkit-text-size-adjust:100%}
+body{font:400 17px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+::selection{background:var(--nova);color:#120700}
+a{color:inherit}
+h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.022em;line-height:1.05;text-wrap:balance;font-optical-sizing:auto}
+h1{font-size:var(--display)}
+h2{font-size:var(--head)}
+p{text-wrap:pretty}
+.soft{color:var(--ink-2)}
+code,kbd{font-family:var(--mono);font-size:.9em}
+kbd{padding:2px 7px;border-radius:6px;background:rgba(236,238,244,.12);color:var(--ink);white-space:nowrap}
+:focus-visible{outline:2px solid var(--nova);outline-offset:3px;border-radius:6px}
+.skip{position:fixed;left:16px;top:-80px;z-index:20;background:var(--ink);color:var(--space);padding:12px 16px;border-radius:7px}
+.skip:focus{top:16px}
+
+#stage{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:0;display:block}
+main,footer{position:relative;z-index:1}
+
+.bar{position:fixed;z-index:10;top:20px;left:50%;transform:translateX(-50%);height:56px;padding:0 8px 0 18px;border-radius:28px;display:flex;align-items:center;gap:28px;white-space:nowrap;font-size:15px;background:rgba(14,14,17,.92);box-shadow:inset 0 0 0 1px var(--line);transition:background .3s,box-shadow .3s}
+.bar[data-glass]{background:linear-gradient(rgba(8,8,10,.1),rgba(8,8,10,.62) 30%,rgba(8,8,10,.62) 70%,rgba(8,8,10,.1));box-shadow:inset 0 0 0 1px transparent}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;font:400 21px/1 var(--serif);min-height:44px;padding-bottom:2px}
+.brand img{width:26px;height:26px}
+.bar nav{display:flex;gap:4px}
+.bar nav a{text-decoration:none;color:var(--ink);padding:10px 12px;border-radius:22px;transition:background .15s}
+.bar nav a:hover{background:rgba(236,238,244,.1)}
+
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;height:56px;padding:0 30px;border-radius:28px;background:linear-gradient(#ff9345,var(--nova) 55%,#f56a08);box-shadow:inset 0 1px 0 rgba(255,236,214,.65),0 0 0 1px rgba(255,122,26,.3),0 10px 44px -8px rgba(255,122,26,.55);color:#1a0a00;font:500 17px/1 var(--sans);text-decoration:none;transition:transform .16s var(--out),box-shadow .2s;overflow:hidden}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,246,232,.75) 50%,transparent 65%);transform:translateX(-110%)}
+.btn:hover{box-shadow:inset 0 1px 0 rgba(255,236,214,.8),0 0 0 1px rgba(255,150,70,.6),0 10px 60px -4px rgba(255,122,26,.85)}
+.btn:hover::after{transform:translateX(110%);transition:transform .7s var(--out)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{border-radius:28px}
+.bar .btn{height:40px;padding:0 18px;font-size:15px;box-shadow:inset 0 1px 0 rgba(255,236,214,.65)}
+.act{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.quiet{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:5px;text-decoration-color:rgba(236,238,244,.4);transition:text-decoration-color .15s}
+.quiet:hover{text-decoration-color:currentColor}
+
+.hero{height:100vh;height:100svh;min-height:560px;padding:0 var(--m) 56px;display:flex;flex-direction:column;justify-content:flex-end}
+.hero h1{max-width:9.6em;margin-left:-.04em}
+.hero h1 span{display:block;overflow:clip;padding-bottom:.14em;margin-bottom:-.14em}
+.hero h1 i{display:block;font-style:normal;animation:rise 1s var(--out) both}
+.hero h1 span+span i{animation-delay:.09s}
+@keyframes rise{from{transform:translateY(112%)}}
+.hero-foot{display:grid;gap:32px;margin-top:24px;max-width:33em}
+.hero-foot>*{animation:clear 1s .35s var(--out) both}
+@keyframes clear{from{opacity:0;filter:blur(8px);transform:translateY(12px)}}
+
+.hero-foot p,.beat p,.yours p:not(.names),.how{background:rgba(2,2,3,.78);box-shadow:0 0 10px 6px rgba(2,2,3,.78)}
+.pin{position:relative}
+.hold{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
+#gather{height:430vh}
+#gather h2{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0 auto;max-width:15em;padding:0 var(--m);text-align:center;opacity:0}
+#gather h2.two{top:auto;bottom:9vh;transform:none}
+.window{position:absolute;left:50%;top:50%;margin:0;border-radius:14px;box-shadow:0 0 0 1px rgba(236,238,244,.2),0 0 0 100vmax rgba(5,5,7,var(--shade,0));opacity:0}
+.window video{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;opacity:0;background:#000}
+.cap{position:absolute;left:0;right:0;top:100%;padding-top:16px;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:15px;color:var(--ink-2);opacity:0}
+.play{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:none;color:var(--ink);font:500 15px/1 var(--sans);cursor:pointer;transition:background .15s}
+.play:hover{background:rgba(236,238,244,.1)}
+.play:active{transform:scale(.97)}
+.play svg{width:14px;height:14px;fill:currentColor}
+
+#read{height:520vh}
+.beats{position:absolute;left:var(--m);right:var(--m);bottom:64px;display:grid}
+.beat{grid-area:1/1;align-self:end;opacity:0;visibility:hidden;transform:translateY(14px);filter:blur(8px);transition:opacity .2s,transform .2s,filter .2s,visibility 0s .2s}
+.beat.on{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity .55s .12s var(--out),transform .55s .12s var(--out),filter .55s .12s var(--out)}
+.beat h2{font-size:clamp(40px,min(6.2vw,11vh),92px)}
+.beat p{max-width:31em;margin-top:20px}
+.tip{position:absolute;left:0;top:0;font:400 clamp(18px,1.7vw,24px)/1.2 var(--serif);white-space:nowrap;opacity:0;will-change:transform;font-variant-numeric:tabular-nums}
+.card{position:absolute;left:0;top:0;width:var(--cw);aspect-ratio:726/392;border-radius:calc(var(--cw)*.022);background:url(product/card.webp) no-repeat;background-size:calc(var(--cw)*2.6446) auto;background-position:calc(var(--cw)*-1.1309) calc(var(--cw)*-.7149);transform-origin:0 0;opacity:0;--cw:min(620px,46vw,78vh);box-shadow:0 2px 6px rgba(0,0,0,.5),0 40px 90px -20px #000}
+
+#chat{padding:200px var(--m) 0}
+.split{display:grid;grid-template-columns:7fr 5fr;gap:32px 64px;align-items:end}
+.split p{max-width:29em;padding-bottom:6px}
+.shot{position:relative;margin:64px auto 0;width:min(1160px,100%);aspect-ratio:1280/860;overflow:hidden;border-radius:16px 16px 0 0;background:#1a1b1f;-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent)}
+.shot img{position:absolute;width:150%;height:auto;left:-25%;top:0;transform:translateY(-9.78%);max-width:none}
+.more{margin-top:96px;padding-bottom:240px;display:grid;grid-template-columns:repeat(2,1fr);column-gap:64px;list-style:none;padding-left:0}
+.more li{display:grid;grid-template-columns:11em 1fr;gap:16px;padding:18px 0;border-top:1px solid var(--line)}
+.more b{font-weight:500}
+.more span{color:var(--ink-2)}
+
+#cost{height:330vh}
+#savings{position:absolute;top:56%}
+.rm #savings{top:0}
+.paper{position:absolute;inset:0;background:var(--paper);color:var(--soot);clip-path:circle(0 at 50% 50%);display:flex;flex-direction:column;justify-content:center;padding:96px var(--m) 40px}
+.paper h2{max-width:13em}
+.modes{width:100%;border-collapse:collapse;margin-top:clamp(20px,5vh,56px);font-variant-numeric:tabular-nums}
+.modes th,.modes td{text-align:left;font-weight:400;padding:0;border-top:1px solid var(--paper-line)}
+.modes thead th{border:0;font-size:13px;color:var(--soot-2);padding-bottom:10px}
+.modes tbody th{width:15%;font:400 clamp(22px,2.2vw,32px)/1.1 var(--serif);letter-spacing:-.01em}
+.modes .n{width:12%;text-align:right}
+.modes .bar-cell{position:relative;height:clamp(76px,14vh,124px)}
+.modes svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.modes output{position:absolute;top:50%;left:0;font:400 clamp(24px,3.4vw,48px)/1 var(--serif);letter-spacing:-.02em;white-space:nowrap;transform:translate(0,-50%)}
+.modes output small{font:400 15px/1 var(--sans);letter-spacing:0;color:var(--soot-2);margin-left:8px}
+.fine{margin-top:clamp(16px,3vh,32px);max-width:52em;font-size:15px;color:var(--soot-2)}
+.modes tbody tr{transition:background .15s}
+.modes tbody tr:hover{background:rgba(31,28,23,.045)}
+
+#yours{min-height:150vh;padding:0 var(--m);display:flex;align-items:center}
+.yours{width:min(52%,760px);margin-left:auto}
+.yours p{max-width:33em;margin-top:24px}
+.names{margin-top:64px;padding:28px 0 0;border-top:1px solid var(--line);font:400 clamp(22px,2.1vw,30px)/1.45 var(--serif);letter-spacing:-.01em}
+
+#get{min-height:112vh;min-height:112svh;padding:0 var(--m) 64px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center}
+#get h2{font-size:var(--display);max-width:9em}
+#get .btn{margin-top:40px;height:64px;padding:0 40px;border-radius:32px;font-size:19px}
+#get .how{margin-top:28px;max-width:35em}
+footer{padding:0 var(--m) 36px;display:flex;justify-content:space-between;align-items:center;gap:8px 32px;flex-wrap:wrap;font-size:15px;color:var(--ink-2)}
+footer div{display:flex;gap:28px}
+
+.nogl #stage{display:none}
+.nogl .hero{background:linear-gradient(transparent 30%,var(--space) 92%),url(product/constellation.webp) 60% 20%/cover}
+
+@media (max-width:1000px){
+  .split{grid-template-columns:1fr}
+  .more{grid-template-columns:1fr}
+  .yours{width:min(100%,600px)}
+}
+@media (max-width:760px){
+  :root{--m:20px}
+  body{font-size:16px}
+  .bar{top:12px;left:20px;right:20px;transform:none;justify-content:space-between}
+  .bar nav{display:none}
+  .hero{padding-bottom:max(28px,env(safe-area-inset-bottom))}
+  .hero-foot{margin-top:20px;gap:24px}
+  .hero .btn{height:52px}
+  #gather{height:320vh}
+  #read{height:400vh}
+  .beats{bottom:40px}
+  .beat p{margin-top:16px;min-height:6em}
+  .card{--cw:min(350px,calc(100vw - 40px),70vh)}
+  #chat{padding-top:128px}
+  .shot{width:calc(100% + 20px);margin:48px 0 0;aspect-ratio:3/4;border-radius:14px 0 0 0}
+  .shot img{width:1020px;left:-170px;transform:translateY(-62px)}
+  .more{margin-top:64px;padding-bottom:128px}
+  .more li{grid-template-columns:1fr;gap:2px;padding:14px 0}
+  #cost{height:260vh}
+  .paper{padding:84px 20px 24px}
+  .modes thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .modes,.modes tbody{display:block}
+  .modes tr{display:grid;grid-template-columns:1fr auto auto;gap:0 16px;align-items:baseline;border-top:1px solid var(--paper-line);padding:12px 0 6px}
+  .modes tbody th,.modes td{border:0;width:auto!important}
+  .modes tbody th{order:0}
+  .modes .n{order:1;font-size:14px;color:var(--soot-2)}
+  .modes .n::before{content:attr(data-l) " "}
+  .modes .bar-cell{order:2;grid-column:1/-1;height:clamp(56px,9.5vh,84px)}
+  .fine{font-size:13px}
+  #yours{min-height:130vh;align-items:flex-end;padding-bottom:128px}
+  .names{margin-top:40px}
+  footer{padding-bottom:max(28px,env(safe-area-inset-bottom))}
+}
+@media (max-height:620px) and (min-width:761px){
+  :root{--display:clamp(36px,12vh,72px);--head:clamp(30px,9vh,52px)}
+  .hero{min-height:0;padding-bottom:28px}
+  .hero-foot{margin-top:16px}
+  .beats{bottom:28px}
+  .beat h2{font-size:clamp(32px,10vh,56px)}
+  .beat p{margin-top:10px;max-width:26em;font-size:15px}
+  .paper{padding:80px var(--m) 12px}
+  .modes{margin-top:8px}
+  .modes .bar-cell{height:13vh}
+  .modes thead th{padding-bottom:4px}
+  .fine{margin-top:8px;font-size:13px}
+}
+.rm .pin{height:auto!important}
+.rm .hold{position:relative;height:auto;padding:128px var(--m)}
+.rm #gather h2{position:static;transform:none;opacity:1;margin-bottom:48px}
+.rm .window{position:relative;left:auto;top:auto;transform:none!important;width:100%!important;height:auto!important;max-width:1040px;margin:0 auto 64px;opacity:1}
+.rm .window video,.rm .cap{opacity:1}
+.rm .beats{position:static;gap:64px}
+.rm .beat{grid-area:auto;opacity:1;visibility:visible;transform:none;filter:none}
+.rm #read .hold{display:flex;flex-direction:column}
+.rm .card{order:2;position:relative;opacity:1;transform:none!important;margin-top:48px}
+.rm .tip{display:none}
+.rm #cost .hold{padding:0}
+.rm .paper{position:relative;clip-path:none!important;padding-block:128px}
+.rm *,.rm *::before,.rm *::after{animation:none!important;transition-duration:.01s!important}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<header class="bar" data-glass>
+  <a class="brand" href="#top" aria-label="Nova, back to top"><img src="product/icon.png" alt="" width="26" height="26">Nova</a>
+  <nav aria-label="Page">
+    <a href="#read">Strands</a>
+    <a href="#chat">Chats</a>
+    <a href="#savings">Savings</a>
+    <a href="https://github.com/joezhuo2/nova">Source</a>
+  </nav>
+  <a class="btn" href="https://github.com/joezhuo2/nova/releases/latest">Download</a>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <h1 aria-label="See every coding agent at once"><span aria-hidden="true"><i>See every coding</i></span><span aria-hidden="true"><i>agent at once</i></span></h1>
+    <div class="hero-foot">
+      <p>Nova is a native desktop app that draws each running agent as a strand of light. One look tells you which are working, which are done and which are waiting for you.</p>
+      <div class="act">
+        <a class="btn" href="https://github.com/joezhuo2/nova/releases/latest">Download Nova</a>
+        <span class="soft">Windows, macOS and Linux</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="pin" id="gather" aria-label="From many terminals to one window">
+    <div class="hold">
+      <h2 class="one">In separate terminals, every agent looks the same</h2>
+      <h2 class="two">In Nova, each one is a strand</h2>
+      <figure class="window">
+        <video src="product/demo.mp4" muted loop playsinline preload="auto" aria-label="Screen recording of Nova: hovering a strand, opening its chat, allowing a permission request and zooming back out"></video>
+        <figcaption class="cap"><span>The real app, running with placeholder agents</span>
+          <button class="play" type="button"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.5v12H2zM8.500 1H12v12H8.500z"/></svg><span>Pause</span></button>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="pin" id="read" aria-label="How to read a strand">
+    <div class="hold">
+      <div class="tip" aria-hidden="true"></div>
+      <div class="card" role="img" aria-label="Nova’s hover card: Review the auth middleware, needs permission, 27% context, with Allow and Deny buttons"></div>
+      <div class="beats">
+        <div class="beat"><h2>Colour is the model</h2><p class="soft">Gold for Fable, pale blue for Sonnet, ice white for Haiku, orange for Opus. You can change each one in Settings.</p></div>
+        <div class="beat"><h2>Length is context used</h2><p class="soft">The longer the strand, the fuller that agent’s context window.</p></div>
+        <div class="beat"><h2>A pulse is a tool call</h2><p class="soft">Light runs down the strand each time the agent uses a tool. A strand that waits is still.</p></div>
+        <div class="beat"><h2>Amber needs you</h2><p class="soft">Point at the strand to read the request. <kbd>Ctrl+Y</kbd> allows it, <kbd>Ctrl+N</kbd> denies it, and <kbd>Alt+U</kbd> takes you to the next agent that is waiting.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="chat">
+    <div class="split">
+      <h2>Open a strand and the whole chat is there</h2>
+      <p class="soft">Messages, tool calls, files and a terminal share one card. Comment on a line of a diff and the comment goes back to the agent.</p>
+    </div>
+    <div class="shot"><img src="product/chat.webp" width="1920" height="1200" alt="A Nova chat named Add rate limiting to the API, with a Rust code block, a table and 41% context used"></div>
+    <ul class="more">
+      <li><b>Coordinator</b><span>Splits a goal into threads and reviews them</span></li>
+      <li><b>Git worktrees</b><span>One for each session, if you want it</span></li>
+      <li><b>Auto-fix CI</b><span>Sends failing checks back to the agent</span></li>
+      <li><b>Live preview</b><span>Your dev server in the chat, on Windows</span></li>
+      <li><b>Rewind</b><span>Fork from any message you sent</span></li>
+      <li><b>Search</b><span><kbd>Ctrl+K</kbd> finds sessions, messages and settings</span></li>
+      <li><b>SSH and WSL</b><span>Agents on your other machines</span></li>
+      <li><b>Phone dispatch</b><span>Start agents from the Claude app</span></li>
+    </ul>
+  </section>
+
+  <section class="pin" id="cost">
+    <span id="savings"></span>
+    <div class="hold">
+      <div class="paper">
+        <h2>Eco mode does the same work for a third less</h2>
+        <table class="modes">
+          <thead><tr><th scope="col">Mode</th><th scope="col">Cost</th><th scope="col" class="n">Quality</th><th scope="col" class="n">Time</th></tr></thead>
+          <tbody>
+            <tr data-v="100"><th scope="row">No mode</th><td class="bar-cell"><svg aria-hidden="true"></svg><output>Baseline</output></td><td class="n" data-l="Quality">97.3%</td><td class="n" data-l="Time">Baseline</td></tr>
+            <tr data-v="67"><th scope="row">Eco</th><td class="bar-cell"><svg aria-hidden="true"></svg><output><span>33%</span><small>less</small></output></td><td class="n" data-l="Quality">98.1%</td><td class="n" data-l="Time">42% less</td></tr>
+            <tr data-v="43"><th scope="row">Feather</th><td class="bar-cell"><svg aria-hidden="true"></svg><output><span>57%</span><small>less</small></output></td><td class="n" data-l="Quality">96.3%</td><td class="n" data-l="Time">64% less</td></tr>
+          </tbody>
+        </table>
+        <p class="fine">Measured on nine coding tasks with Claude models, 63 runs each way per mode. Eco’s higher score is within normal variation, so read it as no loss. Savings on other providers are not measured.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours">
+    <div class="yours">
+      <h2>Sessions you started in a terminal show up too</h2>
+      <p>Claude Code sessions from outside Nova appear as strands, read-only while they run. Once one is idle, send it a message to carry on inside Nova. The original transcript stays untouched.</p>
+      <p class="names">Claude, Codex, Gemini, GitHub Copilot, opencode, Kiro, Qwen, Antigravity, Grok, and local models through Ollama</p>
+      <p class="soft">Each provider runs through its own CLI and sign-in.</p>
+    </div>
+  </section>
+
+  <section id="get">
+    <h2>Go and see what they’re doing</h2>
+    <a class="btn" href="https://github.com/joezhuo2/nova/releases/latest">Download Nova</a>
+    <p class="how">On Windows, run the installer. On macOS and Linux, unpack the archive and run <code>./nova</code>. To look around first, <code>nova --demo</code> opens it with placeholder agents.</p>
+  </section>
+</main>
+
+<footer>
+  <span>MIT licensed. Written in Rust, drawn with wgpu.</span>
+  <div><a class="quiet" href="https://github.com/joezhuo2/nova">Source on GitHub</a><a class="quiet" href="https://github.com/joezhuo2/nova/releases">All releases</a></div>
+</footer>
+
+<script type="module">
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (RM) document.documentElement.classList.add('rm');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (p, a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
+const mix = (a, b, t) => a + (b - a) * t;
+
+const el = { gather: $('#gather'), read: $('#read'), chat: $('#chat'), shot: $('.shot'), cost: $('#cost'), yours: $('#yours'), get: $('#get'),
+  one: $('.one'), two: $('.two'), win: $('.window'), video: $('.window video'), cap: $('.cap'), play: $('.play'), tip: $('.tip'), card: $('.card'), paper: $('.paper'), bar: $('.bar') };
+const beats = $$('.beat'), heroParts = $$('.hero > *');
+const box = {};
+let W = 0, H = 0, phone = false, cardW = 0, cardH = 0, tipW = 0;
+const measure = () => {
+  W = document.documentElement.clientWidth; H = $('.hold').clientHeight || innerHeight; phone = W <= 760;
+  if (RM) H = innerHeight;
+  for (const k of ['gather', 'read', 'chat', 'shot', 'cost', 'yours', 'get']) {
+    const r = el[k].getBoundingClientRect(); box[k] = { top: r.top + scrollY, h: r.height };
+  }
+  cardW = el.card.offsetWidth; cardH = el.card.offsetHeight;
+  drawBundles();
+};
+const pinned = (k, y) => clamp((y - box[k].top) / Math.max(1, box[k].h - H));
+
+const rows = $$('.modes tbody tr').map((tr, n) => ({ v: +tr.dataset.v / 100, svg: $('svg', tr), out: $('output', tr), num: $('output span', tr), cell: $('.bar-cell', tr), n }));
+const inks = ['#8b8374', '#c9540a', '#c9540a'];
+function drawBundles() {
+  for (const r of rows) {
+    r.w = r.cell.clientWidth; r.h = r.cell.clientHeight;
+    if (!r.svg.childElementCount) for (let i = 0; i < 11; i++) {
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('fill', 'none'); p.setAttribute('stroke', inks[r.n]); p.setAttribute('stroke-width', i % 3 ? 1.3 : 2.2); p.setAttribute('stroke-linecap', 'round');
+      p.setAttribute('opacity', .5 + (i % 4) * .15); r.svg.append(p);
+    }
+    r.last = -1;
+  }
+}
+function setBundle(r, k) {
+  if (Math.abs(k - r.last) < .0004) return; r.last = k;
+  const full = r.w * (phone ? .72 : .76), x1 = full * mix(1, r.v, k), mid = r.h * .5, amp = Math.min(17, r.h * .19);
+  [...r.svg.children].forEach((p, i) => {
+    const a = i * 2.4, end = x1 - ((i * 7) % 11) * .9; let d = '';
+    for (let s = 0; s <= 18; s++) {
+      const t = s / 18, spread = .22 + .78 * Math.min(1, t * 1.6);
+      d += (s ? 'L' : 'M') + (end * t).toFixed(1) + ' ' + (mid + Math.sin(a + t * 4.2 + r.n) * amp * spread * (.45 + .55 * ((i * 5) % 11) / 11)).toFixed(1);
+    }
+    p.setAttribute('d', d);
+  });
+  if (r.num) r.num.textContent = Math.round((1 - mix(1, r.v, k)) * 100) + '%';
+  if (r.n) { r.out.style.transform = `translate(${(x1 + 20).toFixed(1)}px,-50%)`; r.out.style.color = ''; }
+  else if (phone) r.out.style.display = 'none';
+  else { r.out.style.display = ''; r.out.style.cssText += ';font:400 15px/1 var(--sans);letter-spacing:0;color:var(--soot-2)'; r.out.style.transform = `translate(${(x1 + 20).toFixed(1)}px,-50%)`; }
+}
+
+let wantPlay = !RM, inView = false;
+const syncVideo = () => { if (wantPlay && inView) el.video.play().catch(() => {}); else el.video.pause(); };
+const label = () => { $('span', el.play).textContent = wantPlay ? 'Pause' : 'Play'; $('path', el.play).setAttribute('d', wantPlay ? 'M2 1h3.5v12H2zM8.500 1H12v12H8.500z' : 'M3 1l10 6-10 6z'); };
+label();
+el.play.addEventListener('click', () => { wantPlay = !wantPlay; label(); syncVideo(); });
+const setView = (v) => { if (v !== inView) { inView = v; if (v && !RM) el.video.currentTime = 2; syncVideo(); } };
+
+const MODELS = [['Fable', '#FFD36B'], ['Opus', '#FF8A3C'], ['Sonnet', '#9CC4FF'], ['Haiku', '#EAF4FF']], TOUR = [0, 2, 3, 1];
+const say = (n, t) => { if (n.textContent !== t) n.textContent = t; };
+let beatNow = -1;
+
+let scene3d = null;
+function dom(y, gp, rp, cp) {
+  if (RM) { rows.forEach(r => setBundle(r, 1)); return; }
+  const o1 = seg(gp, .02, .09) * (1 - seg(gp, .25, .31)), o2 = seg(gp, .40, .47) * (1 - seg(gp, .56, .61));
+  el.one.style.opacity = o1; el.two.style.opacity = o2;
+  el.one.style.visibility = o1 < .01 ? 'hidden' : ''; el.two.style.visibility = o2 < .01 ? 'hidden' : '';
+  const f = seg(gp, .58, .76), ww = phone ? W - 40 : Math.min(1120, W - 96, (H - 200) * 16 / 9), wh = phone ? Math.min(H - 230, ww * 1.15) : ww * 9 / 16;
+  const w = mix(W + 40, ww, f), h = mix(H + 40, wh, seg(gp, .56, .73)), dy = f * (phone ? 6 : 10);
+  el.win.style.width = w + 'px'; el.win.style.height = h + 'px';
+  el.win.style.transform = `translate(-50%,-50%) translateY(${dy}px)`;
+  el.win.style.opacity = gp > .56 ? 1 : 0; el.win.style.visibility = gp > .56 ? '' : 'hidden';
+  el.win.style.setProperty('--shade', seg(gp, .6, .78));
+  el.video.style.opacity = seg(gp, .7, .8); el.cap.style.opacity = seg(gp, .8, .86);
+  const vb = box.gather.top + box.gather.h;
+  setView(gp > .69 && y < vb);
+
+  const b = y < box.read.top - H * .45 ? -1 : rp < .24 ? 0 : rp < .47 ? 1 : rp < .67 ? 2 : 3;
+  if (b !== beatNow) { beatNow = b; beats.forEach((n, i) => n.classList.toggle('on', i === b)); }
+
+  const far = Math.hypot(W, H) * .5 + 20, open = seg(cp, .0, .34);
+  el.paper.style.clipPath = open >= 1 ? 'none' : `circle(${(open * far).toFixed(1)}px at 50% 50%)`;
+  el.paper.style.visibility = open < .002 ? 'hidden' : '';
+  rows.forEach((r, i) => setBundle(r, seg(cp, .3 + i * .05, .6 + i * .05)));
+  const gone = 1 - seg(y, H * .12, H * .42);
+  heroParts.forEach(n => { n.style.opacity = gone; n.style.visibility = gone < .01 ? 'hidden' : ''; });
+}
+
+let sy = scrollY, last = performance.now(), mouse = { x: 9, y: 9, tx: 9, ty: 9, px: 0, py: 0 }, flare = 0;
+addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; mouse.tx = e.clientX / W * 2 - 1; mouse.ty = 1 - e.clientY / innerHeight * 2; if (mouse.x > 5) { mouse.x = mouse.tx; mouse.y = mouse.ty; } }, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => { mouse.tx = mouse.ty = mouse.x = mouse.y = 9; });
+$$('.btn').forEach(b => { b.addEventListener('pointerenter', () => { flare = Math.max(flare, .5); }); b.addEventListener('click', () => { flare = 1.4; }); });
+addEventListener('resize', measure);
+new ResizeObserver(measure).observe(document.body);
+document.fonts?.ready.then(measure);
+measure();
+
+function tick(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  sy += (scrollY - sy) * (1 - Math.exp(-dt * 9)); if (Math.abs(scrollY - sy) < .2) sy = scrollY;
+  const gp = pinned('gather', sy), rp = pinned('read', sy), cp = pinned('cost', sy);
+  dom(sy, gp, rp, cp);
+  scene3d?.(sy, gp, rp, cp, dt, now / 1000);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+try {
+  const THREE = await import('three');
+  scene3d = build(THREE);
+} catch (e) { console.warn(e); document.documentElement.classList.add('nogl'); el.bar.removeAttribute('data-glass'); }
+
+function build(THREE) {
+  const createGlass = glassFactory(THREE);
+  const canvas = $('#stage');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+  const glass = createGlass(renderer, { bloom: .95, mid: .26, clear: 1, grain: .022 });
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#050507');
+  const cam = new THREE.PerspectiveCamera(40, 1, .05, 200);
+  const TAN = Math.tan(20 * Math.PI / 180);
+
+  const N = 16, F = 9, SEG = 110;
+  const hex = MODELS.map(m => new THREE.Color(m[1]));
+  const defs = [
+    [160, 6.4, .3, 0], [168, 4.3, -.2, 1], [151, 7.4, .5, 2],
+    [64, 5.6, .4, 0], [71, 3.3, 0, 2], [55, 7.6, .5, 1],
+    [9, 6.4, .5, 2], [-3, 3.9, -.2, 3],
+    [-55, 5.4, .3, 0], [-64, 4.4, -.2, 2], [-46, 7.2, .6, 1], [-72, 3.1, .1, 3],
+    [0, 1.5, 0, 2, 0, 26], [0, 1.3, 0, 3, 0, -24], [0, 1.7, 0, 2, 5, -28], [0, 1.4, 0, 3, 10, 27],
+  ].map((d, i) => ({ a: d[0] * Math.PI / 180, len: d[1], z: d[2], col: hex[d[3]], parent: d[4], fork: (d[5] || 0) * Math.PI / 180, bend: Math.sin(i * 2.7) * .11, ph: i * 1.713, still: i === 1 || i === 4 || i === 7 }));
+  const v3 = () => Array.from({ length: N }, () => new THREE.Vector3());
+  const u = {
+    P0: { value: v3() }, P1: { value: v3() }, P2: { value: v3() }, P3: { value: v3() },
+    Col: { value: Array.from({ length: N }, () => new THREE.Color()) },
+    A: { value: Array.from({ length: N }, () => new THREE.Vector4()) },
+    B: { value: Array.from({ length: N }, () => new THREE.Vector4()) },
+    shift: { value: new THREE.Vector2() }, mouse: { value: new THREE.Vector2(9, 9) }, res: { value: new THREE.Vector2(1, 1) },
+    time: { value: 0 }, power: { value: 1 }, spread: { value: 1 }, rowGap: { value: .1 },
+  };
+  const LENS = `
+    uniform vec2 shift, mouse, res; uniform float time;
+    vec2 part(vec2 n, float reach, float amount){ float asp = res.x / res.y; vec2 d = (n - mouse) * vec2(asp, 1.); float l = length(d); return n + d / max(l, .001) * amount * exp(-l * l / (reach * reach)) / vec2(asp, 1.); }`;
+  const geo = new THREE.InstancedBufferGeometry();
+  const base = [], idx = [];
+  for (let i = 0; i <= SEG; i++) base.push(i / SEG, -1, 0, i / SEG, 1, 0);
+  for (let i = 0; i < SEG; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(base, 3)); geo.setIndex(idx);
+  const inst = []; for (let s = 0; s < N; s++) for (let f = 0; f < F; f++) inst.push(s, f, Math.abs(Math.sin((s * 17.13 + f * 5.77) * 12.9898) * 43758.5453) % 1);
+  geo.setAttribute('id', new THREE.InstancedBufferAttribute(new Float32Array(inst), 3)); geo.instanceCount = N * F;
+  const add = { transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor };
+  const strands = new THREE.Mesh(geo, new THREE.ShaderMaterial({ ...add, side: THREE.DoubleSide, uniforms: u,
+    vertexShader: `${LENS}
+      attribute vec3 id; uniform vec3 P0[${N}], P1[${N}], P2[${N}], P3[${N}], Col[${N}]; uniform vec4 A[${N}], B[${N}]; uniform float spread, rowGap;
+      varying float vT, vE, vDim, vLane, vSeed, vLen; varying vec3 vCol; varying vec4 vA, vB;
+      vec3 curve(int s, float t){
+        float m = 1. - t; vec3 c = P0[s]*m*m*m + 3.*P1[s]*m*m*t + 3.*P2[s]*m*t*t + P3[s]*t*t*t;
+        vec3 d = normalize(P3[s] - P0[s] + vec3(1e-4)); vec3 n1 = normalize(cross(d, vec3(.13,.2,1.))), n2 = cross(d, n1);
+        float a = id.y * 2.399 + time * .16 + t * (2.2 + id.z * 2.) + id.z * 5.;
+        float r = (.3 + .7 * id.z) * .105 * spread * A[s].z * mix(.1, 1., smoothstep(0., .75, t));
+        vec3 bundle = (n1 * cos(a) + n2 * sin(a)) * r;
+        return c + mix(bundle, vec3(0., (id.y - ${((F - 1) / 2).toFixed(1)}) * -rowGap, 0.), A[s].y);
+      }
+      void main(){
+        int s = int(id.x + .5); float t = position.x;
+        vec4 c = projectionMatrix * viewMatrix * vec4(curve(s, t), 1.);
+        vec4 e = projectionMatrix * viewMatrix * vec4(curve(s, t + .008), 1.);
+        float asp = res.x / res.y;
+        vec2 p = c.xy / c.w + shift, q = e.xy / e.w + shift;
+        float pull = .075 * smoothstep(.02, .3, t) * (1. - A[s].y);
+        p = part(p, .24, pull); q = part(q, .24, pull);
+        vec2 dir = normalize((q - p) * vec2(asp, 1.) + vec2(1e-6)); vec2 nor = vec2(-dir.y, dir.x) / vec2(asp, 1.);
+        float world = mix(.017 * min(A[s].z, 1.15) * (.6 + id.z * .8), rowGap * .2, A[s].y);
+        float half_ = world * projectionMatrix[1][1] / c.w * 1.6, least = 1.5 / res.y;
+        vDim = min(1., half_ / least); half_ = max(half_, least);
+        p += nor * position.y * half_;
+        gl_Position = vec4(p * 1., 0., 1.);
+        if (c.w < .1) gl_Position = vec4(9.);
+        vT = t; vE = position.y; vLane = A[s].y; vSeed = id.z; vCol = Col[s]; vA = A[s]; vB = B[s]; vLen = id.y;
+      }`,
+    fragmentShader: `
+      uniform float time, power; varying float vT, vE, vDim, vLane, vSeed, vLen; varying vec3 vCol; varying vec4 vA, vB;
+      float h(float n){ return fract(sin(n * 91.345 + vSeed * 47.31) * 43758.5453); }
+      void main(){
+        float edge = exp(-vE * vE * 3.2) * smoothstep(1., .8, abs(vE));
+        float end = 1. - vSeed * .13, tip = 1. - smoothstep(end - .2, end, vT);
+        float hot = exp(-vT * 15.) * 2.2 * (1. - vLane);
+        float pulse = exp(-pow((vT - vB.x) * 13., 2.)) * vB.y;
+        float near = smoothstep(.8, .97, vT);
+        vec3 body = mix(vCol, vec3(1.), clamp(hot * .3, 0., .6)) * (.2 + .42 * vSeed * vSeed + hot) * tip;
+        body += mix(vCol, vec3(1.), .4) * pulse * 1.7 * tip;
+        body = mix(body, vB.z > 0. ? vec3(1., .5, .1) * 5. * tip : body, near * abs(vB.z));
+        body = mix(body, vB.z < 0. ? vec3(1., .1, .08) * 4. * tip : body, near * abs(vB.z));
+        float cols = 46., cell = floor(vT * cols), line = floor(time * .55 + vLen * .13 + vSeed);
+        float ragged = .3 + .68 * h(line + 3.);
+        float gap = step(.17, h(cell + line * 7.));
+        vec3 text = vec3(.2, .205, .22) * gap * step(vT, ragged) * step(.14, h(line + 5.)) * (.4 + .6 * h(line + 9.));
+        body *= mix(1., smoothstep(0., .16, vT), smoothstep(0., .08, vLane));
+        vec3 c = mix(body * edge, text * smoothstep(1., .55, abs(vE)), smoothstep(.15, .85, vLane));
+        gl_FragColor = vec4(c * vDim * vA.x * power, 1.);
+      }` }));
+  strands.frustumCulled = false;
+
+  const starN = matchMedia('(max-width:760px)').matches ? 800 : 1700, sp = [], ss = [];
+  for (let i = 0; i < starN; i++) { sp.push((Math.random() * 2 - 1) * 1.5, (Math.random() * 2 - 1) * 1.6, Math.random()); ss.push(Math.random() ** 7 * 2.6 + .8, Math.random()); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setAttribute('s', new THREE.Float32BufferAttribute(ss, 2));
+  const starU = { shift: u.shift, mouse: u.mouse, res: u.res, time: u.time, drift: { value: new THREE.Vector3() }, px: { value: 1 }, show: { value: 1 } };
+  const stars = new THREE.Points(sg, new THREE.ShaderMaterial({ ...add, uniforms: starU,
+    vertexShader: `${LENS} attribute vec2 s; uniform vec3 drift; uniform float px; varying float v;
+      void main(){ float k = .08 + position.z * .3; vec2 n = position.xy + shift * k * .5; n.y += drift.y * k; n *= mix(1., drift.z, k);
+        n = mod(n + vec2(1.5, 1.6), vec2(3., 3.2)) - vec2(1.5, 1.6);
+        n = part(n, .3, .1); gl_Position = vec4(n, 0., 1.); gl_PointSize = s.x * px * 1.7;
+        float w = fract(time / (9. + s.y * 14.) + s.y * 7.); v = (.25 + .5 * position.z) * (1. - .8 * exp(-pow((w - .5) * 60., 2.))); }`,
+    fragmentShader: `uniform float show; varying float v; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(vec3(.86, .9, 1.) * v * show * smoothstep(1., .3, d), 1.); }` }));
+  stars.frustumCulled = false;
+
+  const glowG = new THREE.BufferGeometry(); const GN = 4;
+  glowG.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(GN * 3), 3)); glowG.setAttribute('c', new THREE.Float32BufferAttribute(new Float32Array(GN * 4), 4));
+  const quadG = new THREE.InstancedBufferGeometry(); quadG.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); quadG.setIndex([0, 1, 2, 0, 2, 3]);
+  const gp0 = new THREE.InstancedBufferAttribute(new Float32Array(GN * 4), 4), gc0 = new THREE.InstancedBufferAttribute(new Float32Array(GN * 4), 4);
+  quadG.setAttribute('at', gp0); quadG.setAttribute('col', gc0); quadG.instanceCount = GN;
+  const glows = new THREE.Mesh(quadG, new THREE.ShaderMaterial({ ...add, uniforms: { shift: u.shift, mouse: u.mouse, res: u.res, time: u.time },
+    vertexShader: `${LENS} attribute vec4 at, col; varying vec2 q; varying vec4 vC;
+      void main(){ vec4 c = projectionMatrix * viewMatrix * vec4(at.xyz, 1.); vec2 n = c.xy / c.w + shift; if (col.a < .5) n = part(n, .24, .075);
+        n += position.xy * at.w * projectionMatrix[1][1] / c.w / vec2(res.x / res.y, 1.); q = position.xy; vC = col; gl_Position = vec4(n, 0., 1.); }`,
+    fragmentShader: `uniform float time; varying vec2 q; varying vec4 vC;
+      void main(){ float d = length(q); if (d > 1.) discard; float f = pow(1. - d, 2.);
+        vec3 c;
+        if (vC.a > .5) { float a = atan(q.y, q.x); float ray = pow(abs(cos(a * 4. + .2)), 14.) * .5 + pow(abs(cos(a * 7. - .4 + time * .03)), 20.) * .3;
+          float core = exp(-pow(d * 17., 2.)) * 9. + exp(-d * 24.) * 3.5; c = vec3(1., .86, .7) * core * (vC.a - 1.) + vC.rgb * (exp(-d * 7.5) * 1.15 + ray * exp(-d * 11.) * 1.5 + f * f * .13); c *= smoothstep(1., .6, d); }
+        else c = vC.rgb * (exp(-d * 5.) * f * 1.6);
+        gl_FragColor = vec4(c, 1.); }` }));
+  glows.frustumCulled = false;
+  scene.add(stars, glows, strands);
+
+  let buf = 0;
+  const size = () => {
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w) return;
+    renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); buf = 0; glass.refresh();
+  };
+  size(); addEventListener('resize', size);
+
+  const P = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], L = P.map(() => new THREE.Vector3()), rot = new THREE.Matrix4(), eul = new THREE.Euler(), dir = new THREE.Vector3(), per = new THREE.Vector3(), tv = new THREE.Vector3(), white = new THREE.Color('#ffffff'), amberC = new THREE.Color('#ff9a1f'), redC = new THREE.Color('#ff2a1c'), orange = new THREE.Color('#ff7a1a');
+  const bez = (p, t, o) => { const m = 1 - t; return o.set(0, 0, 0).addScaledVector(p[0], m * m * m).addScaledVector(p[1], 3 * m * m * t).addScaledVector(p[2], 3 * m * t * t).addScaledVector(p[3], t * t * t); };
+  const base3 = { x: 0, y: 0, D: 9, roll: 0, power: 1, nuc: 1, star: .75, fan: 1 };
+  const keyframes = () => {
+    const k = (y, s) => ({ y, s: { ...base3, ...s } }), g = box.gather, gl = g.h - H, r = box.read, c = box.cost, gc = (box.shot.top + (phone ? 120 : 200));
+    const hero = phone ? { x: .16, y: .22, D: 13, roll: .62, fan: .76 } : { x: .3, y: .24, D: 9.4 };
+    const yours = phone ? { y: .64, D: 15, roll: 7.01, fan: .74, star: .5 } : { x: -.62, y: .08, D: 10, roll: 8.6, fan: .95, star: .5 };
+    const headTop = $('#get h2').getBoundingClientRect().top + scrollY - (document.documentElement.scrollHeight - innerHeight);
+    const last = { y: Math.min(.95, 1 - 2 * (headTop - Math.min(80, H * .08)) / innerHeight), D: phone ? 13 : 9, roll: 7.01, fan: .7, star: .7 };
+    return [
+      k(0, hero), k(H * .12, hero),
+      k(g.top + gl * .04, { nuc: 0, D: 9 }), k(g.top + gl * .28, { nuc: 0, D: 9 }),
+      k(g.top + gl * .44, { D: phone ? 17 : 12, y: -.12, roll: .7, fan: .82 }), k(g.top + gl * .57, { D: phone ? 17 : 12, y: -.12, roll: .76, fan: .82 }),
+      k(g.top + gl * .76, { D: 34, roll: 1.3 }), k(g.top + gl, { D: 34, roll: 1.3, power: .0, nuc: 0 }),
+      k(r.top - H * .85, { x: phone ? -.9 : -.8, y: phone ? .3 : .3, D: 5.4, power: 0, nuc: 0 }),
+      k(r.top - H * .1, { x: phone ? -.9 : -.8, y: .3, D: 5.4 }), k(r.top + r.h - H, { x: phone ? -.9 : -.8, y: .3, D: 5.4 }),
+      k(r.top + r.h - H * .55, { x: -1.1, y: .9, D: 6, power: 0, nuc: 0, star: .5 }),
+      k(gc - H * .95, { D: 11, roll: 3.6, fan: .85, power: 0, nuc: .9, star: .4, dom: 1 }),
+      k(gc - H * .6, { D: 11, roll: 3.75, fan: .85, power: .85, nuc: .9, star: .4, dom: 1 }), k(gc - H * (phone ? .4 : -.05), { D: 11, roll: 3.95, fan: .85, power: .85, nuc: .9, star: .4, dom: 1 }),
+      k(gc + H * (phone ? 0 : .4), { D: 13, roll: 4.1, power: 0, nuc: 0, star: .4, dom: 1 }),
+      k(c.top - H * .55, { y: -.1, D: 20, roll: 4.4, power: 0, nuc: 0, star: .6 }),
+      k(c.top - H * .1, { D: 15, roll: 4.9, power: .9 }), k(c.top + (c.h - H) * .3, { D: 7, roll: 5.4, power: 1.1 }),
+      k(box.yours.top - H, { ...yours, y: yours.y - .15, roll: yours.roll - .2 }), k(box.yours.top + box.yours.h - H * .95, yours),
+      k(box.get.top + box.get.h - H * 1.02, last), k(1e9, last),
+    ];
+  };
+  let keys = keyframes(); new ResizeObserver(() => { keys = keyframes(); }).observe(document.body); addEventListener('resize', () => { keys = keyframes(); });
+  const S = { ...base3 }, tmp = new THREE.Color();
+  const born = performance.now() / 1000;
+  let flick = 0, solid = null, ang = 0, breathing = 0;
+
+  return (y, gp, rp, cp, dt, now) => {
+    if (document.hidden) return;
+    let i = 0; while (i < keys.length - 2 && y >= keys[i + 1].y) i++;
+    const a = keys[i], b = keys[i + 1], q = seg(y, a.y, b.y);
+    for (const k in base3) S[k] = mix(a.s[k], b.s[k], q);
+    if (RM) Object.assign(S, base3, phone ? { x: .16, y: .22, D: 13, roll: .62, fan: .76 } : { x: .3, y: .24, D: 9.4 }, { power: y > H * .6 ? 0 : 1, nuc: y > H * .6 ? 0 : 1 }, y > box.get.top - H * .4 ? keys[keys.length - 1].s : null);
+    if (q > 0 && (a.s.dom || b.s.dom)) { const k = a.s.dom && b.s.dom ? 1 : a.s.dom ? 1 - q : q, cy = box.shot.top + (phone ? 120 : 200) - scrollY; S.y = mix(S.y, 1 - cy / innerHeight * 2, k); }
+
+    const overPaper = cp > .34 && y < box.cost.top + box.cost.h - H;
+    const coverVideo = gp > .82 && y < box.gather.top + box.gather.h - H;
+    const wantSolid = RM ? y > 40 : !(y < box.gather.top + (box.gather.h - H) * .6 || (y > box.read.top - H * .05 && y < box.read.top + box.read.h - H * 1.05));
+    if (wantSolid !== solid) { solid = wantSolid; el.bar.toggleAttribute('data-glass', !solid); glass.refresh(); }
+    if (overPaper) return;
+
+    const T = RM ? 4 : now, w = canvas.clientWidth, h = canvas.clientHeight, intro = RM ? 1 : seg(now - born, 0, 1.5);
+    mouse.x += (mouse.tx - mouse.x) * (1 - Math.exp(-dt * 10)); mouse.y += (mouse.ty - mouse.y) * (1 - Math.exp(-dt * 10));
+    const pxT = mouse.tx > 5 ? 0 : mouse.tx, pyT = mouse.tx > 5 ? 0 : mouse.ty;
+    mouse.px += (pxT - mouse.px) * (1 - Math.exp(-dt * 3)); mouse.py += (pyT - mouse.py) * (1 - Math.exp(-dt * 3));
+    flare *= Math.exp(-dt * 1.8);
+    const g = box.gather, laneIn = RM ? 0 : seg(y, H * .16, g.top + (g.h - H) * .03), laneOut = seg(gp, .27, .48);
+    const single = RM ? 0 : seg(y, box.gather.top + box.gather.h - H * .7, box.read.top - H * .6) * (1 - seg(y, box.read.top + box.read.h - H * .8, box.read.top + box.read.h - H * .3));
+    const asp = w / h, halfW = 9 * TAN * asp, two = asp < 1;
+    eul.set(-mouse.py * .09 + Math.sin(T * .11) * .05, mouse.px * .14 + Math.sin(T * .083) * .09, S.roll, 'XYZ'); rot.makeRotationFromEuler(eul);
+    cam.position.set(0, 0, S.D); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+    u.shift.value.set(S.x, S.y); u.time.value = T; u.power.value = S.power; u.mouse.value.set(mouse.x, mouse.y);
+    u.res.value.set(w, h); u.rowGap.value = two ? .062 : .078; u.spread.value = 1;
+    starU.px.value = renderer.getPixelRatio(); starU.show.value = S.star; starU.drift.value.set(0, y / H * .5, 1);
+
+    const modelPos = clamp((rp - .02) / .2) * 3.999, m0 = Math.min(3, Math.floor(modelPos)), mt = seg(modelPos - m0, .72, 1);
+    const inRead = seg(y, box.read.top - H * .5, box.read.top);
+    const reach = (ndc) => (ndc - S.x) * S.D * TAN * asp;
+    const fill = mix(.32, phone ? .8 : .62, seg(rp, .26, .43));
+    const ndcFull = phone ? .82 : .8, sLen = reach(mix(S.x, ndcFull, fill)) * mix(.05, 1, inRead);
+    const amber = seg(rp, .68, .76);
+
+    const store = [];
+    for (let s = 0; s < N; s++) {
+      const d = defs[s], sub = d.parent !== undefined;
+      const grow = sub ? seg(intro, .55, 1) : seg(intro, s * .025, .6 + s * .03);
+      if (!sub) {
+        const an = .84 + (d.a - .84) * S.fan + Math.sin(T * .19 + d.ph) * .035, LN = d.len * grow;
+        dir.set(Math.cos(an), Math.sin(an), d.z * .35).normalize(); per.set(-dir.y, dir.x, .3);
+        const bend = d.bend + Math.sin(T * .27 + d.ph * 2) * .03;
+        P[0].set(0, 0, 0); P[1].copy(dir).multiplyScalar(LN * .33).addScaledVector(per, -bend * LN * .7); P[2].copy(dir).multiplyScalar(LN * .68).addScaledVector(per, bend * LN * 1.1); P[3].copy(dir).multiplyScalar(LN).addScaledVector(per, bend * LN * .4);
+      } else {
+        const pp = store[d.parent].raw; bez(pp, .62, P[0]); bez(pp, .7, dir).sub(P[0]).normalize();
+        const cs = Math.cos(d.fork), sn = Math.sin(d.fork); per.set(dir.x * cs - dir.y * sn, dir.x * sn + dir.y * cs, dir.z + .15).normalize();
+        const LN = d.len * grow;
+        P[1].copy(P[0]).addScaledVector(dir, LN * .35); P[2].copy(P[1]).addScaledVector(per, LN * .35); P[3].copy(P[2]).addScaledVector(per, LN * .5);
+      }
+      const raw = P.map(p => p.clone()); store[s] = { raw };
+      P.forEach(p => p.applyMatrix4(rot));
+      let lane = 0;
+      if (!sub) {
+        const st = (s * 5 % 12) * .03;
+        lane = seg(laneIn, st, st + .6) * (1 - seg(laneOut, st, st + .6));
+        if (lane > 0) {
+          const nc = two ? 2 : 3, nr = 12 / nc / 2, col = s % nc, row = Math.floor(s / nc), top = row < nr;
+          const pw = halfW * 2 * (two ? .96 : .94) / nc, ph = two ? .64 : 1.02, x0 = -halfW * (two ? .94 : .93) + col * pw, k = top ? row : row - nr;
+          const yy = top ? (two ? 1.06 : 1.22) + (nr - 1 - k) * ph : -(two ? 1.06 : 1.22) - k * ph;
+          L.forEach((l, j) => l.set(x0 + pw * .86 * j / 3, yy, 0));
+          P.forEach((p, j) => p.lerp(L[j], seg(lane, j * .08, .76 + j * .08)));
+        }
+      }
+      const uA = u.A.value[s], uB = u.B.value[s], cc = u.Col.value[s];
+      let alpha = (sub ? .8 * (1 - seg(laneIn, 0, .3) * (1 - seg(laneOut, .75, 1))) : 1) * grow, thick = sub ? .62 : 1, state = 0;
+      cc.copy(d.col);
+      const rate = .16 + (s * 7 % 5) * .025, t0 = (T * rate + d.ph) % 1; let pu = d.still ? 0 : 1, pp = t0 * 1.9 - .2;
+      if (s === 1) state = .75 + .25 * Math.sin(T * 2.4);
+      if (s === 4) state = -.9;
+      if (single > 0) {
+        if (s === 0) {
+          const sway = Math.sin(T * .4) * .03;
+          L[0].set(0, 0, 0); L[1].set(sLen * .33, -.2 * sLen * .3 + sway, .1); L[2].set(sLen * .68, .16 * sLen * .5 - sway, .2); L[3].set(sLen, .06 * sLen, .1);
+          P.forEach((p, j) => p.lerp(L[j], single > .5 ? 1 : seg(single, 0, .5)));
+          cc.copy(d.col).lerp(tcol(m0, mt), seg(single, .4, 1)); thick = mix(1, phone ? 1.05 : 2.1, single);
+          const beat3 = seg(rp, .44, .5) * (1 - seg(rp, .64, .68));
+          pp = ((T * .62) % 1.25) - .1; pu = beat3 * 1.1; state = amber * (.86 + .14 * Math.sin(T * 2.6));
+        } else { alpha *= 1 - seg(single, 0, .35); state *= 1 - single; pu *= 1 - single; }
+      }
+      uA.set(alpha, lane, thick, 0); uB.set(pp, pu * (1 - lane), state * (1 - lane), 0);
+      P.forEach((p, j) => u['P' + j].value[s].copy(p)); store[s].tip = P[3].clone(); store[s].near = bez(P, .93, new THREE.Vector3());
+    }
+    function tcol(m, t) { return tmp.copy(hex[TOUR[m]]).lerp(hex[TOUR[Math.min(3, m + 1)]], t); }
+
+    breathing += dt * 1.1;
+    const nuc = S.nuc * (.94 + .06 * Math.sin(breathing)) * (1 + flare) * seg(intro, 0, .35) * Math.max(.0, S.power);
+    const put = (n, v, r, c, k, isN) => { gp0.setXYZW(n, v.x, v.y, v.z, r); gc0.setXYZW(n, c.r * k, c.g * k, c.b * k, isN ? 1 + k * .7 : 0); };
+    put(0, tv.set(0, 0, 0), 2.6 * (1 + flare * .25) * mix(1, .8, single), orange, nuc * 1.3, 1);
+    const laneA = 1 - seg(laneIn, 0, .3) * (1 - seg(laneOut, .7, 1)), off = 1 - seg(single, 0, .3);
+    put(1, store[1].near, 1.5, amberC, (.8 + .25 * Math.sin(T * 2.4)) * laneA * off * S.power * intro, 0);
+    put(2, store[4].near, 1.4, redC, .95 * laneA * off * S.power * intro, 0);
+    put(3, store[0].near, 1.7, amberC, amber * single * (1 + .16 * Math.sin(T * 2.6)) * S.power, 0);
+    gp0.needsUpdate = gc0.needsUpdate = true;
+    glows.material.visible = true;
+
+    if (!RM) {
+      const live = seg(single, .9, 1) * inRead * (y < box.read.top + box.read.h - H * .98 ? 1 : 0);
+      tv.copy(store[0].tip).project(cam); const tx = (tv.x + S.x + 1) / 2 * W, ty = (1 - tv.y - S.y) / 2 * h;
+      const nameT = rp < .245 ? MODELS[TOUR[Math.min(3, m0 + (mt > .5 ? 1 : 0))]][0] : rp < .455 ? Math.round(mix(9, 27, seg(rp, .26, .43))) + '% of context used' : rp < .67 ? 'Working' : 'Needs permission';
+      if (el.tip.textContent !== nameT) { el.tip.textContent = nameT; tipW = el.tip.offsetWidth; }
+      const lx = clamp(phone ? tx - tipW / 2 : tx + 14, 20, W - tipW - 20), flip = tx + 14 > W - tipW - 20 || phone;
+      el.tip.style.transform = `translate(${lx.toFixed(1)}px,${Math.max(80, ty - (flip ? 84 : 14)).toFixed(1)}px)`; el.tip.style.opacity = live * (1 - seg(rp, .72, .76));
+      const grow = seg(rp, .76, .88), cx = phone ? (W - cardW) / 2 : Math.min(tx + 26, W - cardW - 48), cy = phone ? Math.min(ty + 34, H - cardH - 320) : clamp(ty - cardH * .22, 88, H - cardH - 24);
+      const sx = mix(.08, 1, grow), s2 = mix(.05, 1, seg(rp, .77, .89));
+      el.card.style.transform = `translate(${mix(tx, cx, grow).toFixed(1)}px,${mix(ty, cy, grow).toFixed(1)}px) scale(${sx.toFixed(4)},${s2.toFixed(4)})`;
+      el.card.style.opacity = seg(rp, .76, .8);
+    }
+    if (!coverVideo) glass.render(scene, cam, T);
+  };
+}
+function glassFactory(THREE) {
+  return function createGlass(renderer, opts = {}) {
+    const o = { mid: 0.34, clear: 0.85, lift: 0, bloom: 0.5, grain: 0.02, max: 2, ratio: 1.5, samples: 2, ...opts };
+    renderer.setPixelRatio(Math.min(devicePixelRatio, o.ratio));
+    const size = new THREE.Vector2();
+    const target = new THREE.WebGLRenderTarget(1, 1, {
+      type: THREE.HalfFloatType, samples: o.samples, generateMipmaps: true,
+      minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter,
+    });
+    const u = {
+      tScene: { value: target.texture }, uRes: { value: size }, uTime: { value: 0 }, uPx: { value: 1 },
+      uRect: { value: Array.from({ length: o.max }, () => new THREE.Vector4()) },
+      uShape: { value: Array.from({ length: o.max }, () => new THREE.Vector2()) },
+      uLook: { value: new THREE.Vector4(o.mid, o.clear, o.lift, o.bloom) }, uGrain: { value: o.grain },
+    };
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+      uniforms: u, depthTest: false, depthWrite: false,
+      vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0., 1.); }',
+      fragmentShader: `
+        uniform sampler2D tScene; uniform vec2 uRes; uniform float uTime, uPx, uGrain;
+        uniform vec4 uRect[${o.max}]; uniform vec2 uShape[${o.max}]; uniform vec4 uLook;
+        vec3 at(vec2 p, float lod){ return textureLod(tScene, vec2(p.x, uRes.y - p.y) / uRes, lod).rgb; }
+        vec3 soft(vec2 p, float lod){
+          float s = exp2(lod) * .5;
+          return .25 * (at(p + vec2(s, s), lod) + at(p + vec2(-s, s), lod) + at(p + vec2(s, -s), lod) + at(p - s, lod));
+        }
+        vec3 halo(vec2 p){ return uLook.w * (soft(p, 3.) * .10 + soft(p, 4.) * .08 + soft(p, 5.) * .07 + soft(p, 6.) * .05); }
+        float sd(vec2 p, vec2 h, float r){ vec2 c = abs(p) - h + r; return length(max(c, 0.)) + min(max(c.x, c.y), 0.) - r; }
+        vec2 fold(vec2 p, vec2 h){ vec2 span = h * 4.; return h - abs(mod(p + h, span) - h * 2.); }
+        float bend(float d, float tall){ return 1. - .93 / (1. + exp(1.7 * (d / tall + .035) / .145)); }
+        void main(){
+          vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+          vec3 aura = halo(p), col = at(p, 0.) + aura;
+          for (int i = 0; i < ${o.max}; i++) {
+            vec4 q = uRect[i]; if (uShape[i].y <= 0.) continue;
+            vec2 h = q.zw * .5, mid = q.xy + h, l = p - mid; float r = min(uShape[i].x, min(h.x, h.y));
+            float d = sd(l, h, r); if (d > 1.) continue;
+            float tall = min(q.z, q.w);
+            vec3 sum = vec3(0.);
+            for (int k = 0; k < 16; k++) {
+              vec2 a = l + vec2(fract(float(k) * .618034 + .5), (float(k) + .5) / 16.) - .5;
+              vec2 off = vec2(a.x / h.x, 1.) * bend(sd(a, h, r), tall) * 1.18 * tall;
+              sum += vec3(at(mid + fold(a + off, h), 0.).r, at(mid + fold(a + off * .97, h), 0.).g, at(mid + fold(a + off * .94, h), 0.).b);
+            }
+            float b = smoothstep(.06, .5, bend(d, tall));
+            float glow = smoothstep(.01, .5, dot(soft(p, 5.), vec3(.2126, .7152, .0722)));
+            float top = clamp(.5 - l.y / h.y * .5, 0., 1.), s = d / (.16 * tall);
+            float hair = clamp(d + uPx + .5, 0., 1.);
+            vec3 body = (sum / 16. + aura) * mix(uLook.x, uLook.y, b) + uLook.z;
+            body += hair * mix(.05, .12, top) * (1. + glow) + .05 * exp(-s * s) * glow;
+            col = mix(col, body, clamp(.5 - d, 0., 1.) * uShape[i].y);
+          }
+          gl_FragColor = vec4(col, 1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+          gl_FragColor.rgb += (fract(sin(dot(p + fract(uTime) * 91., vec2(12.9898, 78.233))) * 43758.5453) - .5) * uGrain;
+        }`,
+    }));
+    quad.frustumCulled = false;
+    const post = new THREE.Scene().add(quad), cam = new THREE.Camera();
+    let panes = [];
+    const refresh = () => { panes = [...document.querySelectorAll('[data-glass]')].slice(0, o.max).map(n => [n, parseFloat(getComputedStyle(n).borderTopLeftRadius) || 0]); };
+    refresh();
+    let last = 0, skip = 40, gaps = [], pace = 0, slow = false, moved = 0;
+    addEventListener('scroll', () => { moved = performance.now(); }, { passive: true, capture: true });
+    const lower = () => { const ratio = renderer.getPixelRatio(); if (ratio > 1) renderer.setPixelRatio(Math.max(1, ratio * .88)); };
+    const tune = () => {
+      const now = performance.now(), gap = now - last; last = now;
+      if (slow && now - moved > 250) { slow = false; gaps = []; skip = 20; lower(); return; }
+      if (gap > 250 || skip-- > 0) return;
+      gaps.push(gap); if (gaps.length < 40) return;
+      gaps.sort((a, b) => a - b); pace = gaps[20]; const spread = gaps[35] - gaps[4]; gaps = [];
+      slow = pace > 13 && (pace >= 17.5 || spread >= 6);
+    };
+    return {
+      refresh,
+      render(scene, camera, time = 0) {
+        tune();
+        renderer.getDrawingBufferSize(size);
+        if (target.width !== size.x || target.height !== size.y) target.setSize(size.x, size.y);
+        const box = renderer.domElement.getBoundingClientRect(), k = size.x / box.width, ky = size.y / box.height;
+        u.uPx.value = k; u.uTime.value = time;
+        for (let i = 0; i < o.max; i++) {
+          const [n, radius] = panes[i] || [], b = n && n.getBoundingClientRect();
+          if (b) u.uRect.value[i].set((b.left - box.left) * k, (b.top - box.top) * ky, b.width * k, b.height * ky);
+          u.uShape.value[i].set(radius * k || 0, b && b.width ? 1 : 0);
+        }
+        renderer.setRenderTarget(target); renderer.render(scene, camera);
+        renderer.setRenderTarget(null); renderer.render(post, cam);
+      },
+    };
+  };
+}
+</script>
+</body>
+</html>

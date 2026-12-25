@@ -1,0 +1,7 @@
+:HL["/_next/static/css/5eaacdc18081949f.css","style"]
+:HL["/_next/static/css/c5081d85818cf1aa.css","style"]
+4:[["children",{"s":"__PAGE__","h":160}]]
+3:[["children",{"s":{"n":"slug","t":"d","k":"gemm","s":["beyond","dead-ends","glossary","short-path"]},"h":65636,"c":"$Q4"}]]
+2:[["children",{"s":"kernels","h":131180,"c":"$Q3"}]]
+1:[["children",{"s":"(content)","h":131144,"c":"$Q2"}]]
+0:{"b":"Xf7tXrvZ_h6BVdha4Ev8h","t":{"t":{"s":"","h":131096,"c":"$Q1"}}}

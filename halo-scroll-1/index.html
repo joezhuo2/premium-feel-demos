@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="en" style="background:#bfe0f0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Halo, the code editor with no browser inside</title>
+<meta name="description" content="Halo is a native code editor laid out like VS Code, for Windows, macOS and Linux. It is drawn in a third of a second and uses a thirteenth of the memory.">
+<meta name="theme-color" content="#bfe0f0">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Halo, the code editor with no browser inside">
+<meta property="og:description" content="A native code editor laid out like VS Code, with a thirteenth of the memory. Free and open source.">
+<meta property="og:image" content="share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  {
+    const root = document.documentElement;
+    root.classList.add('js');
+    let again = false;
+    try { again = !!sessionStorage.haloOpened; } catch {}
+    root.dataset.opening = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : again ? 'again' : 'first';
+  }
+</script>
+<style>
+@font-face { font-family: Archivo; src: url(archivo.woff2) format('woff2'); font-weight: 400 600; font-stretch: 100% 125%; font-display: swap; }
+@font-face { font-family: ArchivoFallback; src: local('Verdana'); size-adjust: 96%; }
+
+:root {
+  --ground: #bfe0f0;
+  --deep: #0f4a66;
+  --ink: 8 34 46;
+  --fill: #08222e;
+  --on-fill: #d9eef8;
+  --radius: 16px;
+  --text: Archivo, ArchivoFallback, system-ui, sans-serif;
+  --win: #1f2023;
+  --margin: clamp(20px, 3.4vw, 48px);
+}
+* { box-sizing: border-box; }
+html { scrollbar-color: #0f4a66 #bfe0f0; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: rgb(var(--ink)); font: 400 17px/1.5 var(--text); -webkit-font-smoothing: antialiased; }
+::selection { background: #08222e; color: #bfe0f0; }
+a { color: inherit; }
+h1, h2, p, figure { margin: 0; }
+img { display: block; }
+
+h1, h2, .fig { font-family: var(--text); font-stretch: 125%; font-weight: 600; letter-spacing: -.03em; word-spacing: -.07em; line-height: 1.02; }
+.link { display: inline-block; padding: 12px 0; margin: -12px 0; font: 500 15px/1.4 var(--text); text-underline-offset: 4px; text-decoration-thickness: 1px; text-decoration-color: rgb(var(--ink)/.4); transition: text-decoration-color .18s, text-underline-offset .18s; }
+.link:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 4px; border-radius: 4px; }
+@media (hover: hover) { .link:hover { text-decoration-color: currentColor; text-underline-offset: 6px; } }
+
+.btn {
+  position: relative; display: inline-flex; vertical-align: middle; align-items: center; justify-content: center; gap: 10px;
+  height: 52px; padding: 0; border: 0; border-radius: var(--radius); isolation: isolate; overflow: clip;
+  font: 600 15px/1 var(--text); letter-spacing: -.005em; white-space: nowrap; text-decoration: none; cursor: pointer; text-align: center;
+  color: var(--on-fill); background: transparent; filter: drop-shadow(0 10px 16px rgb(8 34 46/.22));
+  transition: transform .18s cubic-bezier(.2,.7,.2,1), background-color .18s, filter .25s;
+}
+.btn svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.btn:active { transform: translateY(1px) scale(.985); transition-duration: .08s; }
+.btn:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 3px; }
+.btn[data-state=busy], .btn[data-state=done], .btn[data-state=fail] { background: var(--fill); padding: 0 24px; }
+.btn > [data-face] { position: absolute; display: inline-flex; align-items: center; gap: 10px; opacity: 0; visibility: hidden; scale: .8; transition: opacity .2s, visibility .2s, scale .38s cubic-bezier(.22,1,.36,1); }
+.btn:not([data-state]) > [data-face=rest], .btn[data-state=rest] > [data-face=rest], .btn[data-state=busy] > [data-face=busy], .btn[data-state=done] > [data-face=done], .btn[data-state=fail] > [data-face=fail] { position: static; opacity: 1; visibility: visible; scale: 1; }
+.btn > [data-face=rest] { gap: 0; }
+.half { display: inline-flex; align-items: center; gap: 10px; height: 52px; background: linear-gradient(#12394b, #08222e 70%); transition: clip-path .3s cubic-bezier(.22,1,.36,1); }
+.half.a { padding: 0 18px 0 20px; clip-path: inset(0 .5px 0 0 round 16px 0 0 16px); }
+.half.b { padding: 0 20px 0 18px; font-weight: 500; clip-path: inset(0 0 0 .5px round 0 16px 16px 0); }
+.rows3 path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.btn[data-state=done] .rows3 path { stroke-dashoffset: 0; transition: stroke-dashoffset .3s calc(var(--i)*90ms + .08s) cubic-bezier(.22,1,.36,1); }
+.btn[data-state=busy] .rows3 path { animation: row .9s calc(var(--i)*.12s) infinite alternate; }
+@keyframes row { to { stroke-dashoffset: 0; } }
+@keyframes go { 45% { transform: translateY(3px); } }
+@media (hover: hover) {
+  .btn:hover { transform: translateY(-2px); filter: drop-shadow(0 16px 20px rgb(8 34 46/.26)); }
+  .btn:hover:active { transform: translateY(1px) scale(.985); }
+  .btn:hover .half.a { clip-path: inset(0 3px 0 0 round 16px 5px 5px 16px); }
+  .btn:hover .half.b { clip-path: inset(0 0 0 3px round 5px 16px 16px 5px); }
+  .btn:hover .go { animation: go .45s cubic-bezier(.22,1,.36,1); }
+}
+
+.nav {
+  position: fixed; z-index: 20; top: 22px; left: 50%; display: flex; align-items: center; height: 52px; padding: 0 6px 0 14px; border-radius: 20px;
+  background: #e4f3fa; box-shadow: 0 1px 2px rgb(8 34 46/.12), 0 18px 40px -16px rgb(8 34 46/.4);
+  transform: translateX(-50%); transition: transform .5s cubic-bezier(.22,1,.36,1);
+}
+.nav.away:not(:has(:focus-visible)) { transform: translate(-50%, -140px); }
+.nav .brand { display: flex; align-items: center; gap: 9px; height: 44px; margin-right: 8px; padding-right: 6px; border-radius: 10px; font: 600 17px/1 var(--text); font-stretch: 125%; letter-spacing: -.02em; text-decoration: none; }
+.nav .brand svg { width: 24px; height: 24px; }
+.nav .brand svg g { transform-origin: 256px 256px; transition: transform .5s cubic-bezier(.22,1,.36,1); }
+.nav .links { position: relative; display: flex; }
+.nav .links a { position: relative; display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 12px; border-radius: 14px; font: 500 14px/1 var(--text); color: rgb(var(--ink)/.78); text-decoration: none; transition: color .18s; }
+.nav .links svg { width: 20px; height: 20px; fill: currentColor; }
+.nav .links i { position: absolute; top: 0; left: 0; border-radius: 14px; background: rgb(var(--ink)/.09); pointer-events: none; transition: transform .32s cubic-bezier(.22,1,.36,1), width .32s cubic-bezier(.22,1,.36,1), opacity .18s; }
+.nav a:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 2px; }
+.nav .slot { display: grid; grid-template-columns: 1fr; margin-left: 6px; transition: grid-template-columns .4s cubic-bezier(.22,1,.36,1), opacity .2s, margin .4s; }
+.nav .slot > div { min-width: 0; overflow: clip; border-radius: 14px; }
+.nav .slot .btn { height: 40px; padding: 0 16px; border-radius: 14px; background: var(--fill); filter: none; font-size: 14px; transform: none; }
+.nav.slim .slot { grid-template-columns: 0fr; margin-left: 0; opacity: 0; visibility: hidden; transition: grid-template-columns .4s cubic-bezier(.22,1,.36,1), opacity .2s, margin .4s, visibility 0s .4s; }
+@media (hover: hover) {
+  .nav .links a:hover { color: rgb(var(--ink)); }
+  .nav .brand:hover svg g { transform: rotate(90deg); }
+  .nav .slot .btn:hover { background: #12394b; }
+}
+
+.track, .stage { position: relative; }
+.scene { padding: 96px var(--margin); }
+.scene h1, .scene h2 { max-width: 14em; font-size: clamp(40px, 7vw, 88px); margin-bottom: 24px; text-wrap: balance; }
+.pane img { width: 100%; height: auto; border-radius: 14px; }
+.pane + .pane { margin-top: 16px; }
+html:not(.js) .pane + .t { margin-top: 72px; }
+.only, canvas { display: none; }
+
+.js .only { display: block; }
+.js .track { height: calc(100svh * var(--long, 14)); }
+.js .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; contain: layout paint; }
+.js .scene { padding: 0; }
+.js canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.js #skel { z-index: 6; }
+.js :is(#gl, #gr) { visibility: hidden; }
+.js :is(#ws, #wm) { --win: #24242c; }
+.js #wm img { clip-path: inset(0 0 29px); }
+.js #t0:not(.in) { opacity: 0; }
+.js .pane { position: absolute; top: 0; left: 0; margin: 0; visibility: hidden; contain: strict; overflow: hidden; border-radius: 14px; will-change: transform; }
+.js .pane:is(#wa, #ws, #wb, #wm) { background: var(--win); }
+.js .slice { position: absolute; top: 0; left: 0; overflow: hidden; background: var(--win); }
+.js .slice img { position: absolute; top: 0; left: 0; max-width: none; height: auto; border-radius: 0; transform-origin: 0 0; will-change: transform; }
+.js .slice img.over { opacity: 0; transition: opacity .28s; }
+.js .on .slice img.over { opacity: 1; }
+.js .pane.hero { background: var(--win); border-radius: 22px; z-index: 5; cursor: ew-resize; touch-action: pan-y; }
+.js .pane.hero.on { background: #e9edf1; }
+.js .tall .hero { cursor: ns-resize; }
+
+.js .t { position: absolute; top: 0; left: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; opacity: 0; will-change: transform, clip-path; pointer-events: none; }
+.js .t.in > * { pointer-events: auto; }
+.js .t h1, .js .t h2 { margin: 0; max-width: none; }
+.js .t h2 + .link { margin-top: 24px; }
+.js .t .btn { margin-top: 32px; }
+.js #t0 { opacity: 1; z-index: 2; }
+.js #t0 h1 { font-size: min(5.5vw, 11.6vh); }
+.js .tall #t0 h1 { font-size: min(11.6vw, 7.2vh); }
+.js #m1 h2 { font-size: min(8vw, 17vh); }
+.js :is(#m2, #m3) h2 { font-size: min(4.6vw, 9vh); }
+.js #s1 h2 { font-size: min(6vw, 11vh); }
+.js :is(#k1, #k2, #k5) h2 { font-size: min(5.6vw, 10.5vh); }
+.js :is(#k3, #k4) h2 { font-size: min(4vw, 8.4vh); }
+.js #l1 h2 { font-size: min(5.6vw, 10.5vh); }
+.js #e1 h2 { font-size: min(4.2vw, 7.4vh); }
+.js .tall #m1 h2 { font-size: min(12vw, 8vh); }
+.js .tall :is(#m2, #m3, #l1) h2 { font-size: min(6.2vw, 5vh); }
+.js .tall :is(#s1, #k1, #k2, #k3, #k4, #k5, #e1) h2 { font-size: min(9.4vw, 6.2vh); }
+.js #e1 { flex-direction: row; align-items: center; justify-content: space-between; gap: 32px; }
+.hold { white-space: nowrap; }
+.js #e1 .btn { margin: 0; flex: none; }
+.js .tall #e1 { flex-direction: column; align-items: flex-start; justify-content: center; gap: 22px; }
+
+.head { position: absolute; top: 0; left: 0; opacity: 0; will-change: transform; }
+.head b { display: block; font: 600 18px/1 var(--text); font-stretch: 125%; letter-spacing: -.02em; }
+.head .fig { display: block; margin-top: 10px; font-size: min(6.4vw, 12vh); font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }
+.head .fig small { font-size: .42em; letter-spacing: -.01em; margin-left: .18em; opacity: .72; }
+#hr { color: #d9eef8; }
+.tall .head b { font-size: 15px; }
+.tall .head .fig { font-size: min(9.4vw, 7vh); }
+
+.stamp { position: absolute; top: 0; left: 0; font: 600 17px/1 var(--text); font-stretch: 125%; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; will-change: transform; }
+.tall .stamp { font-size: 14px; }
+
+.grip { position: absolute; top: 0; left: 0; z-index: 7; width: 44px; height: 96px; padding: 0; border: 0; background: none; cursor: ew-resize; touch-action: none; will-change: transform; }
+.grip::before { content: ''; position: absolute; inset: 14px 19px; border-radius: 3px; background: var(--c, #0f4a66); transition: inset .22s cubic-bezier(.22,1,.36,1), background-color .18s; }
+.grip.flat { width: 96px; height: 44px; cursor: ns-resize; }
+.grip.flat::before { inset: 19px 14px; }
+.grip:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: -4px; border-radius: 14px; }
+.grip:active::before, .grip.held::before { inset: 22px 17px; }
+.grip.flat:active::before, .grip.flat.held::before { inset: 17px 22px; }
+@media (hover: hover) { .grip:hover::before { inset: 4px 18px; } .grip.flat:hover::before { inset: 18px 4px; } }
+.sash { --c: #0f4a66; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+.sash.live { opacity: 1; visibility: visible; }
+
+.cue { position: absolute; top: 0; left: 0; z-index: 8; display: flex !important; align-items: center; gap: 10px; font: 600 14px/1 var(--text); white-space: nowrap; pointer-events: none; opacity: 0; translate: 0 10px; clip-path: inset(0 50%); transition: opacity .3s, translate .5s cubic-bezier(.22,1,.36,1), clip-path .5s cubic-bezier(.22,1,.36,1); }
+.cue.show { opacity: 1; translate: 0 0; clip-path: inset(-4px); }
+.cue i { display: block; width: 22px; height: 12px; border: solid currentColor; border-width: 0 2px; animation: squeeze 2.2s cubic-bezier(.77,0,.175,1) infinite; }
+@keyframes squeeze { 0%, 30%, 100% { transform: scaleX(1); } 60% { transform: scaleX(.36); } }
+
+.replay { position: absolute; top: 0; left: 0; z-index: 4; padding: 0; border: 0; background: none; cursor: pointer; visibility: hidden; border-radius: 14px; }
+.replay:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 4px; }
+
+@media (max-width: 720px) { .nav { top: 16px; } .btn, .half { height: 54px; } }
+@media (prefers-reduced-motion: reduce) { .btn, .btn *, .nav, .nav *, .cue, .cue *, .grip::before { transition-duration: .01ms !important; animation: none !important; } }
+</style>
+<noscript><style>.only, .cue { display: none !important }</style></noscript>
+</head>
+<body id="top">
+
+<nav class="nav slim" aria-label="Halo">
+  <a class="brand" href="#top"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M453.08 256 354.54 426.68H157.46L58.92 256 157.46 85.32H354.54Z" fill="#08222e" stroke="#08222e" stroke-width="66.56" stroke-linejoin="round"/><g fill="#bfe0f0"><path id="petal" d="M256 256A120.32 120.32 0 0 1 376.32 376.32A120.32 120.32 0 0 1 256 256Z"/><use href="#petal" transform="rotate(90 256 256)"/><use href="#petal" transform="rotate(180 256 256)"/><use href="#petal" transform="rotate(270 256 256)"/></g></svg>Halo</a>
+  <div class="links">
+    <a href="https://github.com/joezhuo2/halo/blob/main/features.md">Features</a>
+    <a href="https://github.com/joezhuo2/halo" aria-label="Halo on GitHub" title="Halo on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.49-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.88.51-1.08-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 .2Z"/></svg></a>
+    <i></i>
+  </div>
+  <div class="slot"><div><a class="btn" href="https://github.com/joezhuo2/halo/releases/latest">Download</a></div></div>
+</nav>
+
+<main class="track">
+<div class="stage" id="stage">
+  <canvas id="ink" role="img" aria-label="Two files side by side with one line per megabyte of memory. Halo ends at line 109, VS Code at line 1,402."></canvas>
+  <canvas id="skel" aria-hidden="true"></canvas>
+
+  <section class="scene">
+    <div class="pane hero" id="ha" data-src="window" data-over="light"><img src="img/window.webp" srcset="img/window-m.webp 2560w, img/window.webp 3840w" sizes="(max-width: 720px) 800px, 1920px" width="1920" height="1200" alt="A Halo window with two editors side by side, the file tree and a terminal" fetchpriority="high"></div>
+    <div class="pane hero only" id="hb" data-src="window" data-over="light" aria-hidden="true"></div>
+    <div class="t" id="t0">
+      <h1 data-headline>The code<br>editor with<br>no browser<br>inside.</h1>
+      <a class="btn" data-act href="https://github.com/joezhuo2/halo/releases/latest">
+        <span data-face="rest"><span class="half a"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="go" d="M8 2v8M4.8 7 8 10.2 11.2 7"/><path d="M2.5 13.5h11"/></svg>Download</span><span class="half b" data-os>Windows</span></span>
+        <span data-face="busy"><svg class="rows3" viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" style="--i:0" d="M2 4h9"/><path pathLength="1" style="--i:1" d="M2 8h12"/><path pathLength="1" style="--i:2" d="M2 12h6"/></svg></span>
+        <span data-face="done"><svg class="rows3" viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" style="--i:0" d="M2 4h9"/><path pathLength="1" style="--i:1" d="M2 8h12"/><path pathLength="1" style="--i:2" d="M2 12h6"/></svg>Opening GitHub</span>
+        <span data-face="fail">Not opened</span>
+      </a>
+    </div>
+    <button class="grip only" id="gl" aria-label="Push the window shut. It opens again in the other theme."></button>
+    <button class="grip only" id="gr" tabindex="-1" aria-hidden="true"></button>
+    <div class="cue only" id="cue0" aria-hidden="true"><i></i>Push the window shut</div>
+  </section>
+
+  <section class="scene">
+    <div class="t" id="m1"><h2>One line for every megabyte of memory.</h2></div>
+    <div class="head only" id="hl" aria-hidden="true"><b>Halo</b><span class="fig"><span>109</span><small>MB</small></span></div>
+    <div class="head only" id="hr" aria-hidden="true"><b>VS Code</b><span class="fig"><span>1,402</span><small>MB</small></span></div>
+    <div class="t" id="m2"><h2>Halo stops here.</h2></div>
+    <div class="t" id="m3"><h2>A thirteenth of VS&nbsp;Code.</h2><a class="link" href="https://github.com/joezhuo2/halo/blob/main/performance.md#compared-with-vs-code">Measured with 39 VS&nbsp;Code extensions</a></div>
+  </section>
+
+  <section class="scene">
+    <div class="t" id="s1"><h2>Drawn in a third of a second.</h2></div>
+    <span class="stamp only" id="st1" aria-hidden="true">59 ms</span>
+    <span class="stamp only" id="st2" aria-hidden="true">322 ms</span>
+    <span class="stamp only" id="st3" aria-hidden="true">1 second</span>
+    <div class="pane" id="ready" data-src="ready"><img src="img/ready.webp" srcset="img/ready-m.webp 2560w, img/ready.webp 3840w" sizes="(max-width: 720px) 800px, 1920px" width="1920" height="1200" loading="lazy" alt="Halo with the file tree, an open Rust file and a terminal"></div>
+  </section>
+
+  <section class="scene">
+    <div class="t" id="k1"><h2>The HTTP client gets a wrong answer.</h2></div>
+    <div class="pane" id="pa" data-src="http" data-cut="343,459"><img src="img/http.webp" srcset="img/http-m.webp 2560w, img/http.webp 3840w" sizes="(max-width: 720px) 800px, 1920px" width="1920" height="1300" loading="lazy" alt="A request file beside its response, which charges one kilo where two were expected"></div>
+    <div class="t" id="k2"><h2>A test pins it down.</h2></div>
+    <div class="pane" id="pb" data-src="test" data-cut="388,420"><img src="img/test.webp" srcset="img/test-m.webp 2560w, img/test.webp 3840w" sizes="(max-width: 720px) 800px, 1920px" width="1920" height="1200" loading="lazy" alt="The testing view with one failed test, and the failed line marked in the code"></div>
+    <div class="t" id="k3"><h2>The debugger shows the reason.</h2></div>
+    <div class="pane" id="pc" data-src="debug" data-cut="253,284"><img src="img/debug.webp" srcset="img/debug-m.webp 2560w, img/debug.webp 3840w" sizes="(max-width: 720px) 800px, 1920px" width="1920" height="1200" loading="lazy" alt="The debugger paused in the code, with the value of kilos written beside its line"></div>
+    <div class="t" id="k4"><h2>One line fixes it. Commit.</h2></div>
+    <div class="pane" id="pd" data-src="diff" data-over="commit" data-cut="387,418"><img src="img/commit.webp" srcset="img/commit-m.webp 2560w, img/commit.webp 3840w" sizes="(max-width: 720px) 800px, 1920px" width="1920" height="1200" loading="lazy" alt="Source control with the one-line change and the commit graph"></div>
+    <div class="t" id="k5"><h2>Start to finish in one window.</h2></div>
+  </section>
+
+  <section class="scene">
+    <div class="t" id="l1"><h2>Laid out like VS&nbsp;Code.</h2></div>
+    <div class="pane only" id="wt" data-src="window" aria-hidden="true"></div>
+    <div class="pane only" id="ws" data-src="window" aria-hidden="true"></div>
+    <div class="pane only" id="wa" data-src="window" aria-hidden="true"></div>
+    <div class="pane only" id="wb" data-src="window" aria-hidden="true"></div>
+    <div class="pane only" id="wm" data-src="window" aria-hidden="true"></div>
+    <div class="pane only" id="wf" data-src="window" aria-hidden="true"></div>
+    <button class="replay only" id="replay" aria-label="Take the window apart and close it again"></button>
+    <div class="grip sash only" id="d1" role="slider" tabindex="-1" aria-label="Width of the file tree" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+    <div class="grip sash only" id="d2" role="slider" tabindex="-1" aria-label="Divider between the two editors" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+    <div class="grip flat sash only" id="d3" role="slider" tabindex="-1" aria-label="Height of the terminal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+    <div class="cue only" id="cue1" aria-hidden="true"><i></i>Drag a divider</div>
+  </section>
+
+  <section class="scene">
+    <div class="t" id="e1">
+      <h2>Halo is an <span class="hold"><span data-mb>11</span>&nbsp;MB download.</span></h2>
+      <a class="btn" data-act href="https://github.com/joezhuo2/halo/releases/latest">
+        <span data-face="rest"><span class="half a"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="go" d="M8 2v8M4.8 7 8 10.2 11.2 7"/><path d="M2.5 13.5h11"/></svg>Download</span><span class="half b" data-os>Windows</span></span>
+        <span data-face="busy"><svg class="rows3" viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" style="--i:0" d="M2 4h9"/><path pathLength="1" style="--i:1" d="M2 8h12"/><path pathLength="1" style="--i:2" d="M2 12h6"/></svg></span>
+        <span data-face="done"><svg class="rows3" viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" style="--i:0" d="M2 4h9"/><path pathLength="1" style="--i:1" d="M2 8h12"/><path pathLength="1" style="--i:2" d="M2 12h6"/></svg>Opening GitHub</span>
+        <span data-face="fail">Not opened</span>
+      </a>
+    </div>
+  </section>
+</div>
+</main>
+
+<script>
+function slideMark(list, mark, { hover = false } = {}) {
+  let over = null, shown = false;
+  const items = () => [...list.children].filter((item) => item !== mark);
+  const place = (instant) => {
+    const on = over || list.querySelector('[aria-current], [aria-selected=true]');
+    if (!on) { mark.style.opacity = 0; shown = false; return; }
+    const jump = instant || !shown;
+    if (jump) mark.style.transition = 'none';
+    mark.style.width = on.offsetWidth + 'px';
+    mark.style.height = on.offsetHeight + 'px';
+    mark.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`;
+    if (jump) { mark.offsetWidth; mark.style.transition = ''; }
+    mark.style.opacity = 1;
+    shown = true;
+  };
+  const sizes = new ResizeObserver(() => place(true));
+  sizes.observe(list);
+  items().forEach((item) => sizes.observe(item));
+  new MutationObserver(() => place(false)).observe(list, { subtree: true, attributeFilter: ['aria-current', 'aria-selected'] });
+  if (hover) {
+    const go = (item) => { if (item !== over) { over = item; place(false); } };
+    list.addEventListener('pointerover', (e) => { const item = items().find((i) => i.contains(e.target)); if (item && e.pointerType !== 'touch') go(item); });
+    list.addEventListener('pointerleave', () => go(null));
+  }
+  place(true);
+}
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+function coastScroll({ speed = 7 } = {}) {
+  const root = document.documentElement;
+  let goal = 0, at = 0, job = 0, last = 0;
+  const stop = () => { cancelAnimationFrame(job); job = 0; };
+  const free = (e) => {
+    if (document.querySelector('dialog:modal') || /hidden|clip/.test(getComputedStyle(root).overflowY + getComputedStyle(document.body).overflowY)) return false;
+    for (let el = e.target; el && el !== document.body && el !== root; el = el.parentElement) {
+      if (el.scrollHeight <= el.clientHeight || !/auto|scroll/.test(getComputedStyle(el).overflowY)) continue;
+      if (e.deltaY < 0 ? el.scrollTop > 0 : el.scrollTop < el.scrollHeight - el.clientHeight - 1) return false;
+    }
+    return true;
+  };
+  const step = (now) => {
+    if (Math.abs(scrollY - at) > 2) { stop(); return; }
+    at += (goal - at) * (1 - Math.exp(-Math.min(.05, Math.max(0, now - last) / 1000) * speed)); last = now;
+    if (Math.abs(goal - at) < .5) at = goal;
+    scrollTo({ top: at, behavior: 'instant' });
+    job = at === goal ? 0 : requestAnimationFrame(step);
+  };
+  addEventListener('wheel', (e) => {
+    if (calm.matches || e.defaultPrevented || !e.cancelable || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !free(e)) return;
+    e.preventDefault();
+    if (!job) { goal = at = scrollY; last = performance.now(); }
+    const px = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
+    goal = Math.max(0, Math.min(root.scrollHeight - innerHeight, goal + px));
+    if (!job) job = requestAnimationFrame(step);
+  }, { passive: false });
+  for (const type of ['pointerdown', 'touchstart', 'keydown', 'popstate']) addEventListener(type, stop, { passive: true });
+}
+
+function travelLinks() {
+  let job = 0;
+  const stop = () => cancelAnimationFrame(job);
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'popstate']) addEventListener(type, stop, { passive: true });
+  const spot = (to) => {
+    const inside = to.dataset.land ? to.dataset.land * (to.offsetHeight - innerHeight) : -(parseFloat(getComputedStyle(to).scrollMarginTop) || 0);
+    return Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, to.getBoundingClientRect().top + scrollY + inside));
+  };
+  addEventListener('click', (e) => {
+    const link = e.target.closest?.('a[href^="#"]');
+    if (!link || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const to = document.getElementById(decodeURIComponent(link.hash.slice(1))) || (link.hash === '#top' && document.body);
+    if (!to) return;
+    e.preventDefault(); stop();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    const from = scrollY, ms = calm.matches ? 0 : Math.min(1400, 450 + Math.abs(spot(to) - from) * .16), began = performance.now();
+    const step = (now) => {
+      const t = ms ? Math.min(1, Math.max(0, now - began) / ms) : 1, k = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+      scrollTo({ top: from + (spot(to) - from) * k, behavior: 'instant' });
+      if (t < 1) { job = requestAnimationFrame(step); return; }
+      if (to.tabIndex < 0 && !to.hasAttribute('tabindex')) to.tabIndex = -1;
+      to.focus({ preventScroll: true });
+    };
+    job = requestAnimationFrame(step);
+  });
+}
+
+
+
+
+function morph(btn, state) {
+  const from = btn.offsetWidth, css = getComputedStyle(btn), old = [css.marginLeft, css.marginRight];
+  btn.getAnimations().filter((a) => a.id === 'morph').forEach((a) => a.cancel());
+  if (!btn.__slot) { btn.ariaLive = 'polite'; btn.__slot = { width: from, left: parseFloat(old[0]), right: parseFloat(old[1]) }; }
+  btn.dataset.state = state;
+  const slot = btn.__slot, to = btn.offsetWidth, half = state === 'rest' ? 0 : (slot.width - to) / 2;
+  btn.style.marginLeft = half ? slot.left + half + 'px' : ''; btn.style.marginRight = half ? slot.right + half + 'px' : '';
+  if (state === 'rest') btn.__slot = null;
+  if (calm.matches || from === to) return;
+  const end = getComputedStyle(btn);
+  btn.animate({ width: [from + 'px', to + 'px'], marginLeft: [old[0], end.marginLeft], marginRight: [old[1], end.marginRight] }, { id: 'morph', duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' });
+}
+
+async function act(btn, work = () => {}, rest = 1800) {
+  if (btn.__acting) return;
+  btn.__acting = true;
+  let ok = true;
+  const job = Promise.resolve().then(work).catch(() => { ok = false; });
+  if (await Promise.race([job.then(() => false), wait(140).then(() => true)])) { morph(btn, 'busy'); await Promise.all([job, wait(450)]); }
+  morph(btn, ok ? 'done' : 'fail');
+  await wait(rest);
+  morph(btn, 'rest'); btn.__acting = false;
+}
+const $ = (s) => document.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const mix = (a, b, t) => a + (b - a) * t;
+const seg = (p, a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
+const root = document.documentElement, track = $('.track'), stage = $('#stage'), nav = $('.nav');
+const ink = $('#ink'), pen = ink.getContext('2d'), skel = $('#skel'), chalk = skel.getContext('2d');
+const END = 13.35, RESTS = [0, 1.02, 2.3, 4.34, 6.02, 7.05, 7.95, 8.8, 9.85, 10.7, 12.4, END];
+const HALO = 109, CODE = 1402;
+
+let W = 0, H = 0, D = 1, tall = false, G = 10, unit = 1, P = 0, dirty = true;
+let hero = {}, mem = {}, sec = {}, F = {};
+const q = (v) => Math.round(v * D) / D;
+
+const put = (el, name, value) => {
+  const kept = el.__kept || (el.__kept = {});
+  if (kept[name] !== value) { kept[name] = value; el.style[name] = value; }
+};
+const text = (el, value) => { if (el.__text !== value) { el.__text = value; el.textContent = value; } };
+
+const picture = (name) => {
+  const img = new Image();
+  img.sizes = '(max-width: 720px) 800px, 1920px';
+  img.dataset.set = `img/${name}-m.webp 2560w, img/${name}.webp 3840w`;
+  img.style.width = '1920px';
+  img.alt = ''; img.draggable = false;
+  return img;
+};
+const panes = {};
+document.querySelectorAll('.pane').forEach((el) => {
+  const first = el.querySelector('img'), cut = el.dataset.cut?.split(',').map(Number);
+  const uh = first ? +first.getAttribute('height') : 1200;
+  const label = first?.alt || '';
+  el.textContent = '';
+  if (label) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', label); }
+  const slices = [0, 1, 2].slice(0, cut ? 3 : 1).map(() => {
+    const box = document.createElement('div');
+    box.className = 'slice';
+    const imgs = [picture(el.dataset.src)];
+    if (el.dataset.over) { imgs.push(picture(el.dataset.over)); imgs[1].className = 'over'; }
+    box.append(...imgs); el.append(box);
+    return { box, imgs };
+  });
+  el.classList.add('live');
+  panes[el.id] = { el, cut, slices, uh };
+});
+const load = (list) => Promise.all(list.map((img) => { if (!img.srcset) img.srcset = img.dataset.set; return img.decode().catch(() => {}); }));
+const images = (ids, layer) => ids.flatMap((id) => panes[id].slices.map((s) => s.imgs[layer]).filter(Boolean));
+
+const hide = (p) => put(p.el, 'visibility', 'hidden');
+const slice = (s, y0, y1, w, sx, sy, k, shift) => {
+  if (y1 - y0 < 1) { put(s.box, 'visibility', 'hidden'); return; }
+  put(s.box, 'visibility', 'inherit');
+  put(s.box, 'transform', `translate3d(0,${y0}px,0)`);
+  put(s.box, 'width', w + 'px'); put(s.box, 'height', y1 - y0 + 'px');
+  for (const img of s.imgs) put(img, 'transform', `translate3d(${-sx * k}px,${-sy * k - y0 + shift}px,0) scale(${k})`);
+};
+const place = (p, x, y, w, h, sx, sy, k, { gap = 0, mw = 1e6, mh = 1e6 } = {}) => {
+  if (w < 2 || h < 2 || x > W || y > H || x + w < 0 || y + h < 0) { hide(p); return; }
+  const l = q(x), t = q(y), wide = q(x + w) - l, high = q(y + h) - t;
+  put(p.el, 'visibility', 'visible');
+  put(p.el, 'transform', `translate3d(${l}px,${t}px,0)`);
+  put(p.el, 'width', wide + 'px'); put(p.el, 'height', high + 'px');
+  const ww = Math.min(wide, q(mw * k)), hh = Math.min(high, q(mh * k));
+  if (p.cut && gap > .4) {
+    const a = q((p.cut[0] - sy) * k), b = q((p.cut[1] - sy) * k), g = q(gap);
+    slice(p.slices[0], 0, Math.min(hh, a), ww, sx, sy, k, 0);
+    slice(p.slices[1], Math.max(0, a + g), Math.min(hh, b + g), ww, sx, sy, k, g);
+    slice(p.slices[2], Math.max(0, b + g * 2), hh, ww, sx, sy, k, g * 2);
+  } else {
+    slice(p.slices[0], 0, hh, ww, sx, sy, k, 0);
+    if (p.cut) { put(p.slices[1].box, 'visibility', 'hidden'); put(p.slices[2].box, 'visibility', 'hidden'); }
+  }
+};
+
+const FROM = { left: (v) => `inset(-12% ${v}% -12% -4%)`, right: (v) => `inset(-12% -4% -12% ${v}%)`, top: (v) => `inset(-12% -4% ${v}% -4%)`, bottom: (v) => `inset(${v}% -4% -12% -4%)` };
+const PUSH = { left: [-1, 0], right: [1, 0], top: [0, -1], bottom: [0, 1] };
+const say = (id, box, shown, from, out = from) => {
+  const el = $('#' + id);
+  if (shown <= .001) { put(el, 'opacity', '0'); el.classList.remove('in'); return; }
+  const side = el.__leaving ? out : from, far = (1 - shown) * 60;
+  put(el, 'opacity', '1'); el.classList.toggle('in', shown > .6);
+  if (box) {
+    put(el, 'width', q(box[2]) + 'px'); put(el, 'height', q(box[3]) + 'px');
+    put(el, 'transform', `translate3d(${q(box[0] + PUSH[side][0] * far)}px,${q(box[1] + PUSH[side][1] * far)}px,0)`);
+  }
+  for (const child of el.children) put(child, 'clipPath', shown > .999 ? 'none' : FROM[side]((1 - shown) * 104));
+};
+const during = (id, a, b, c, d) => { const el = $('#' + id); el.__leaving = P > (b + c) / 2; return Math.min(seg(P, a, b), 1 - seg(P, c, d)); };
+
+const K = {
+  wide: {
+    pa: [[0, 0, 1, 0, 94, 75, 1826], [0, 0, 1, .62, 94, 75, 1826], [0, 0, .36, .66, 1008, 75, 912], [0, 0, .36, .34, 1008, 330, 912], [0, 0, .36, .26, 1008, 330, 912], [0, 0, .5, .38, 1008, 330, 912], [0, -.42, .5, .38, 1008, 330, 912]],
+    pb: [null, [1, 0, 0, .62, 76, 60, 1620], [.36, 0, .64, .66, 76, 60, 1620], [.36, 0, .64, .34, 76, 270, 1620], [.36, 0, .64, .26, 76, 270, 1620], [.5, 0, .5, .38, 76, 250, 1400], [.5, -.42, .5, .38, 76, 250, 1400]],
+    pc: [null, null, [0, 1, .64, 0, 506, 90, 1240], [0, .34, .64, .66, 506, 90, 1240], [.62, .6, .38, .4, 506, 130, 940], [.5, .62, .5, .38, 506, 130, 1100], [.5, 1.04, .5, .38, 506, 130, 1100]],
+    pd: [null, null, null, [0, .34, 0, .66, 76, 60, 1500], [0, .26, .62, .74, 76, 60, 1500], [0, .62, .5, .38, 76, 230, 1400], [0, 1.04, .5, .38, 76, 230, 1400]],
+    t: [null, [0, .62, 1, .38], [0, .66, 1, .34], [.64, .34, .36, .66], [.62, .26, .38, .34], [0, .38, 1, .24]],
+  },
+  tall: {
+    pa: [[0, 0, 1, 0, 1008, 75, 760], [0, 0, 1, .62, 1008, 75, 760], [0, 0, 1, .22, 1008, 330, 760], [0, 0, 1, .15, 1008, 345, 760], [0, 0, 1, .12, 1008, 345, 760], [0, 0, 1, .18, 1008, 330, 760], [0, -.6, 1, .18, 1008, 330, 760]],
+    pb: [null, [1, .22, 0, .46, 548, 60, 850], [0, .22, 1, .46, 548, 60, 850], [0, .15, 1, .17, 548, 330, 850], [0, .12, 1, .13, 548, 340, 850], [0, .18, 1, .18, 548, 330, 850], [0, -.4, 1, .18, 548, 330, 850]],
+    pc: [null, null, [0, 1, 1, 0, 548, 90, 740], [0, .32, 1, .4, 548, 90, 740], [0, .25, 1, .13, 548, 200, 740], [0, .64, 1, .18, 548, 190, 740], [0, 1.1, 1, .18, 548, 190, 740]],
+    pd: [null, null, null, [0, .38, 0, .36, 520, 60, 760], [0, .38, 1, .36, 520, 60, 760], [0, .82, 1, .18, 520, 270, 760], [0, 1.3, 1, .18, 520, 270, 760]],
+    t: [null, [0, .62, 1, .38], [0, .68, 1, .32], [0, .72, 1, .28], [0, .74, 1, .26], [0, .36, 1, .28]],
+  },
+};
+const TURNS = [[6.15, 6.75], [7.2, 7.75], [8.1, 8.6], [8.95, 9.5], [9.95, 10.5], [10.9, 11.45]];
+
+const seeded = (n) => () => { n = (n * 1664525 + 1013904223) >>> 0; return n / 4294967296; };
+const file = (count, seed) => {
+  const next = seeded(seed); let depth = 0;
+  return Array.from({ length: count }, () => {
+    if (next() < .3) depth = clamp(depth + (next() < .52 ? 1 : -1), 0, 4);
+    if (next() < .09) return [];
+    let at = depth * .07;
+    const bars = [];
+    for (let n = 1 + Math.floor(next() * 3.4); n--;) { const w = .05 + next() * .22; if (at + w > 1) break; bars.push([at, w, next() < .4 ? .5 : .9]); at += w + .022; }
+    return bars;
+  });
+};
+const haloFile = file(HALO, 7), codeFile = file(CODE, 21);
+
+const bar = (c, x, y, w, h) => { if (h < 3) c.fillRect(x, y, w, h); else { c.beginPath(); c.roundRect(x, y, w, h, h / 2); c.fill(); } };
+const rows = (c, lines, x, w, top, first, rh, from, to, color, numbers) => {
+  const a = Math.max(0, Math.floor(first + (from - top) / rh)), b = Math.min(lines.length, Math.ceil(first + (to - top) / rh));
+  const gutter = tall ? 34 : 60, high = rh > 3 ? rh * .36 : rh * .85;
+  if (numbers > 0) { c.font = `500 ${tall ? 11 : 13}px Archivo, sans-serif`; c.textAlign = 'right'; c.textBaseline = 'middle'; }
+  for (let i = a; i < b; i++) {
+    const y = top + (i - first) * rh;
+    c.fillStyle = color;
+    if (numbers > 0) { c.globalAlpha = .62 * numbers; c.fillText(i + 1, x + gutter - 20, y + rh / 2 + .5); }
+    for (const [at, wide, tone] of lines[i]) { c.globalAlpha = rh < 3 ? .5 + tone * .5 : tone; bar(c, x + gutter + at * (w - gutter), y + (rh - high) / 2, wide * (w - gutter), high); }
+  }
+  c.globalAlpha = 1;
+};
+const panel = (c, x, y, w, h, r, color) => { c.fillStyle = color; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
+
+function measure() {
+  W = stage.clientWidth; H = stage.clientHeight; D = Math.min(3, devicePixelRatio || 1);
+  tall = W / H < .92;
+  stage.classList.toggle('tall', tall);
+  unit = tall || W < 720 ? .72 : 1;
+  G = tall ? 8 : 10;
+  put(track, 'height', Math.round(H * (END * unit + 1)) + 'px');
+  const cd = Math.min(2, D);
+  for (const [c, p] of [[ink, pen], [skel, chalk]]) { c.width = Math.round(W * cd); c.height = Math.round(H * cd); p.setTransform(cd, 0, 0, cd, 0, 0); }
+  const margin = clamp(W * .034, 20, 48), h1 = $('#t0'), wide = $('#t0 h1');
+  put(h1, 'width', 'max-content'); put(h1, 'height', 'auto');
+  const tw = wide.offsetWidth, th = h1.offsetHeight;
+  if (tall) {
+    const k = W / 1218, foot = Math.min(337 * k, H * .2);
+    hero = { k, a: Math.max(H * .26, 80 + 60), b: H - foot + 6, shut: H * .5 + 263 * k, tw, th };
+    hero.x = margin; hero.y = (hero.a + hero.b) / 2 - th / 2 - 14;
+  } else {
+    const gap = clamp(tw + Math.max(96, W * .1), 300, W * .62);
+    hero = { k: Math.max((H - 2 * G) / 1200, (W - gap) / 2 / 740), gap, tw, th, x: W / 2 - tw / 2, y: H / 2 - th / 2 + (H < 700 ? 24 : 14) };
+  }
+  const one = $('#m1 h2');
+  put($('#m1'), 'width', W - margin * 2 + 'px'); put($('#m1'), 'height', 'auto');
+  const mh = one.offsetHeight, fig = $('#hl').offsetHeight, topY = 88 < H * .16 ? 88 : 70;
+  const rh = clamp(H / 41, 15, 25), hb = topY + fig + (tall ? 18 : 26);
+  mem = { margin, mh, m1: (H - mh) * .3, topY, hb, rh, small: (H - hb - G - 26) / CODE, col: W / 2 - margin - (tall ? 14 : 60) };
+  mem.y1 = mem.m1 + mh + 84; mem.p1 = 1 + (mem.y1 - hb) / H;
+  sec = { y: Math.round(H * (tall ? .38 : .42)) };
+  const top = Math.round(tall ? Math.max(H * .38, 270) : Math.max(H * .235, 150)), room = H - top - (tall ? 28 : 24);
+  const fw = Math.min(room * 1.6, tall ? W * 1.8 : W - margin * 2), band = Math.round(H * (tall ? .16 : .21));
+  const bk = tall ? Math.min(W * 2.1 / 1920, (H - 90 - band) / 1200) : (W - 2 * G) / 1920;
+  F = { w: fw, k: fw / 1920, x: tall ? margin : (W - fw) / 2, y: top, margin, big: { k: bk, x: G, y: tall ? (H - band - 1200 * bk) / 2 : G, band, Y: tall ? 863 : clamp((H - 2 * G - band) / bk - 300, 420, 863) } };
+  dirty = true;
+}
+
+const push = { now: 1, to: 1, speed: 7, held: false, flip: false, wait: 0 };
+const split = [{ now: 0, to: 0, min: -230, max: 90 }, { now: 0, to: 0, min: -420, max: 420 }, { now: 0, to: 0, min: -300, max: 190 }];
+const joint = { now: 1, v: 0, to: 1 };
+let light = false, opened = 0, wipe = 0, filled = 0, tried = false, dragged = false;
+
+function drawHero() {
+  const leave = seg(P, 0, .98);
+  if (P > .05 && !tried) { tried = true; $('#cue0').classList.remove('show'); }
+  if (leave >= 1) { hide(panes.ha); hide(panes.hb); put($('#gl'), 'visibility', 'hidden'); put($('#gr'), 'visibility', 'hidden'); say('t0', null, 0, 'top'); return; }
+  const o = push.now, at = light ? 1178 : 1156, k = hero.k, gl = $('#gl'), gr = $('#gr');
+  const held = 1 - seg(P, .02, .14), seen = held > 0 ? 'visible' : 'hidden';
+  put(gl, 'visibility', seen); put(gr, 'visibility', seen); put(gl, 'opacity', held); put(gr, 'opacity', held);
+  gl.classList.toggle('flat', tall); gr.classList.toggle('flat', tall);
+  if (tall) {
+    const a = mix(hero.shut, hero.a, o) - leave * H * .5, b = mix(hero.shut, hero.b, o) + leave * H * .5, r = Math.min(20, (b - a) / 2) + 'px';
+    const x = W - 1920 * k + (1920 - 392 - 1218) * k, high = Math.min(863, (a + 30) / k);
+    put(panes.ha.el, 'borderRadius', `20px 20px ${r} ${r}`); put(panes.hb.el, 'borderRadius', `${r} ${r} 20px 20px`);
+    place(panes.ha, -12, a - high * k, W + 24, high * k, 392 - 12 / k, 863 - high, k);
+    place(panes.hb, -12, b, W + 24, 337 * k, 392 - 12 / k, 863, k);
+    put(gl, 'transform', `translate3d(${W / 2 - 48}px,${q(a - 12)}px,0)`); put(gr, 'transform', `translate3d(${W / 2 - 48}px,${q(b - 32)}px,0)`);
+  } else {
+    const half = (hero.gap * o) / 2 + leave * W * .52, joint = W / 2 + (at - 960) * k * (1 - clamp(o)), a = joint - half, b = joint + half, r = Math.min(22, half) + 'px';
+    put(panes.ha.el, 'borderRadius', `0 ${r} ${r} 0`); put(panes.hb.el, 'borderRadius', `${r} 0 0 ${r}`);
+    const wide = Math.min(at * k, a + 30);
+    place(panes.ha, a - wide, G, wide, H - 2 * G, at - wide / k, 0, k, { mh: 1200 });
+    place(panes.hb, b, G, Math.max(0, Math.min((1920 - at) * k, W - b + 30)), H - 2 * G, at, 0, k, { mh: 1200 });
+    put(gl, 'transform', `translate3d(${q(a - 11)}px,${H / 2 - 48}px,0)`); put(gr, 'transform', `translate3d(${q(b - 33)}px,${H / 2 - 48}px,0)`);
+  }
+  const t0 = $('#t0'), btn = t0.querySelector('.btn'), late = seg(opened, .95, 1.45);
+  put(t0, 'opacity', '1'); t0.classList.add('in');
+  put(t0, 'transform', `translate3d(${q(hero.x)}px,${q(hero.y - P * H)}px,0)`);
+  put(t0.querySelector('h1'), 'clipPath', 'none');
+  put(btn, 'opacity', late >= 1 ? '' : late); put(btn, 'translate', late >= 1 ? '' : `0 ${(1 - late) * 18}px`);
+  const cue = $('#cue0');
+  put(cue, 'transform', tall ? `translate3d(${mem.margin}px,${q(hero.b - 40)}px,0)` : `translate3d(${q(W / 2 - cue.offsetWidth / 2)}px,${H - 58}px,0)`);
+}
+
+function drawMemory() {
+  const { hb, rh, small, margin, col, p1, topY } = mem;
+  if (P < .3 || P > 6.95) { for (const id of ['hl', 'hr']) put($('#' + id), 'opacity', '0'); for (const id of ['m1', 'm2', 'm3']) say(id, null, 0, 'left'); return; }
+  const shift = (1 - P) * H, m1 = $('#m1'), y1 = mem.y1 + shift;
+  if (mem.m1 + mem.mh + shift > -20 && P < 2.4) { put(m1, 'opacity', '1'); put(m1.firstElementChild, 'clipPath', 'none'); put(m1, 'transform', `translate3d(${margin}px,${q(mem.m1 + shift)}px,0)`); } else put(m1, 'opacity', '0');
+  const deepOut = seg(P, 4.42, 5.06), zoom = seg(P, 3.45, 4.12), full = CODE * rh - (H - hb) + rh * 2;
+  const go = clamp((P - p1) / (3.5 - p1)), V = P < p1 ? hb - y1 : H * (P - p1) + (full - H * (3.5 - p1)) * go ** 2.2 * (1.9 - .9 * go);
+  const seenRows = Math.floor((H - hb + V) / rh), stop = (HALO - 9) * rh, near = Math.min(V, stop);
+  const r = rh * Math.pow(small / rh, zoom), codeTop = (V / rh) * (1 - zoom), haloTop = (near / rh) * (1 - zoom);
+  const morph = seg(P, 4.5, 5);
+
+  if (deepOut < 1) {
+    const x = W / 2 + G / 2 + deepOut * (W / 2 + 40), y = Math.max(G, y1 - 60);
+    panel(pen, x, y, W / 2 - G * 1.5, H - G - y, 14, '#0f4a66');
+    pen.save(); pen.beginPath(); pen.rect(x, Math.max(y, P < p1 ? 0 : hb), W / 2 - G * 1.5, H); pen.clip();
+    if (H - G - 14 > y) rows(pen, codeFile, x + (tall ? 4 : margin - 20), col, hb, codeTop, r, Math.max(hb, y), H - G - 2, '#bfe0f0', 1 - seg(zoom, 0, .25));
+    pen.restore();
+  }
+  if (morph === 0) {
+    pen.save(); pen.beginPath(); pen.rect(0, P < p1 ? 0 : hb, W / 2, H); pen.clip();
+    rows(pen, haloFile, margin - (tall ? 12 : 20), col, hb, haloTop, r, hb, H, '#08222e', 1 - seg(zoom, 0, .25));
+    pen.restore();
+  }
+  const heads = Math.min(seg(P, p1 + .12, p1 + .34), 1 - seg(P, 4.4, 4.62));
+  for (const [id, x, total] of [['hl', margin, HALO], ['hr', W / 2 + G / 2 + (tall ? 14 : margin) + deepOut * W * .6, CODE]]) {
+    const el = $('#' + id);
+    put(el, 'opacity', heads > 0 ? '1' : '0');
+    put(el, 'transform', `translate3d(${q(x)}px,${topY}px,0)`);
+    put(el, 'clipPath', heads >= 1 ? 'none' : `inset(0 0 ${(1 - heads) * 100}% 0)`);
+    text(el.querySelector('.fig span'), clamp(zoom > 0 ? total : seenRows, 1, total).toLocaleString('en-US'));
+  }
+  const box = [margin, hb + rh * 10, W / 2 - margin - (tall ? 12 : 32), H - hb - rh * 10 - 24];
+  const stopped = seg(V, stop + rh * 3, stop + rh * 16);
+  $('#m2').__leaving = zoom > 0;
+  say('m2', box, Math.min(stopped, 1 - seg(P, 3.4, 3.62)), 'bottom', 'top');
+  say('m3', [margin, hb + 40, box[2], H - hb - 90], during('m3', 3.86, 4.12, 4.4, 4.62), 'bottom', 'left');
+}
+
+function drawSecond(floor) {
+  const st1 = $('#st1'), st2 = $('#st2'), st3 = $('#st3'), { margin, hb, rh, small, col } = mem;
+  if (P < 4.45 || P > 6.99) { hide(panes.ready); for (const s of [st1, st2, st3]) put(s, 'opacity', '0'); say('s1', null, 0, 'left'); return; }
+  const y = Math.max(sec.y, floor), morph = seg(P, 4.5, 5), t = .059 + .263 * seg(P, 4.6, 5.05) + .678 * seg(P, 4.95, 5.85);
+  if (morph > 0 && y < H) {
+    const x0 = margin - (tall ? 12 : 20), x = mix(x0, .059 * W, morph), right = mix(x0 + col, Math.min(t, .322) * W, morph), yy = mix(hb, y, morph), bottom = mix(hb + small * HALO, H - G + (y - sec.y), morph);
+    const solid = seg(morph, .05, .6);
+    pen.globalAlpha = solid; panel(pen, x, yy, right - x, bottom - yy, 14, '#1f2023'); pen.globalAlpha = 1;
+    pen.save(); pen.beginPath(); pen.rect(x, yy, right - x, bottom - yy); pen.clip();
+    const pad = 16 * morph, r = small * Math.pow((rh * 1.15) / small, morph), tone = (a, b) => Math.round(mix(a, b, solid));
+    rows(pen, haloFile, x + pad - (tall ? 26 : 40) * morph, mix(col, Math.max(150, W * .3), morph), yy + pad, 0, r, yy, bottom, `rgb(${tone(8, 74)},${tone(34, 82)},${tone(46, 91)})`, 0);
+    pen.restore();
+  }
+  const kr = tall ? Math.max((.678 * W - G) / 900, (H - G - sec.y) / 1200) : (.678 * W - G) / 1920;
+  place(panes.ready, .322 * W + G, y, t * W - .322 * W - G - (t > .995 ? G : 0), H - G - sec.y, tall ? 392 : 0, 0, kr, { mh: 1200 });
+  const scale = Math.min(seg(P, 4.8, 5.1), 1 - seg(P, 6.1, 6.28));
+  if (scale > 0) {
+    pen.fillStyle = '#08222e';
+    for (let i = 0; i <= 100; i++) if (i / 100 <= t + .001) { const long = i % 50 === 0 ? 14 : i % 10 === 0 ? 10 : 5; pen.globalAlpha = scale * (i % 10 ? .35 : .8); pen.fillRect(clamp(i / 100 * W, .5, W - 1.5), sec.y - 8 - long, 1, long); }
+    pen.globalAlpha = 1;
+  }
+  const ys = sec.y - 46, w3 = st3.offsetWidth, x2 = .322 * W + G, x3 = Math.min(W - margin - w3, t * W - w3);
+  const show = (el, x, v) => { put(el, 'opacity', v * scale > 0 ? '1' : '0'); put(el, 'transform', `translate3d(${q(x)}px,${q(ys + (1 - v * scale) * 14)}px,0)`); put(el, 'clipPath', v * scale >= 1 ? 'none' : `inset(0 0 ${(1 - v * scale) * 100}% 0)`); };
+  text(st3, t >= .999 ? '1 second' : Math.round(t * 1000) + ' ms');
+  show(st1, .059 * W, seg(P, 4.8, 5)); show(st2, x2, seg(t, .32, .36)); show(st3, x3, seg(x3 - x2 - st2.offsetWidth, 24, 60));
+  say('s1', [margin, 76, W - margin * 2, sec.y - 76 - 60], during('s1', 4.8, 5.06, 6.1, 6.3), 'left', 'top');
+}
+
+const fraction = ([x, y, w, h]) => [G / 2 + x * (W - G) + G / 2, G / 2 + y * (H - G) + G / 2, w * (W - G) - G, h * (H - G) - G];
+function drawBug() {
+  const set = K[tall ? 'tall' : 'wide'];
+  let floor = 0;
+  if (P < 6.1 || P > 11.6) { for (const id of ['pa', 'pb', 'pc', 'pd']) hide(panes[id]); for (let i = 1; i < 6; i++) say('k' + i, null, 0, 'left'); return P > 11 ? H * 2 : 0; }
+  let step = 0; while (step < 5 && P >= TURNS[step + 1][0]) step++;
+  const e = seg(P, ...TURNS[step]);
+  const splitAt = { pa: [6.75, 6.95, 7.7, 7.9], pb: [7.7, 7.95, 8.55, 8.75], pc: [8.55, 8.8, 9.35, 9.55], pd: [9.62, 9.82, 10.05, 10.25] };
+  for (const id of ['pa', 'pb', 'pc', 'pd']) {
+    const a = set[id][step], b = set[id][step + 1], p = panes[id];
+    if (!a || !b) { hide(p); continue; }
+    const m = a.map((v, i) => mix(v, b[i], e)), [x, y, w, h] = fraction(m);
+    const [s0, s1, s2, s3] = splitAt[id];
+    const k = Math.max(w / m[6], fraction(b)[2] / b[6] * (id === 'pb' && step === 1 || id === 'pd' && step === 3 ? 1 : 0));
+    place(p, x, y, w, h, m[4], m[5], k, { gap: Math.min(seg(P, s0, s1), 1 - seg(P, s2, s3) * .55) * (tall ? 7 : 12), mw: 1920 - m[4], mh: p.uh - m[5] });
+    if (id === 'pa') floor = P < 7.1 ? y + h + G + seg(P, 6.32, 6.78) * H * .55 : 0;
+  }
+  panes.pd.el.classList.toggle('on', P > 9.62);
+  const pad = mem.margin, text = (n, from, out, a, b, c, d) => { const [x, y, w, h] = fraction(set.t[n]); say('k' + n, [x + pad - G, y, w - pad * 2 + G * 2, h], during('k' + n, a, b, c, d), from, out); };
+  text(1, 'top', 'left', 6.62, 6.86, 7.18, 7.32); text(2, 'right', 'top', 7.36, 7.62, 8.06, 8.24);
+  text(3, 'bottom', 'right', 8.4, 8.66, 8.92, 9.1); text(4, 'left', 'bottom', 9.3, 9.54, 9.92, 10.1); text(5, 'left', 'right', 10.3, 10.56, 10.84, 11.02);
+  return floor;
+}
+
+function drawWindow() {
+  const parts = ['wt', 'ws', 'wa', 'wb', 'wm', 'wf'], live = P > 12.02 && P < 12.68, d = [$('#d1'), $('#d2'), $('#d3')], replay = $('#replay');
+  if (P < 10.95) { for (const id of parts) hide(panes[id]); for (const el of d) { el.classList.remove('live'); el.tabIndex = -1; } $('#cue1').classList.remove('show'); put(replay, 'visibility', 'hidden'); say('l1', null, 0, 'left'); say('e1', null, 0, 'left'); return; }
+  const z = seg(P, 12.68, 13.04), ease = 1 - z, k = mix(F.big.k, F.k, z), fx = mix(F.big.x, F.x, z), fy = mix(F.big.y, F.y, z), band = F.big.band * (1 - seg(P, 12.68, 12.98)), e = joint.now * G;
+  const X = 392 + split[0].now * ease, M = 1156 + split[1].now * ease, Y = mix(F.big.Y + split[2].now, 863, z);
+  const px = (u) => q(fx + u * k), py = (u) => q(fy + u * k), open = seg(P, 11, 11.45);
+  const [x0, x1, x2, x3, y0, y1, y2] = [px(0), px(X), px(M), px(1920), py(0), py(46), py(Y)], y3 = q(y2 + band), y4 = q(py(mix(F.big.Y, 863, z)) + band + 308 * k), y5 = q(y4 + 29 * k);
+  const left = (1 - seg(P, 11, 11.46)) * -(x1 + 40), right = (1 - seg(P, 11.06, 11.56)) * (W - x2 + 40), low = (1 - seg(P, 11.16, 11.66)) * (H - y3 + 40), high = (1 - seg(P, 11.3, 11.76)) * -(y1 + 40);
+  const mid = (y1 + y2) / 2, top = mix(mid, y1, open), end = mix(mid, y2, open), h = e / 2, r = Math.min(14, e * 1.4) + 'px';
+  const cell = (id, x, y, right, bottom, sx, sy, cut, mw, mh, dx = 0, dy = 0) => place(panes[id], x + cut[3] + dx, y + cut[0] + dy, right - x - cut[1] - cut[3], bottom - y - cut[0] - cut[2], sx + cut[3] / k, sy + cut[0] / k, k, { mw: mw - cut[3] / k, mh: mh - cut[0] / k });
+  const round = (id, a, b, c, f) => put(panes[id].el, 'borderRadius', `${a} ${b} ${c} ${f}`);
+  round('wt', '14px', '14px', r, r); for (const id of ['ws', 'wa', 'wb', 'wm']) round(id, r, r, r, r); round('wf', r, r, '14px', '14px');
+  cell('wt', x0, y0, x3, y1, 0, 0, [0, 0, h, 0], 1920, 46, 0, high);
+  cell('ws', x0, y1, x1, y4, 0, 46, [h, h, h, 0], 392, 1125, left);
+  cell('wa', x1, top, x2, end, 392, 46 + (top - y1) / k, [h, h, h, h], 764, 817 - (top - y1) / k);
+  cell('wb', x2, y1, x3, y2, 1156, 46, [h, 0, h, h], 764, 817, right);
+  cell('wm', x1, y3, x3, y4, 392, 863, [h, 0, h, h], 1528, Math.max(308, (y4 - y3) / k), 0, low);
+  cell('wf', x0, y4, x3, y5, 0, 1171, [h, 0, 0, 0], 1920, 29, 0, low);
+  const shownRight = Math.min(x3, W - G);
+  d.forEach((el, i) => { const on = live && !(i === 1 && x2 > W - 24); el.classList.toggle('live', on); el.tabIndex = on ? 0 : -1; });
+  put(d[0], 'transform', `translate3d(${x1 - 22}px,${q((y1 + y2) / 2 - 48)}px,0)`);
+  put(d[1], 'transform', `translate3d(${x2 - 22}px,${q((y1 + y2) / 2 - 48)}px,0)`);
+  put(d[2], 'transform', `translate3d(${q((shownRight + x1) / 2 - 48)}px,${q(y3 - 26)}px,0)`);
+  put(replay, 'visibility', P > 13.1 && joint.now < .5 ? 'visible' : 'hidden');
+  put(replay, 'transform', `translate3d(${x0}px,${y0}px,0)`); put(replay, 'width', Math.min(W, x3) - x0 + 'px'); put(replay, 'height', y5 - y0 + 'px');
+  const cue = $('#cue1');
+  cue.classList.toggle('show', live && !dragged && P > 12.06);
+  put(cue, 'transform', `translate3d(${q(shownRight - cue.offsetWidth - 14)}px,${y2 + 16}px,0)`);
+  const pad = tall ? 12 : mem.margin * .6;
+  say('l1', [x1 + pad, y2, shownRight - x1 - pad, band], during('l1', 11.58, 11.84, 12.62, 12.74), 'left', 'top');
+  const ew = tall ? W - F.margin * 2 : Math.max(F.w, Math.min(560, W - F.margin * 2));
+  say('e1', [tall ? F.margin : (W - ew) / 2, 60, ew, F.y - 60 - 16], during('e1', 12.92, 13.14, 99, 100), 'bottom');
+}
+
+function draw() {
+  pen.clearRect(0, 0, W, H);
+  drawHero();
+  const floor = drawBug();
+  drawMemory(); drawSecond(floor); drawWindow();
+  nav.classList.toggle('slim', P < .3 || P > 12.9);
+}
+
+function drawSkeleton(progress, gone) {
+  const grown = 1 - (1 - clamp(progress * 1.7)) ** 3;
+  chalk.clearRect(0, 0, W, H);
+  if (gone >= 1) { put(skel, 'visibility', 'hidden'); return; }
+  const k = hero.k, X = tall ? -392 * k : W / 2 - 960 * k, Y = tall ? hero.shut - 863 * k : G, box = (x, y, w, h, c) => { chalk.fillStyle = c; chalk.fillRect(X + x * k, Y + y * k, w * k, h * k); };
+  const from = tall ? Math.max(0, Y) : G, to = tall ? Y + 1200 * k : H - G;
+  chalk.save(); chalk.beginPath(); chalk.rect(0, mix(from, to, gone), W, to - from); chalk.clip();
+  chalk.beginPath(); if (tall) chalk.roundRect(-20, mix(hero.shut, from, grown), W + 40, (to - from) * grown, 20); else chalk.roundRect(W / 2 - (W / 2 + 20) * grown, from, (W + 40) * grown, to - from, 20); chalk.clip();
+  box(0, 0, 1920, Math.max(1200, H / k), '#1f2023'); box(0, 0, 1920, 46, '#282c31'); box(0, 46, 392, 1400, '#24262b'); box(392, 863, 1528, 400, '#24262b');
+  for (const x of [391, 1155]) box(x, 46, 2, x > 400 ? 817 : 1400, '#34383e'); box(392, 862, 1528, 2, '#34383e');
+  const areas = [[96, 90, 250, 34, 27, 3], [470, 128, 640, 24.5, 29, 5], [1240, 128, 640, 24.5, 29, 11], [410, 930, 700, 26, 9, 2]];
+  chalk.fillStyle = '#3f454d';
+  areas.forEach(([x, y, w, step, count, seed], n) => {
+    const lines = file(count, seed * 13), shown = clamp(progress * 1.5 - n * .16) * count;
+    for (let i = 0; i < shown; i++) for (const [at, wide, tone] of lines[i]) { chalk.globalAlpha = tone * clamp(shown - i); bar(chalk, X + (x + at * w) * k, Y + (y + i * step) * k, wide * w * k * clamp((shown - i) / 2), 9 * k); }
+  });
+  chalk.globalAlpha = 1; chalk.restore();
+}
+
+let last = 0, begun = 0, ready = false, shownRest = -1;
+const mode = root.dataset.opening;
+let phase = mode === 'none' ? 'done' : 'load', rate = mode === 'again' ? 5 : 1;
+if (phase !== 'done') push.now = 0;
+nav.classList.toggle('away', phase !== 'done');
+
+const hint = () => { if (!tried && P < .05) $('#cue0').classList.add('show'); };
+const finish = () => {
+  phase = 'done'; root.dataset.opening = 'done'; push.now = push.to = 1; opened = 2; drawSkeleton(1, 1); dirty = true;
+  try { sessionStorage.haloOpened = 1; } catch {}
+  hint();
+};
+const hurry = () => { if (phase !== 'done') { rate = 12; ready = true; } };
+for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(type, hurry, { once: true, passive: true });
+
+const target = () => clamp(scrollY / (H * unit), 0, END);
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(phase === 'done' ? .05 : .12, Math.max(0, now - last) / 1000); last = now;
+  if (phase === 'load') {
+    begun += dt * rate; filled = Math.min(1, begun / .55);
+    drawSkeleton(filled, 0);
+    if (filled >= 1 && (ready || begun > 4)) phase = 'open';
+    return;
+  }
+  if (phase === 'open') {
+    opened += dt * rate; wipe = seg(opened, 0, .42);
+    const t = clamp((opened - .22) / .95); push.now = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2; push.to = 1;
+    drawSkeleton(1, wipe); dirty = true;
+    if (opened > .95) { if (scrollY < 60) nav.classList.remove('away'); hint(); }
+    if (opened >= 1.5) finish();
+  }
+  let goal = target();
+  if (calm.matches) {
+    const i = RESTS.reduce((best, v, n) => Math.abs(v - goal) < Math.abs(RESTS[best] - goal) ? n : best, 0);
+    if (i !== shownRest) { shownRest = i; stage.animate([{ opacity: 0 }, { opacity: 1 }], 200); P = RESTS[i]; dirty = true; }
+  } else if (Math.abs(goal - P) > .00005) { P += (goal - P) * (1 - Math.exp(-dt * 14)); if (Math.abs(goal - P) < .0002) P = goal; dirty = true; }
+
+  if (phase === 'done' && (push.now !== push.to || push.flip)) {
+    push.now += (push.to - push.now) * (1 - Math.exp(-dt * push.speed)); if (Math.abs(push.to - push.now) < .001) push.now = push.to;
+    if (push.now < .012 && !push.wait) {
+      light = !light; for (const id of ['ha', 'hb']) panes[id].el.classList.toggle('on', light);
+      push.wait = 1; push.now = 0;
+      setTimeout(() => { push.flip = false; if (!push.held) push.to = 1; push.speed = 7; }, calm.matches ? 0 : 230);
+    }
+    if (push.now > .2) push.wait = 0;
+    dirty = true;
+  }
+  for (const s of split) if (s.now !== s.to) { s.now += (s.to - s.now) * (1 - Math.exp(-dt * 18)); if (Math.abs(s.to - s.now) < .2) s.now = s.to; dirty = true; }
+  const shut = P > 13.02;
+  if (joint.shut !== shut) { joint.shut = shut; joint.to = shut ? 0 : 1; }
+  if (joint.now !== joint.to || joint.v) {
+    if (calm.matches) { joint.now = joint.to; joint.v = 0; }
+    joint.v += ((joint.to - joint.now) * 260 - joint.v * 19) * dt; joint.now += joint.v * dt;
+    if (joint.now < 0 && joint.to === 0) { joint.now = -joint.now * .5; joint.v *= -.45; }
+    if (Math.abs(joint.to - joint.now) < .004 && Math.abs(joint.v) < .05) { joint.now = joint.to; joint.v = 0; }
+    dirty = true;
+  }
+  if (dirty) { dirty = false; draw(); }
+}
+
+const heroPanes = [panes.ha.el, panes.hb.el, $('#gl'), $('#gr')];
+const used = () => { tried = true; $('#cue0').classList.remove('show'); };
+const slam = () => { used(); if (push.flip) return; push.flip = true; push.speed = 13; push.to = 0; };
+heroPanes.forEach((el, i) => {
+  let start = null, moved = 0;
+  const sign = i % 2 ? 1 : -1, grip = i > 1;
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button || P > .5) return;
+    start = tall ? e.clientY : e.clientX; moved = 0;
+    if (grip || (!tall && e.pointerType === 'mouse') || tall && e.pointerType === 'mouse') el.setPointerCapture(e.pointerId);
+    el.__drag = grip || e.pointerType === 'mouse';
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (start === null || !el.__drag) return;
+    const d = (tall ? e.clientY : e.clientX) - start; moved = Math.max(moved, Math.abs(d));
+    if (moved < 6 || push.flip) return;
+    const span = tall ? hero.b - hero.a : hero.gap;
+    push.held = true; push.speed = 26; push.wait = push.now < .012 ? push.wait : push.wait; push.to = clamp(1 + (d * sign * 2) / span, 0, 1.12); used();
+    heroPanes[2].classList.add('held'); heroPanes[3].classList.add('held');
+  });
+  const end = (e) => {
+    if (start === null) return;
+    start = null; heroPanes[2].classList.remove('held'); heroPanes[3].classList.remove('held');
+    if (push.held) { push.held = false; push.speed = 7; push.to = 1; el.__skip = true; setTimeout(() => { el.__skip = false; }, 60); }
+  };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  el.addEventListener('click', () => { if (!el.__skip && P < .5) slam(); });
+});
+
+[$('#d1'), $('#d2'), $('#d3')].forEach((el, i) => {
+  const s = split[i], flat = i === 2;
+  const set = (v) => { s.to = clamp(v, s.min, s.max); dragged = true; el.setAttribute('aria-valuenow', Math.round((s.to - s.min) / (s.max - s.min) * 100)); dirty = true; };
+  let from = 0, base = 0;
+  el.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); el.focus({ preventScroll: true }); el.setPointerCapture(e.pointerId); el.classList.add('held'); from = flat ? e.clientY : e.clientX; base = s.to; });
+  el.addEventListener('pointermove', (e) => { if (el.classList.contains('held')) set(base + ((flat ? e.clientY : e.clientX) - from) / F.k); });
+  for (const type of ['pointerup', 'pointercancel']) el.addEventListener(type, () => el.classList.remove('held'));
+  el.addEventListener('keydown', (e) => {
+    const step = { ArrowLeft: -40, ArrowUp: -40, ArrowRight: 40, ArrowDown: 40, Home: -1e4, End: 1e4 }[e.key];
+    if (step) { e.preventDefault(); set(s.to + step); }
+  });
+});
+$('#replay').addEventListener('click', () => { joint.to = 3.4; setTimeout(() => { joint.to = P > 13.02 ? 0 : 1; }, 520); });
+
+const spots = { m3: 4.34, e1: END, t0: 0 };
+stage.addEventListener('focusin', (e) => {
+  const at = spots[e.target.closest('.t')?.id];
+  if (at !== undefined && Math.abs(P - at) > .3) scrollTo({ top: at * H * unit, behavior: 'instant' });
+});
+
+let seenY = scrollY;
+addEventListener('scroll', () => {
+  const y = scrollY, d = y - seenY;
+  if (Math.abs(d) < 4) return;
+  if (phase === 'done') { nav.classList.toggle('away', d > 0 && y > 60); }
+  seenY = y;
+}, { passive: true });
+
+const agent = navigator.userAgent, [system, size] = /Android|iPhone|iPad/.test(agent) || (/Mac/.test(agent) && navigator.maxTouchPoints > 1) ? ['for desktop', 11] : /Mac/.test(agent) ? ['macOS', 13] : /Linux/.test(agent) ? ['Linux', 15] : ['Windows', 11];
+document.querySelectorAll('[data-os]').forEach((el) => { el.textContent = system; });
+$('[data-mb]').textContent = size;
+
+let relay = 0;
+const again = () => { const at = P; measure(); if (relay) scrollTo({ top: at * H * unit, behavior: 'instant' }); relay = 1; P = at; };
+measure();
+new ResizeObserver(() => { if (stage.clientWidth !== W || stage.clientHeight !== H) again(); }).observe(stage);
+document.fonts.ready.then(() => { measure(); });
+
+const first = images(['ha', 'hb'], 0);
+Promise.all([load(first), document.fonts.load('600 40px Archivo').catch(() => {})]).then(() => {
+  measure(); ready = true;
+  if (phase === 'done') { opened = 2; drawSkeleton(1, 1); }
+  return load(images(['ready', 'pa', 'pb', 'pc', 'pd', 'wa', 'wb', 'wt', 'ws', 'wm', 'wf'], 0));
+}).then(() => load(images(['ha', 'hb', 'pd'], 1)));
+
+coastScroll();
+travelLinks();
+slideMark($('.nav .links'), $('.nav .links i'), { hover: true });
+document.querySelectorAll('[data-act]').forEach((link) => link.addEventListener('click', () => act(link)));
+P = target();
+requestAnimationFrame((now) => { last = now; requestAnimationFrame(frame); });
+</script>
+</body>
+</html>

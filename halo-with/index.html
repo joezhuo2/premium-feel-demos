@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halo, a native code editor laid out like VS Code</title>
+<meta name="description" content="A native code editor written in Rust, laid out like VS Code, in one executable. A window in 59 ms and about a thirteenth of the memory. MIT licensed, for Windows, Linux and macOS.">
+<meta name="theme-color" content="#141518">
+<meta property="og:title" content="Halo, a native code editor laid out like VS Code">
+<meta property="og:description" content="Written in Rust. No Electron, no web view. A window in 59 ms.">
+<meta property="og:image" content="product/screenshot-editor.png">
+<link rel="icon" href="product/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu+Sans:wght@300..600&family=Ubuntu+Sans+Mono:wght@400..500&display=swap">
+<link rel="preload" as="image" href="product/screenshot-editor.png">
+<style>
+:root {
+  --night: #141518;
+  --editor: #1e2024;
+  --panel: #24262b;
+  --bar: #2a2d32;
+  --ice: #bfe0f0;
+  --ice-line: #a0ddf8;
+  --paper: #f5f6f8;
+  --paper-bar: #dfe2e7;
+  --teal: #02638f;
+  --m: 48px;
+  --r: 6px;
+  --head: 64px;
+  --out: cubic-bezier(.22, 1, .36, 1);
+  --display: clamp(42px, min(6.3vw, 11.5vh), 96px);
+  --title: clamp(34px, min(4.5vw, 9vh), 68px);
+}
+.dark { --ground: var(--night); --ink: #eceff3; --soft: #a4a9b2; --line: rgb(236 239 243 / .13); --mark: var(--ice-line); --fill: var(--ice); --on-fill: #10222b; --edge: #86b3c8; }
+.light { --ground: var(--paper); --ink: #1b1d21; --soft: #595f69; --line: rgb(27 29 33 / .14); --mark: var(--teal); --fill: var(--teal); --on-fill: #fff; --edge: #01405e; }
+.ice { --ground: var(--ice); --ink: #10222b; --soft: #3c5a68; --line: rgb(16 34 43 / .2); --mark: #10222b; --fill: #10222b; --on-fill: #eaf6fb; --edge: #000; }
+.dark, .light, .ice { background-color: var(--ground); color: var(--ink); }
+
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--head); background: var(--night); -webkit-text-size-adjust: 100%; }
+body { font: 400 17px/1.45 "Ubuntu Sans", Ubuntu, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+img, video, canvas, svg { display: block; }
+a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+ul, ol { list-style: none; padding: 0; }
+h1, h2 { font-weight: 300; letter-spacing: -.035em; line-height: 1.02; text-wrap: balance; margin-left: -.04em; }
+h1 { font-size: var(--display); }
+h2 { font-size: var(--title); }
+h1 span { display: block; }
+h2 b { font-weight: inherit; }
+p, li, figcaption { text-wrap: pretty; }
+h2 span { display: block; color: var(--soft); }
+.dark { --hex: #bfe0f0; --star: #141518; }
+.light { --hex: #bfe0f0; --star: #1b1d21; }
+.ice { --hex: #10222b; --star: #bfe0f0; }
+code, kbd, .mono { font-family: "Ubuntu Sans Mono", "Ubuntu Mono", Consolas, monospace; }
+::selection { background: #34515f; color: #fff; }
+:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; border-radius: 2px; }
+.wrap { width: 100%; max-width: 1536px; margin-inline: auto; padding-inline: var(--m); }
+.note { font-size: 13px; color: var(--soft); max-width: 78ch; }
+.num { font-variant-numeric: tabular-nums; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 30; left: var(--m); top: -80px; }
+.skip:focus { top: 8px; }
+
+.key { display: inline-flex; align-items: center; justify-content: center; gap: 12px; height: 48px; padding: 0 24px 2px; border-radius: var(--r); background: var(--fill); color: var(--on-fill); font-weight: 500; text-decoration: none; white-space: nowrap; box-shadow: inset 0 -3px 0 var(--edge); transition: transform .12s, box-shadow .12s, filter .15s; }
+.key:hover { filter: brightness(1.07); }
+.key:active { transform: translateY(2px); box-shadow: inset 0 0 0 var(--edge); }
+.key:focus-visible { border-radius: var(--r); }
+.key.small { height: 40px; padding-inline: 16px; font-size: 15px; }
+.quiet { display: inline-flex; align-items: center; min-height: 48px; }
+
+.top { position: fixed; z-index: 20; inset: 0 0 auto; border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; height: var(--head); gap: 32px; }
+.brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 500; text-decoration: none; margin-right: auto; min-height: 44px; }
+.brand svg { width: 28px; height: 28px; }
+.top nav { display: flex; gap: 32px; font-size: 15px; }
+.top nav a { text-decoration: none; color: var(--soft); min-height: 44px; display: flex; align-items: center; transition: color .15s; }
+.top nav a:hover { color: var(--ink); }
+
+.hero { padding-top: calc(var(--head) + 48px); padding-bottom: 128px; position: relative; overflow: clip; }
+.hero::before { content: ""; position: absolute; inset: 180px 0 0; background: radial-gradient(60% 46% at 50% 45%, rgb(160 221 248 / .13), transparent); opacity: 0; transition: opacity .5s; }
+.hero.lit::before { opacity: 1; }
+.hero .wrap { position: relative; }
+.pitch { display: grid; grid-template-columns: 1fr 372px; align-items: end; gap: 48px; }
+.pitch h1 { grid-row: 1 / 3; }
+.pitch p { color: var(--soft); }
+.pitch p b { color: var(--ink); font-weight: 500; }
+.act { display: flex; align-items: center; gap: 24px; align-self: end; }
+.pitch p { margin-bottom: -16px; }
+
+.start { margin-top: 40px; display: grid; grid-template-columns: 1fr auto; gap: 0 48px; align-items: start; }
+.ruler { position: relative; height: 84px; }
+.bed { position: absolute; left: 0; right: 0; top: 14px; height: 26px; background: #0d0e10; border-radius: 3px; box-shadow: inset 0 1px 0 #000, 0 1px 0 rgb(236 239 243 / .1); overflow: hidden; }
+.past { position: absolute; inset: 0; transform-origin: 0 50%; background: linear-gradient(#cfeaf6, #9fcbe0); transform: scaleX(var(--p, .9411)); }
+.bed svg { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: difference; }
+.head { position: absolute; top: 5px; left: calc(var(--p, .9411) * 100%); width: 2px; height: 44px; background: #fff; }
+.head::before { content: ""; position: absolute; left: -8px; top: -5px; width: 18px; height: 16px; background: #fff; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.ruler input { position: absolute; z-index: 2; left: 0; top: 0; width: 100%; height: 48px; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.ruler:has(input:focus-visible) .bed { outline: 2px solid var(--mark); outline-offset: 3px; }
+.stamp { position: absolute; top: 50px; font-size: 13px; line-height: 1.35; color: var(--soft); padding-left: 8px; border-left: 1px solid var(--soft); opacity: .7; transition: opacity .12s; white-space: nowrap; }
+.stamp.on { opacity: 1; }
+.stamp b { font-weight: 500; color: var(--ink); }
+.stamp.end { transform: translateX(-100%); border-left: 0; border-right: 1px solid var(--soft); padding: 0 8px 0 0; }
+.replay { display: flex; align-items: center; gap: 24px; font-size: 15px; height: 54px; }
+.replay button { min-height: 44px; text-decoration: underline; text-decoration-color: var(--soft); text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.replay button:hover { text-decoration-color: var(--ink); }
+.replay output { min-width: 72px; text-align: right; font-size: 24px; font-weight: 300; }
+.replay output small { font-size: 14px; color: var(--soft); }
+
+.window { position: relative; margin-top: 16px; aspect-ratio: 1475 / 900; border-radius: 8px; overflow: hidden; outline: 1px solid var(--line); outline-offset: -1px; }
+.window img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
+.window::before { content: ""; position: absolute; inset: 0; background: var(--editor); opacity: 0; }
+.window[data-step="0"] img, .window[data-step="1"] img { visibility: hidden; }
+.window[data-step="1"]::before { opacity: 1; }
+.window:not([data-step="0"]) { box-shadow: 0 2px 6px rgb(0 0 0 / .4), 0 40px 90px rgb(0 0 0 / .45); }
+.hero .note { margin-top: 24px; }
+
+.memory { padding-block: 96px 128px; border-top: 1px solid var(--line); }
+.field { margin-top: 48px; }
+.field canvas { width: 100%; }
+.sums { display: grid; grid-template-columns: auto auto 1fr; gap: 24px 96px; align-items: end; margin-top: 32px; }
+.sum strong { display: block; font-weight: 300; font-size: clamp(44px, 6vw, 88px); line-height: 1; letter-spacing: -.04em; }
+.sum strong small { font-size: .36em; letter-spacing: 0; color: var(--soft); }
+.sum span { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 15px; color: var(--soft); }
+.sum i { width: 12px; height: 12px; border-radius: 2px; background: var(--ice); flex: none; }
+.sum.code i { background: #4a4f58; }
+.switch { justify-self: end; display: flex; gap: 4px; padding: 4px; background: #0d0e10; border-radius: 10px; box-shadow: inset 0 1px 0 #000, 0 1px 0 rgb(236 239 243 / .1); }
+.switch button { height: 44px; padding: 0 16px; border-radius: var(--r); font-size: 15px; color: var(--soft); transition: background .15s, color .15s; }
+.switch button:hover { color: var(--ink); }
+.switch button[aria-pressed=true] { background: var(--bar); color: var(--ink); box-shadow: inset 0 1px 0 rgb(236 239 243 / .12); }
+.memory .note { margin-top: 48px; }
+
+.tour { background: var(--panel); --ground: var(--panel); padding-block: 64px 96px; }
+.tour .wrap { display: grid; grid-template-columns: 288px 1fr; gap: 40px 96px; }
+.tour h2 { grid-column: 1 / -1; }
+.tour video { width: 100%; height: auto; aspect-ratio: 1100 / 682; border-radius: 8px; background: var(--editor); outline: 1px solid var(--line); outline-offset: -1px; }
+.chapters { display: flex; flex-direction: column; }
+.chapters li { border-top: 1px solid var(--line); }
+.chapters button { position: relative; width: 100%; min-height: 52px; color: var(--soft); transition: color .15s; }
+.chapters button:hover, .chapters [aria-current] { color: var(--ink); }
+.chapters button::after { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--ice-line); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+.play { width: 100%; min-height: 48px; border-top: 1px solid var(--line); padding-top: 16px; display: flex; gap: 12px; align-items: center; }
+.play svg { width: 16px; height: 16px; fill: currentColor; }
+.play .go, .paused .play .stop { display: none; }
+.paused .play .go { display: block; }
+
+.keys { padding-top: 96px; padding-bottom: 128px; overflow: clip; }
+.combos { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 32px; margin-top: 48px; }
+.combos button { width: 100%; min-height: 56px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--soft); transition: color .12s; }
+.combos kbd { font-size: 15px; white-space: nowrap; }
+.combos [aria-pressed=true] { color: var(--ink); box-shadow: inset 0 2px 0 var(--ice-line); }
+.combos button:hover { color: var(--ink); }
+.board { margin-top: 32px; display: grid; grid-template-columns: repeat(60, 1fr); grid-auto-rows: clamp(26px, 4.65vw, 76px); }
+.board span { margin: 3px; border-radius: var(--r); background: linear-gradient(#2c2f35, #26282d); box-shadow: inset 0 1px 0 rgb(236 239 243 / .1), inset 0 -3px 0 #191b1e; color: #9da3ac; font-size: 15px; padding: 9px 12px; transition: transform .12s, background .12s; overflow: hidden; white-space: nowrap; }
+.board span.lit, .board span.down { background: var(--ice); color: #10222b; font-weight: 500; transform: translateY(2px); box-shadow: 0 0 40px rgb(160 221 248 / .28); }
+.board span.gap { visibility: hidden; }
+.brings { display: grid; grid-template-columns: 1fr 2fr; gap: 32px; margin-top: 96px; }
+.brings h3 { font-size: 24px; font-weight: 400; letter-spacing: -.015em; line-height: 1.25; max-width: 16ch; }
+.brings ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+.brings li { border-top: 1px solid var(--line); padding: 16px 0; color: var(--soft); font-size: 15px; }
+.brings li b { display: block; color: var(--ink); font-size: 17px; font-weight: 400; }
+
+.themes { position: relative; --x: 50%; overflow: clip; user-select: none; cursor: ew-resize; touch-action: pan-y; }
+.side { padding-top: 96px; }
+.side.light { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--x)); }
+.side .wrap { display: flex; justify-content: space-between; align-items: end; gap: 48px; }
+.side p { max-width: 38ch; color: var(--soft); }
+.side .shot { margin: 64px auto 0; width: min(1475px, 100%); height: min(640px, 44vw); overflow: hidden; }
+.side .shot img { width: 100%; height: auto; }
+.themes .bar { position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: var(--ice-line); }
+.themes .grip { position: absolute; top: 58%; left: 50%; width: 56px; height: 48px; margin: -24px 0 0 -28px; background: var(--ice); color: #10222b; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); display: grid; place-items: center; cursor: ew-resize; }
+.themes .grip:focus-visible { background: #fff; }
+.themes .bar:has(:focus-visible) { box-shadow: 0 0 0 2px var(--ice-line); }
+.grip svg { width: 24px; height: 24px; }
+
+.built { padding-block: 128px; }
+.built h2 { max-width: 27ch; }
+.built .cols { display: grid; grid-template-columns: 383px 1fr; gap: 80px; margin-top: 80px; align-items: start; }
+.crop { width: 100%; aspect-ratio: 383 / 826; overflow: hidden; border-radius: 8px; box-shadow: 0 2px 4px rgb(27 29 33 / .2), 0 32px 64px rgb(27 29 33 / .2); }
+.crop img { width: 385.12%; height: auto; margin-top: -11.75%; }
+figcaption { margin-top: 16px; font-size: 15px; color: var(--soft); }
+figcaption b { color: var(--ink); font-weight: 500; }
+.index { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+.index li { border-top: 1px solid var(--line); padding: 16px 0 24px; color: var(--soft); font-size: 15px; }
+.index b { display: block; color: var(--ink); font-size: 20px; font-weight: 400; letter-spacing: -.01em; margin-bottom: 4px; }
+
+.limit { position: relative; overflow: clip; padding-block: 160px; min-height: 720px; display: flex; align-items: center; }
+.limit svg { position: absolute; right: -210px; top: 50%; width: 860px; height: 860px; margin-top: -430px; fill: #fff; opacity: .5; }
+.limit .wrap { position: relative; }
+.limit h2 { max-width: 19ch; }
+.limit p { margin-top: 32px; max-width: 54ch; }
+
+.get { padding-block: 128px 64px; }
+.builds { margin-top: 64px; border-bottom: 1px solid var(--line); }
+.builds a { display: grid; grid-template-columns: 1.1fr 1.7fr 1.4fr 102px; gap: 32px; align-items: center; min-height: 80px; border-top: 1px solid var(--line); text-decoration: none; color: var(--soft); transition: background .15s, color .15s; }
+.builds b { font-size: 24px; font-weight: 400; letter-spacing: -.015em; color: var(--ink); }
+.builds code { font-size: 15px; overflow-wrap: anywhere; }
+.builds em { font-style: normal; color: var(--ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; text-decoration-color: var(--soft); }
+.builds em { justify-self: end; }
+.builds a:hover { background: var(--panel); box-shadow: -16px 0 0 var(--panel), 16px 0 0 var(--panel); }
+.builds a:hover em { text-decoration-color: var(--ink); }
+.builds a.mine em { text-decoration: none; color: var(--on-fill); }
+.first { display: grid; grid-template-columns: 1fr 2fr; gap: 32px; margin-top: 64px; }
+.first h3 { font-size: 24px; font-weight: 400; line-height: 1.25; letter-spacing: -.015em; }
+.first p { color: var(--soft); max-width: 66ch; }
+.first p + p { margin-top: 12px; }
+.first b { color: var(--ink); font-weight: 500; }
+footer { margin-top: 128px; border-top: 1px solid var(--line); padding-top: 24px; display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: center; font-size: 15px; color: var(--soft); }
+footer .brand { color: var(--ink); }
+footer a:not(.brand) { min-height: 44px; display: flex; align-items: center; }
+
+@media (max-width: 1240px) {
+  .pitch { grid-template-columns: 1fr; gap: 24px; }
+  .pitch h1 { grid-row: auto; }
+  .pitch p { margin: 0; max-width: 52ch; }
+  .built .cols { grid-template-columns: 300px 1fr; gap: 48px; }
+  .sums { gap: 32px 64px; }
+  .switch { grid-column: 1 / -1; justify-self: start; }
+}
+@media (max-width: 1023px) {
+  :root { --m: 32px; }
+  .combos { grid-template-columns: 1fr 1fr; }
+  .tour .wrap { grid-template-columns: 1fr; gap: 32px; }
+  .tour video { grid-row: 2; }
+  .chapters { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 16px; }
+  .index { grid-template-columns: 1fr; }
+  .board span { font-size: 12px; padding: 6px 7px; }
+  .builds a { grid-template-columns: 1fr 1.6fr auto; }
+  .builds a span { display: none; }
+}
+@media (max-width: 767px) {
+  :root { --m: 20px; }
+  body { font-size: 16px; }
+  .top nav { display: none; }
+  .hero { padding-top: calc(var(--head) + 40px); padding-bottom: 80px; }
+  .act .key { height: 52px; }
+  .start { grid-template-columns: 1fr; margin-top: 32px; }
+  .replay { grid-row: 1; justify-content: flex-start; gap: 20px; }
+  .replay output { margin-left: auto; }
+  .stamp { padding-left: 6px; }
+  .window { aspect-ratio: auto; height: 440px; margin-right: calc(var(--m) * -1); border-radius: 8px 0 0 8px; }
+  .window img { width: 721px; max-width: none; }
+  .memory, .keys, .built, .get { padding-block: 80px; }
+  .field { margin-top: 40px; }
+  .sums { grid-template-columns: 1fr; }
+  .switch { width: 100%; }
+  .switch button { flex: 1; padding: 0 8px; text-align: center; font-size: 14px; }
+  .tour { padding-block: 80px; }
+  .chapters { grid-template-columns: 1fr; }
+  .chapters button { min-height: 44px; }
+  .combos { grid-template-columns: 1fr; margin-top: 40px; }
+  .combos button { min-height: 48px; }
+  .board { grid-auto-rows: 36px; margin-inline: -8px; }
+  .board span { margin: 1.5px; padding: 0; font-size: 0; border-radius: 4px; }
+  .brings, .first { grid-template-columns: 1fr; margin-top: 64px; }
+  .brings ul { grid-template-columns: 1fr; }
+  .side { padding-top: 80px; }
+  .side .wrap { display: block; }
+  .side p { margin-top: 24px; }
+  .side .shot { height: 420px; margin-top: 40px; }
+  .side .shot img { width: 780px; max-width: none; }
+  .built .cols { grid-template-columns: 1fr; margin-top: 48px; }
+  .crop { aspect-ratio: 383 / 700; }
+  .limit { padding-block: 96px; min-height: 0; }
+  .limit svg { width: 560px; height: 560px; margin-top: -280px; right: -280px; }
+  .builds a { grid-template-columns: 1fr auto; gap: 4px 16px; padding-block: 16px; }
+  .builds code { grid-row: 2; grid-column: 1 / -1; font-size: 14px; }
+  footer { margin-top: 80px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body class="dark">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 512 512">
+    <path id="petal" d="M256 256A120.32 120.32 0 0 1 376.32 376.32A120.32 120.32 0 0 1 256 256Z"/>
+    <use href="#petal" transform="rotate(90 256 256)"/><use href="#petal" transform="rotate(180 256 256)"/><use href="#petal" transform="rotate(270 256 256)"/>
+  </symbol>
+  <symbol id="logo" viewBox="0 0 512 512">
+    <path d="M453.08 256 354.54 426.68H157.46L58.92 256 157.46 85.32H354.54Z" style="fill:var(--hex);stroke:var(--hex)" stroke-width="66.56" stroke-linejoin="round"/>
+    <use href="#star" style="fill:var(--star)"/>
+  </symbol>
+</svg>
+
+<a class="key skip" href="#main">Skip to content</a>
+
+<header class="top dark" id="top">
+  <div class="wrap">
+    <a class="brand" href="#main"><svg aria-hidden="true"><use href="#logo"/></svg>Halo</a>
+    <nav aria-label="Sections">
+      <a href="#memory">Memory</a>
+      <a href="#tour">Tour</a>
+      <a href="#keys">Shortcuts</a>
+      <a href="#built">Features</a>
+      <a href="https://github.com/joezhuo2/halo">Source</a>
+    </nav>
+    <a class="key small" href="https://github.com/joezhuo2/halo/releases/latest">Download</a>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero dark lit" data-ground="dark">
+  <div class="wrap">
+    <div class="pitch">
+      <h1><span>Laid out like VS&nbsp;Code. </span><span>On&nbsp;screen in&nbsp;59&#8239;ms.</span></h1>
+      <p>Halo is a native code editor written in Rust. <b>One executable, no Electron, no web view.</b> MIT licensed, for Windows, Linux and macOS.</p>
+      <div class="act">
+        <a class="key" data-os href="https://github.com/joezhuo2/halo/releases/latest">Download Halo</a>
+        <a class="quiet" href="https://github.com/joezhuo2/halo">View source</a>
+      </div>
+    </div>
+
+    <div class="start">
+      <div class="ruler" id="ruler">
+        <div class="bed"><div class="past"></div><svg id="ticks" viewBox="0 0 900 26" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+        <div class="head"></div>
+        <input type="range" min="0" max="900" step="1" value="847" aria-label="Milliseconds since Halo was started">
+        <div class="stamp num on" data-at="59" style="left:6.555%">Window<br><b>59&#8239;ms</b></div>
+        <div class="stamp num on" data-at="322" style="left:35.777%">Editor drawn<br><b>322&#8239;ms</b></div>
+        <div class="stamp end num on" data-at="847" style="left:94.111%">Settled<br><b>847&#8239;ms</b></div>
+      </div>
+      <div class="replay">
+        <button type="button" data-speed="1">Start it again</button>
+        <button type="button" data-speed=".1">10× slower</button>
+        <output class="num" id="clock" aria-live="off">847<small>&#8239;ms</small></output>
+      </div>
+    </div>
+
+    <div class="window" id="window" data-step="2">
+      <img src="product/screenshot-editor.png" width="1475" height="900" alt="Halo with a Rust project open: activity bar and explorer on the left, main.rs in the editor with a minimap, a PowerShell terminal below and the status bar at the bottom">
+    </div>
+    <p class="note">The start above replays the measured medians of v0.2.22 in real time: a folder, two files and a terminal restored on Windows 11, AMD Ryzen AI 9 HX 370. The first start after an install or update takes 1.5 to 1.9&#8239;s while Windows scans the new file. Screenshot of the app with a placeholder project.</p>
+  </div>
+</section>
+
+<section class="memory dark" id="memory" data-ground="dark">
+  <div class="wrap">
+    <h2>About <b id="share">a thirteenth</b> of the memory. <span>Same folder, one square per megabyte.</span></h2>
+    <div class="field"><canvas id="cells" role="img" aria-label="1,402 squares for the memory of VS Code, 109 of them lit for Halo"></canvas></div>
+    <div class="sums">
+      <div class="sum"><strong class="num">108.6<small>&#8239;MB</small></strong><span><i></i>Halo, 3 processes</span></div>
+      <div class="sum code"><strong class="num"><span id="vsmb" style="all:unset">1,401.8</span><small>&#8239;MB</small></strong><span><i></i><span id="vsproc" style="margin:0">VS Code, 15 processes</span></span></div>
+      <div class="switch" role="group" aria-label="VS Code extensions">
+        <button type="button" aria-pressed="true" data-mb="1401.8" data-proc="15">With 39 extensions</button>
+        <button type="button" aria-pressed="false" data-mb="1233.7" data-proc="12">Extensions disabled</button>
+      </div>
+    </div>
+    <p class="note">Private working set, the figure Task Manager shows as Memory, summed over every process 20&#8239;s after start. Median of 5 runs, VS Code 1.147.0 against Halo v0.2.0, a small folder with no files open. The script that measures it is in the repository, so you can run it on your own PC.</p>
+  </div>
+</section>
+
+<section class="tour dark" id="tour" data-ground="dark">
+  <div class="wrap">
+    <h2>Fourteen seconds of the app. <span>You’ll know where everything is.</span></h2>
+    <div id="player" class="paused">
+      <ol class="chapters" id="chapters">
+        <li><button type="button">Explorer and terminal</button></li>
+        <li><button type="button">Split editor</button></li>
+        <li><button type="button">Command list</button></li>
+        <li><button type="button">Source control</button></li>
+        <li><button type="button">AI panel</button></li>
+        <li><button type="button">Editor settings</button></li>
+        <li><button type="button">Colors</button></li>
+        <li><button type="button">Keyboard shortcuts</button></li>
+        <li><button type="button">Light theme</button></li>
+      </ol>
+      <button type="button" class="play" id="play"><svg class="stop" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/></svg><svg class="go" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><span>Play</span></button>
+    </div>
+    <video id="video" src="product/demo.mp4" muted playsinline loop preload="metadata" width="1100" height="682" aria-label="Recording of Halo going through the nine views listed beside it"></video>
+  </div>
+</section>
+
+<section class="keys dark" id="keys" data-ground="dark">
+  <div class="wrap">
+    <h2>The default keys follow VS&nbsp;Code. <span>Change any of them in Settings.</span></h2>
+    <ul class="combos" id="combos">
+      <li><button type="button" aria-pressed="true" data-keys="ControlLeft KeyP">Go to file<kbd>Ctrl+P</kbd></button></li>
+      <li><button type="button" aria-pressed="false" data-keys="ControlLeft ShiftLeft KeyP">Show all commands<kbd>Ctrl+Shift+P</kbd></button></li>
+      <li><button type="button" aria-pressed="false" data-keys="ControlLeft ShiftLeft KeyF">Find in files<kbd>Ctrl+Shift+F</kbd></button></li>
+      <li><button type="button" aria-pressed="false" data-keys="F12">Go to definition<kbd>F12</kbd></button></li>
+      <li><button type="button" aria-pressed="false" data-keys="ControlLeft KeyD">Add next occurrence<kbd>Ctrl+D</kbd></button></li>
+      <li><button type="button" aria-pressed="false" data-keys="ControlLeft Backslash">Split editor<kbd>Ctrl+\</kbd></button></li>
+      <li><button type="button" aria-pressed="false" data-keys="ControlLeft ShiftLeft Backquote">New terminal<kbd>Ctrl+Shift+`</kbd></button></li>
+      <li><button type="button" aria-pressed="false" data-keys="ControlLeft Comma">Settings<kbd>Ctrl+,</kbd></button></li>
+    </ul>
+    <div class="board" id="board" aria-hidden="true"></div>
+    <div class="brings">
+      <h3>Halo reads the files you already have.</h3>
+      <ul>
+        <li><b class="mono">.vscode/settings.json</b>VS Code’s setting names work as they are</li>
+        <li><b class="mono">.vscode/launch.json</b>F5 starts the debugger with your configuration</li>
+        <li><b class="mono">.vscode/tasks.json</b>Ctrl+Shift+B runs your build task</li>
+        <li><b class="mono">.code-workspace</b>Several folders in one window</li>
+        <li><b>Color themes</b>Import a VS Code theme in JSON</li>
+        <li><b>File icon themes</b>Import sets with SVG or PNG icons</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="themes" id="themes" data-ground="dark" data-overlap-ok aria-label="Dark and light theme">
+  <div class="side dark">
+    <div class="wrap"><h2>Dark gray, light&nbsp;gray,<br>ice blue.</h2><p>Both themes ship with Halo, and every interface and syntax color is yours to change. Drag the line to compare.</p></div>
+    <div class="shot"><img src="product/screenshot-editor.png" width="1475" height="900" alt="Halo in the dark theme" draggable="false"></div>
+  </div>
+  <div class="side light" aria-hidden="true">
+    <div class="wrap"><h2>Dark gray, light&nbsp;gray,<br>ice blue.</h2><p>Both themes ship with Halo, and every interface and syntax color is yours to change. Drag the line to compare.</p></div>
+    <div class="shot"><img src="product/screenshot-light.png" width="1475" height="900" alt="" draggable="false"></div>
+  </div>
+  <div class="bar"><div class="grip" id="grip" role="slider" tabindex="0" aria-label="Share of the dark theme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div></div>
+</section>
+
+<section class="built light" id="built" data-ground="light">
+  <div class="wrap">
+    <h2>What you’d add to VS&nbsp;Code is often already in Halo. <span>All of it in the same executable.</span></h2>
+    <div class="cols">
+      <figure>
+        <div class="crop"><img src="product/screenshot-source-control.png" width="1475" height="900" loading="lazy" alt="Halo’s source control view: branch menu, commit message, one changed file, pull requests and a commit graph with a merged branch"></div>
+        <figcaption><b>Source control.</b> Stage, commit, rebase, blame, pull requests and CI checks, with the commit graph below. Screenshot of the app.</figcaption>
+      </figure>
+      <ul class="index">
+        <li><b>Language servers</b>Diagnostics, completion, rename and go to definition from the servers on your PATH</li>
+        <li><b>Debugger</b>Breakpoints, watch and call stack through any Debug Adapter Protocol adapter</li>
+        <li><b>Terminal</b>Any shell as a profile, split panes and suggestions as you type</li>
+        <li><b>AI panel</b>Claude, Codex, Gemini and OpenCode CLI sessions side by side. Nothing starts until you ask</li>
+        <li><b>Testing</b>cargo, pytest, go, Jest and Vitest, with coverage</li>
+        <li><b>Merge editor</b>Incoming, Current and Base beside an editable result</li>
+        <li><b>Remote</b>Folders over SSH, in WSL and in dev containers</li>
+        <li><b>Live Share</b>Edit together straight between Halo windows, with no server or account</li>
+        <li><b>Notebooks</b>Jupyter files that run in a plain Python process</li>
+        <li><b>Docker</b>Containers, images, volumes, networks and logs in the side bar</li>
+        <li><b>Database</b>Browse and query through psql, mysql and sqlite3</li>
+        <li><b>HTTP client</b>Send requests from .http files and read the response beside them</li>
+        <li><b>Live Server</b>Reloads the page on save, and swaps CSS without a reload</li>
+        <li><b>Markdown preview</b>Follows your typing, with math and Mermaid diagrams</li>
+        <li><b>Vim mode</b>Motions, text objects and operators. Off until you turn it on</li>
+        <li><b>Log viewer</b>Streams multi-gigabyte files from disk instead of loading them</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="limit ice" data-ground="ice">
+  <svg aria-hidden="true" viewBox="120 120 272 272"><use href="#star" width="512" height="512"/></svg>
+  <div class="wrap">
+    <h2>Halo does not run VS&nbsp;Code extensions. <span>If you depend on one, check the list above first.</span></h2>
+    <p>Language features, debugging and tests use tools you install yourself: Halo finds them on your PATH and bundles none. The <a href="https://github.com/joezhuo2/halo">repository</a> lists every other limit.</p>
+  </div>
+</section>
+
+<section class="get dark" id="download" data-ground="dark">
+  <div class="wrap">
+    <h2>Try it on the folder you have open now. <span>VS&nbsp;Code can stay installed.</span></h2>
+    <div class="builds" id="builds">
+      <a data-for="win" href="https://github.com/joezhuo2/halo/releases/latest"><b>Windows installer</b><code>halo-x.y.z-windows-x64-setup.exe</code><span>Per user, no admin prompt</span><em>Download</em></a>
+      <a href="https://github.com/joezhuo2/halo/releases/latest"><b>Windows portable</b><code>halo-x.y.z-windows-x64.exe</code><span>One file, no install</span><em>Download</em></a>
+      <a data-for="mac" href="https://github.com/joezhuo2/halo/releases/latest"><b>macOS</b><code>halo-x.y.z-macos-arm64.dmg or -x64.dmg</code><span>Apple silicon or Intel</span><em>Download</em></a>
+      <a data-for="linux" href="https://github.com/joezhuo2/halo/releases/latest"><b>Linux x64</b><code>halo-x.y.z-linux-x64.tar.gz</code><span>OpenGL, X11 or Wayland</span><em>Download</em></a>
+    </div>
+    <div class="first">
+      <h3>Your system will warn you the first time.</h3>
+      <div>
+        <p>Halo is not code-signed on Windows or notarized on macOS. Builds come from a public release workflow, and <span class="mono">SHA256SUMS.txt</span> on each release lists the checksum of every file.</p>
+        <p><b>Windows:</b> click More info, then Run anyway.</p>
+        <p><b>macOS:</b> click Done, then open System Settings, Privacy &amp; Security, and click Open Anyway.</p>
+      </div>
+    </div>
+    <footer>
+      <a class="brand" href="#main"><svg aria-hidden="true"><use href="#logo"/></svg>Halo</a>
+      <span>MIT license</span>
+      <a href="https://github.com/joezhuo2/halo">Source</a>
+      <a href="https://github.com/joezhuo2/halo/releases">Releases</a>
+      <a href="https://github.com/joezhuo2/halo/issues">Issues</a>
+    </footer>
+  </div>
+</section>
+</main>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+const ua = navigator.userAgent;
+const os = /Android|iPhone|iPad/.test(ua) ? '' : /Windows/.test(ua) ? 'win' : /Mac/.test(ua) ? 'mac' : /Linux/.test(ua) ? 'linux' : '';
+if (os) {
+  $('[data-os]').textContent = 'Download for ' + { win: 'Windows', mac: 'macOS', linux: 'Linux' }[os];
+  const row = $(`[data-for=${os}]`);
+  row.classList.add('mine');
+  $('em', row).className = 'key small';
+}
+
+const top_ = $('#top');
+let grounds = [], groundNow = 'dark';
+const paintTop = () => {
+  const g = grounds.findLast(([y]) => scrollY + 64 >= y)?.[1] || 'dark';
+  if (g !== groundNow) { groundNow = g; top_.className = 'top ' + g; }
+};
+new ResizeObserver(() => {
+  grounds = $$('[data-ground]').map((s) => [s.getBoundingClientRect().top + scrollY, s.dataset.ground]);
+  paintTop();
+}).observe(document.body);
+addEventListener('scroll', paintTop, { passive: true });
+
+{
+  const NS = 'http://www.w3.org/2000/svg', ticks = $('#ticks');
+  for (let t = 10; t < 900; t += 10) {
+    const l = document.createElementNS(NS, 'line'), h = t % 100 === 0 ? 18 : t % 50 === 0 ? 12 : 6;
+    for (const [k, v] of Object.entries({ x1: t, x2: t, y1: 26 - h, y2: 26, stroke: '#8b949c', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke' })) l.setAttribute(k, v);
+    ticks.append(l);
+  }
+  const ruler = $('#ruler'), input = $('input', ruler), win = $('#window'), clock = $('#clock').firstChild, hero = $('.hero'), stamps = $$('.stamp');
+  let run = 0;
+  const show = (t) => {
+    ruler.style.setProperty('--p', t / 900);
+    win.dataset.step = t < 59 ? 0 : t < 322 ? 1 : 2;
+    hero.classList.toggle('lit', t >= 322);
+    clock.data = Math.round(t);
+    for (const s of stamps) s.classList.toggle('on', t >= +s.dataset.at);
+    input.value = t;
+    input.setAttribute('aria-valuetext', `${Math.round(t)} milliseconds, ${t < 59 ? 'nothing on screen' : t < 322 ? 'window on screen' : 'editor drawn'}`);
+  };
+  const play = (speed) => {
+    const id = ++run, from = performance.now();
+    const step = (now) => {
+      if (id !== run) return;
+      const t = Math.min(847, Math.max(0, now - from) * speed);
+      show(t);
+      if (t < 847) requestAnimationFrame(step);
+    };
+    show(0);
+    requestAnimationFrame(step);
+  };
+  input.addEventListener('input', () => { run++; show(+input.value); });
+  $$('[data-speed]').forEach((b) => b.addEventListener('click', () => play(+b.dataset.speed)));
+  if (!still.matches && scrollY < 200) $('img', win).decode().then(() => play(1), () => {});
+}
+
+{
+  const cv = $('#cells'), g = cv.getContext('2d'), HALO = 109;
+  let total = 1402, lit = HALO, w = 0, h = 0, cols = 0, rows = 0, size = 0, block = 0, blockRows = 0, run = 0;
+  const MAX = 1402;
+  const layout = () => {
+    w = cv.parentElement.clientWidth;
+    const want = w > 1000 ? 19 : w > 600 ? 26 : 38;
+    if (w > 600) { rows = want; cols = Math.ceil(MAX / rows); } else { cols = want; rows = Math.ceil(MAX / cols); }
+    size = w / cols;
+    h = Math.ceil(size * rows);
+    blockRows = w > 600 ? 9 : 10;
+    block = Math.ceil(HALO / blockRows);
+    const k = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(w * k); cv.height = Math.round(h * k); cv.style.height = h + 'px';
+    g.setTransform(k, 0, 0, k, 0, 0);
+    draw();
+  };
+  const cell = (c, r) => { const gap = size > 14 ? 3 : 1.5; g.fillRect(c * size, r * size, size - gap, size - gap); };
+  const draw = () => {
+    g.clearRect(0, 0, w, h);
+    let n = 0, grey = 0;
+    const greyNow = total - HALO, r0 = rows - blockRows;
+    for (let c = 0; c < block; c++) for (let r = rows - 1; r >= r0; r--) {
+      if (n >= HALO) break;
+      g.fillStyle = n < lit ? '#bfe0f0' : '#1e2024';
+      cell(c, r); n++;
+    }
+    let slot = 0;
+    for (let c = 0; c < cols; c++) for (let r = rows - 1; r >= 0; r--) {
+      if (slot++ >= cols * rows || grey >= MAX - HALO) break;
+      const i = c * rows + (rows - 1 - r);
+      if (c < block && r >= r0 && (rows - 1 - r) + c * blockRows < HALO) continue;
+      g.fillStyle = grey < greyNow ? '#4a4f58' : '#1e2024';
+      cell(c, r); grey++;
+    }
+  };
+  const glide = (a, b, ms, set) => {
+    const id = ++run, from = performance.now();
+    if (still.matches) { set(b); draw(); return Promise.resolve(); }
+    return new Promise((done) => {
+      const step = (now) => {
+        if (id !== run) return;
+        const p = Math.min(1, Math.max(0, now - from) / ms);
+        set(a + (b - a) * (1 - (1 - p) ** 3)); draw();
+        p < 1 ? requestAnimationFrame(step) : done();
+      };
+      requestAnimationFrame(step);
+    });
+  };
+  layout();
+  new ResizeObserver(() => { if (cv.parentElement.clientWidth !== w) layout(); }).observe(cv.parentElement);
+  if (!still.matches) {
+    total = HALO; lit = 0; draw();
+    const seen = new IntersectionObserver(async ([e]) => {
+      if (!e.isIntersecting) return;
+      seen.disconnect();
+      await glide(0, HALO, 300, (v) => { lit = v; });
+      await glide(HALO, Math.round(mb), 1100, (v) => { total = v; });
+    }, { threshold: .35 });
+    seen.observe(cv);
+  }
+  let mb = 1401.8;
+  const buttons = $$('.switch button');
+  for (const b of buttons) b.addEventListener('click', () => {
+    mb = +b.dataset.mb;
+    buttons.forEach((o) => o.setAttribute('aria-pressed', o === b));
+    $('#vsmb').textContent = mb.toLocaleString('en-US');
+    $('#share').textContent = b.dataset.proc === '15' ? 'a thirteenth' : 'an eleventh';
+    $('#vsproc').textContent = `VS Code, ${b.dataset.proc} processes`;
+    cv.setAttribute('aria-label', `${Math.round(mb).toLocaleString('en-US')} squares for the memory of VS Code, 109 of them lit for Halo`);
+    lit = HALO;
+    glide(total, Math.round(mb), 500, (v) => { total = v; });
+  });
+}
+
+{
+  const v = $('#video'), box = $('#player'), items = $$('#chapters button'), label = $('#play span');
+  const cuts = [0, 1.8, 3.3, 4.8, 6.3, 7.8, 9.3, 10.8, 12.3, 13.83];
+  let held = still.matches, visible = false, now = -1;
+  const paint = () => {
+    const t = v.currentTime;
+    items.forEach((b, i) => b.style.setProperty('--p', Math.min(1, Math.max(0, (t - cuts[i]) / (cuts[i + 1] - cuts[i])))));
+    const i = Math.max(0, cuts.findLastIndex((c) => t >= c - .02));
+    if (i !== now) { now = i; items.forEach((b, n) => n === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); }
+    if (!v.paused) requestAnimationFrame(paint);
+  };
+  const sync = () => { box.classList.toggle('paused', v.paused); label.textContent = v.paused ? 'Play' : 'Pause'; paint(); };
+  v.addEventListener('play', sync); v.addEventListener('pause', sync); v.addEventListener('seeked', paint);
+  items.forEach((b, i) => b.addEventListener('click', () => { v.currentTime = cuts[i] + .06; held = true; v.pause(); paint(); }));
+  $('#play').addEventListener('click', () => { held = !v.paused; held ? v.pause() : v.play(); });
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) v.pause(); else if (!held) v.play().catch(() => {}); }, { threshold: .4 }).observe(v);
+}
+
+{
+  const F = ['Escape:Esc:1', ':gap:1', 'F1:F1:1', 'F2:F2:1', 'F3:F3:1', 'F4:F4:1', ':gap:.5', 'F5:F5:1', 'F6:F6:1', 'F7:F7:1', 'F8:F8:1', ':gap:.5', 'F9:F9:1', 'F10:F10:1', 'F11:F11:1', 'F12:F12:1'];
+  const letters = (s) => [...s].map((c) => `Key${c}:${c}:1`);
+  const rows = [F,
+    ['Backquote:`:1', ...[...'1234567890'].map((d) => `Digit${d}:${d}:1`), 'Minus:-:1', 'Equal:=:1', 'Backspace:Backspace:2'],
+    ['Tab:Tab:1.5', ...letters('QWERTYUIOP'), 'BracketLeft:[:1', 'BracketRight:]:1', 'Backslash:\\:1.5'],
+    ['CapsLock:Caps:1.75', ...letters('ASDFGHJKL'), 'Semicolon:;:1', "Quote:':1", 'Enter:Enter:2.25'],
+    ['ShiftLeft:Shift:2.25', ...letters('ZXCVBNM'), 'Comma:,:1', 'Period:.:1', 'Slash:/:1', 'ShiftRight:Shift:2.75'],
+    ['ControlLeft:Ctrl:1.25', 'MetaLeft:Win:1.25', 'AltLeft:Alt:1.25', 'Space::6.25', 'AltRight:Alt:1.25', 'Fn:Fn:1.25', 'ContextMenu:Menu:1.25', 'ControlRight:Ctrl:1.25']];
+  const board = $('#board'), keys = {};
+  for (const spec of rows.flat()) {
+    const [code, text, u] = spec.split(':'), k = document.createElement('span');
+    k.style.gridColumn = `span ${u * 4}`;
+    if (text === 'gap') k.className = 'gap'; else { k.textContent = text; keys[code] = k; }
+    board.append(k);
+  }
+  const combos = $$('#combos button');
+  const pick = (b) => {
+    combos.forEach((o) => o.setAttribute('aria-pressed', o === b));
+    const on = b.dataset.keys.split(' ');
+    for (const [code, k] of Object.entries(keys)) k.classList.toggle('lit', on.includes(code));
+  };
+  combos.forEach((b) => { for (const e of ['click', 'focus', 'pointerenter']) b.addEventListener(e, () => pick(b)); });
+  pick(combos[0]);
+  addEventListener('keydown', (e) => keys[e.code]?.classList.add('down'));
+  addEventListener('keyup', (e) => keys[e.code]?.classList.remove('down'));
+  addEventListener('blur', () => Object.values(keys).forEach((k) => k.classList.remove('down')));
+}
+
+{
+  const box = $('#themes'), grip = $('#grip');
+  let x = 50, drag = false;
+  const set = (v) => { x = Math.min(97, Math.max(3, v)); box.style.setProperty('--x', x + '%'); grip.setAttribute('aria-valuenow', Math.round(x)); };
+  const at = (e) => { const r = box.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
+  box.addEventListener('pointerdown', (e) => { if (e.button) return; drag = true; box.setPointerCapture(e.pointerId); if (e.pointerType === 'mouse') at(e); });
+  box.addEventListener('pointermove', (e) => drag && at(e));
+  for (const n of ['pointerup', 'pointercancel']) box.addEventListener(n, () => { drag = false; });
+  grip.addEventListener('keydown', (e) => {
+    const d = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, Home: -100, End: 100 }[e.key];
+    if (d) { e.preventDefault(); set(x + d); }
+  });
+}
+</script>
+</body>
+</html>

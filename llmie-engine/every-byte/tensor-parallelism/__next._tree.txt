@@ -1,0 +1,6 @@
+:HL["/_next/static/css/fda4a83e88c2292e.css","style"]
+4:[["children",{"s":"__PAGE__","h":160}]]
+3:[["children",{"s":{"n":"slug","t":"d","k":"tensor-parallelism","s":["contents","start"]},"h":65632,"c":"$Q4"}]]
+2:[["children",{"s":"every-byte","h":131168,"c":"$Q3"}]]
+1:[["children",{"s":"(book)","h":131168,"c":"$Q2"}]]
+0:{"b":"6eqVg1FcsIJbMcg3Ulww2","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}

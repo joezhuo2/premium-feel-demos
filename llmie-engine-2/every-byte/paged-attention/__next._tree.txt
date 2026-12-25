@@ -1,0 +1,6 @@
+:HL["/_next/static/css/5eaacdc18081949f.css","style"]
+4:[["children",{"s":"__PAGE__","h":160}]]
+3:[["children",{"s":{"n":"slug","t":"d","k":"paged-attention","s":["contents","start"]},"h":65632,"c":"$Q4"}]]
+2:[["children",{"s":"every-byte","h":131168,"c":"$Q3"}]]
+1:[["children",{"s":"(book)","h":131136,"c":"$Q2"}]]
+0:{"b":"Xf7tXrvZ_h6BVdha4Ev8h","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}

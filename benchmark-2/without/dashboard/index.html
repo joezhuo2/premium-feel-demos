@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selkin: trip under way</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317302a'/%3E%3Cpath d='M16 4c5 6 6 14 4 23h-8c-2-9-1-17 4-23z' fill='%23d58a55'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#122a24; --ink2:#48605a; --line:#d3deda; --panel:#f8fbfa; --tint:#e9f1ee;
+  --water:#d9ebe8; --land:#2d4a3e; --cedar:#b4531f; --cedar-lt:#d58a55; --amber:#8a5200;
+  --r:10px;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font:500 16px/1.45 "Familjen Grotesk",system-ui,sans-serif;color:var(--ink);background:var(--panel);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid var(--cedar);outline-offset:2px}
+::selection{background:var(--cedar-lt);color:var(--ink)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.app{display:grid;height:100dvh;min-height:680px;grid-template:64px minmax(0,1fr) 204px / 408px minmax(0,1fr);grid-template-areas:"top top" "panel stage" "panel strip"}
+.top{grid-area:top;display:grid;grid-template-columns:408px 1fr auto;align-items:center;border-bottom:1px solid var(--line);padding-right:28px}
+.mark{display:flex;align-items:center;gap:11px;padding-left:28px;font-weight:700;font-size:23px;letter-spacing:-.02em}
+.mark svg{height:30px;width:auto}
+.nav{display:flex;gap:30px;height:100%;padding-left:28px}
+.nav button{position:relative;color:var(--ink2);height:100%;font-weight:600;white-space:nowrap}
+.nav button:hover{color:var(--ink)}
+.nav button::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--ink);transform:scaleX(0);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.nav button[aria-current]{color:var(--ink)}
+.nav button[aria-current]::after{transform:none}
+.when{color:var(--ink2);white-space:nowrap}
+.when b{color:var(--ink);font-weight:700;margin-left:8px}
+
+.panel{grid-area:panel;border-right:1px solid var(--line);overflow:auto;display:flex;flex-direction:column;padding:0 28px}
+h1{font-size:39px;line-height:1.03;letter-spacing:-.032em;font-weight:700;text-wrap:balance}
+h2{font-size:16px;font-weight:700;line-height:1.3}
+.answer{padding:28px 0 22px}
+.answer p{margin-top:12px;color:var(--ink2);text-wrap:pretty}
+.answer p b,.turn p b{color:var(--ink);font-weight:700}
+.turn{background:var(--ink);color:#fff;border-radius:var(--r);padding:16px 20px 18px;display:grid;grid-template-columns:auto 1fr;column-gap:20px;align-items:center}
+.turn h2{font-weight:600}
+.turn .big{font-size:52px;line-height:1;font-weight:700;letter-spacing:-.04em;margin-top:3px;white-space:nowrap}
+.turn .big small{font-size:24px;letter-spacing:-.02em;margin-left:4px}
+.turn p{color:#c3d6cf;font-size:15px;line-height:1.35}
+.turn p b{color:#fff}
+.read{display:grid;grid-template-columns:1fr 1fr;padding:12px 0 6px}
+.read div{padding:9px 0}
+.read dt{color:var(--ink2);font-size:15px}
+.read dd{margin:0;font-size:25px;font-weight:700;letter-spacing:-.025em;line-height:1.15}
+.read small{font-size:16px;font-weight:600;letter-spacing:0;margin-left:3px}
+.wind{border-top:1px solid var(--line);padding:16px 0 18px}
+.wind p{color:var(--ink2);font-size:15px;margin-top:2px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--tint);border-radius:var(--r);padding:3px;margin-top:11px}
+.seg button{text-align:center;padding:7px 4px;border-radius:7px;font-weight:600;line-height:1.2;color:var(--ink2);min-height:48px}
+.seg button span{display:block;font-size:14px;font-weight:500}
+.seg button:hover{color:var(--ink)}
+.seg [aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #122a2430}
+.acts{margin-top:auto;display:grid;grid-template-columns:1.45fr 1fr;gap:10px;padding:14px 0 22px;background:var(--panel);position:sticky;bottom:0}
+.btn{min-height:52px;border-radius:var(--r);font-weight:700;text-align:center;padding:0 16px;border:1.5px solid var(--ink);transition:background .15s,color .15s}
+.btn:hover{background:var(--tint)}
+.btn.main{background:var(--ink);color:#fff}
+.btn.main:hover{background:#214a3f}
+.btn:active{transform:translateY(1px)}
+
+.stage{grid-area:stage;position:relative;overflow:hidden;background:var(--land);min-width:0}
+.map{position:absolute;inset:0;touch-action:pan-y;cursor:grab}
+.map.drag{cursor:grabbing}
+.map canvas,.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map svg{overflow:hidden}
+.map canvas{pointer-events:none}
+.map text{font-weight:600;font-size:15px;fill:var(--ink)}
+.map text.hal{paint-order:stroke;stroke:#e3f1ee;stroke-width:4px;stroke-linejoin:round}
+.map text.on{fill:#f2f8f5;paint-order:stroke;stroke:#2d4a3e;stroke-width:4px;stroke-linejoin:round}
+.map .sm{font-size:14px;font-weight:500}
+.tools{position:absolute;right:16px;top:16px;display:grid;background:var(--panel);border-radius:var(--r);overflow:hidden;box-shadow:0 2px 10px #0b1f1940}
+.tools button{width:44px;height:44px;display:grid;place-items:center}
+.tools button+button{border-top:1px solid var(--line)}
+.tools button:hover{background:var(--tint)}
+.tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.key{position:absolute;left:16px;top:16px;background:var(--panel);border-radius:var(--r);padding:10px 14px;display:flex;gap:12px;align-items:center;font-size:15px;line-height:1.25;box-shadow:0 2px 10px #0b1f1940;max-width:min(340px,calc(100% - 92px))}
+.key svg{flex:none;width:30px;height:30px}
+.scale{position:absolute;right:16px;bottom:14px;color:#fff;font-size:14px;font-weight:600;text-align:center;text-shadow:0 0 4px #17302a,0 0 4px #17302a}
+.scale i{display:block;height:6px;border:2px solid #fff;border-top:0;margin-top:2px}
+@keyframes ring{from{transform:scale(.45);opacity:.75}to{transform:scale(1.5);opacity:0}}
+.ring{animation:ring 2.8s ease-out infinite}
+
+.strip{grid-area:strip;border-top:1px solid var(--line);padding:14px 28px 10px;display:flex;flex-direction:column;min-width:0}
+.strip header{display:flex;justify-content:space-between;gap:16px;align-items:baseline;min-height:23px}
+.strip header p{color:var(--ink2);font-size:15px;text-align:right}
+.strip header p b{color:var(--ink)}
+.chart{flex:1;min-height:0;position:relative;touch-action:pan-y;cursor:ew-resize;border-radius:4px}
+.chart:focus-visible{outline-width:2px;outline-offset:-5px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.chart text{font-size:14px;fill:var(--ink2);font-weight:500}
+.chart text.k{fill:var(--ink);font-weight:700;paint-order:stroke;stroke:var(--panel);stroke-width:5px;stroke-linejoin:round}
+
+.list{list-style:none;padding:0 0 20px;margin:0 -28px}
+.list button{width:100%;padding:13px 28px;display:grid;grid-template-columns:1fr auto;gap:1px 14px;border-top:1px solid var(--line)}
+.list li:last-child button{border-bottom:1px solid var(--line)}
+.list button:hover{background:var(--tint)}
+.list b{font-weight:700;font-size:17px}
+.list .r{text-align:right;font-weight:700;font-size:17px}
+.list span{color:var(--ink2);font-size:15px}
+.list [aria-pressed=true]{background:var(--ink);color:#fff}
+.list [aria-pressed=true] span{color:#c3d6cf}
+.list :focus-visible{outline-offset:-4px}
+
+.use{padding-bottom:20px}
+.bar{display:flex;gap:2px;height:40px;margin:12px 0 12px;background:var(--tint);border-radius:5px;overflow:hidden}
+.bar i{display:block;transition:width .3s}
+.use dl{display:grid;grid-template-columns:14px 1fr auto;gap:6px 10px;align-items:center}
+.use dl i{width:12px;height:12px;border-radius:3px}
+.use dt{color:var(--ink2)}.use dd{margin:0;font-weight:700;text-align:right}
+.sec{border-top:1px solid var(--line);padding:16px 0}
+.sec dl{display:grid;grid-template-columns:1fr auto;gap:6px 14px;margin-top:8px}
+.sec dt{color:var(--ink2)}.sec dd{margin:0;font-weight:700;text-align:right}
+
+.boat{position:absolute;inset:0;background:linear-gradient(170deg,#c4dfdb,#a5cbc7);display:grid;place-items:center;overflow:hidden}
+.boat>.rip{position:absolute;inset:0;width:100%;height:100%}
+.plan{position:relative;width:min(94%,calc((100dvh - 290px)*1.72));aspect-ratio:980/560}
+.plan>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.co{position:absolute;width:23%;line-height:1.28;font-size:15px}
+.co b{display:block;font-weight:700;font-size:17px}
+.dim text{font-size:17px;font-weight:600;fill:var(--ink)}
+
+dialog{margin:auto;border:0;border-radius:14px;padding:26px;width:min(420px,calc(100vw - 32px));color:var(--ink);background:var(--panel);box-shadow:0 24px 70px #0b1f1980}
+dialog::backdrop{background:#0f241ea6}
+dialog h2{font-size:25px;letter-spacing:-.025em;line-height:1.1}
+dialog p{margin:10px 0 22px;color:var(--ink2)}
+dialog div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+@media (min-width:900px) and (max-height:820px){
+  .answer{padding:20px 0 16px}h1{font-size:34px}.read{padding:6px 0 2px}.read div{padding:6px 0}.wind{padding:12px 0}
+}
+@media (max-width:899px){
+  .app{display:flex;flex-direction:column;height:auto;min-height:100dvh}
+  .top{grid-template-columns:1fr auto;padding:0;position:sticky;top:0;background:var(--panel);z-index:5}
+  .mark{padding:12px 0 6px 20px;font-size:21px}.mark svg{height:26px}
+  .when{padding:12px 20px 6px 0;font-size:15px;grid-area:1/2}
+  .nav{grid-area:2/1/3/3;gap:0;padding:0 20px;justify-content:space-between;height:46px}
+  .panel{display:contents}
+  .m1{order:1}.m2{order:2}.stage{order:3}.strip{order:4}.m5{order:5}.m6{order:6}.acts{order:9}
+  .panel>*{margin-left:20px;margin-right:20px}
+  .answer{padding:22px 0 18px}h1{font-size:34px}
+  .turn{margin-bottom:20px;padding:14px 16px 16px;column-gap:16px}.turn .big{font-size:44px}
+  .stage{height:400px;flex:none}
+  .strip{height:210px;flex:none;padding:14px 20px 8px;border-bottom:1px solid var(--line)}
+  .list{margin:0;padding:0}.list button{padding:13px 20px}
+  .acts{margin:auto 0 0;padding:10px 20px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+  .stage.isboat{height:auto}
+  .boat{position:relative;padding:34px 0 22px}
+  .plan{width:calc(100% - 40px);aspect-ratio:auto;display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+  .plan>svg{position:static;grid-column:1/-1;height:auto;margin:-15% 0 -5%}
+  .co{position:static;width:auto!important}
+  .lead{display:none}.dim text{font-size:36px}
+  .use{padding-top:4px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="mark"><svg viewBox="0 0 18 40" aria-hidden="true"><path d="M9 0C16 10 19 24 15.500 40H2.500C-1 24 2 10 9 0Z" fill="#b4531f"/><path d="M9 5.500c3 4 4.600 7.500 5.400 11.500H3.600C4.400 13 6 9.500 9 5.500Z" fill="#122a24"/></svg>Selkin</div>
+    <nav class="nav" aria-label="Views">
+      <button data-view="trip" aria-current="page">This trip</button>
+      <button data-view="past">Earlier trips</button>
+      <button data-view="boat">Boat</button>
+    </nav>
+    <div class="when">Sat 14 August <b>15:00</b></div>
+  </header>
+
+  <main class="panel" id="panel"></main>
+
+  <section class="stage" id="stage" aria-label="Map">
+    <div class="map" id="map">
+      <canvas id="base"></canvas><canvas id="air"></canvas>
+      <svg id="over" role="img" aria-label="Map of the lake with the boat, its route and how far it can go and still get home"></svg>
+    </div>
+    <div class="key" id="key"></div>
+    <div class="tools" id="tools">
+      <button data-z="1.35" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M10 3v14M3 10h14"/></svg></button>
+      <button data-z="0.74" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M3 10h14"/></svg></button>
+      <button id="find" aria-label="Show the boat"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="5"/><path d="M10 1v4M10 15v4M1 10h4M15 10h4"/></svg></button>
+    </div>
+    <div class="scale" id="scale"></div>
+    <div class="boat" id="boat" hidden></div>
+  </section>
+
+  <section class="strip" id="strip">
+    <header><h2 id="stripT"></h2><p id="stripR"></p></header>
+    <div class="chart" id="chart"></div>
+  </section>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <h2 id="dlgT">End the trip out here?</h2>
+  <p id="dlgP"></p>
+  <div><button class="btn main" id="keep" autofocus>Keep the trip</button><button class="btn" id="endYes">End trip</button></div>
+</dialog>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const WW=30,WH=22,PCT=2.5,NOW=74,KEEP=10,SPEED=5.8,T0=13*60+10,TNOW=110,DONE=9.4,TOGO=3.1;
+const WINDS={4:{a:.18,n:'As now'},6:{a:.32,n:'Forecast'},9:{a:.62,n:'Stronger'}};
+const S={view:'trip',wind:6,mode:'go',sel:0,scrub:null};
+
+const fract=v=>v-Math.floor(v);
+const hash=(x,y)=>fract(Math.sin(x*127.1+y*311.7+4.7)*43758.5453);
+function noise(x,y){const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g);
+  const a=hash(i,j),b=hash(i+1,j),c=hash(i,j+1),d=hash(i+1,j+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fbm(x,y,o=5){let s=0,a=.5;for(let i=0;i<o;i++){s+=a*(noise(x,y)-.5);x=x*2.03+17;y=y*2.03+9;a*=.5}return s}
+const segD=(x,y,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));return Math.hypot(x-ax-t*dx,y-ay-t*dy)};
+
+const len=p=>{let l=0;for(let i=1;i<p.length;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return l};
+function at(p,d){for(let i=1;i<p.length;i++){const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(d<=l||i===p.length-1){const t=l?Math.min(1,Math.max(0,d/l)):0;return[p[i-1][0]+(p[i][0]-p[i-1][0])*t,p[i-1][1]+(p[i][1]-p[i-1][1])*t,Math.atan2(p[i][1]-p[i-1][1],p[i][0]-p[i-1][0])]}d-=l}}
+function spline(p,n=24){const o=[];for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],d=p[i+2]||c;for(let k=0;k<n;k++){const t=k/n,q=j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t);o.push([q(0),q(1)])}}o.push(p[p.length-1]);return o}
+
+const DEST=[16.3,9.8],HARB=[4.4,11.95];
+const u0=[3.06,-.47],ul=Math.hypot(...u0),BOAT=[DEST[0]-u0[0]/ul*TOGO,DEST[1]-u0[1]/ul*TOGO];
+let track;{let lo=0,hi=3;for(let i=0;i<30;i++){const m=(lo+hi)/2;track=spline([HARB,[6.3,11.95+.25*m],[8.4,11.35-.35*m],[10.8,10.95+.12*m],BOAT]);len(track)<DONE?lo=m:hi=m}}
+const onward=[BOAT,...spline([DEST,[17.3,10.05],[19,9.75],[22,9.1],[25,8.9]])];
+
+const LAKE=[[5.4,11.6,14,10.6,2.5],[15,10,23.5,9,4.3],[12,9,10.8,2.4,.85],[17,13,14.6,19.6,1.2],[23,7,28.4,2.6,1.2],[23,11,28.8,17,1.6],[8,12,6.4,16.8,.6]];
+const ISLES=[[16.55,9.12,.5],[9.3,12.9,.42],[10.5,9.3,.4],[14.5,12.7,.62],[20.6,12,.75],[18.6,6.7,.6],[22.7,7.5,.42],[7.3,10.25,.28],[13.2,8.5,.34],[17.5,13.4,.3],[21.6,10.7,.22],[12.1,12.3,.24],[25,10.4,.5]];
+const carve=[track,onward];
+function height(x,y){
+  let d=9;for(const[a,b,c,e,r]of LAKE){const q=segD(x,y,a,b,c,e)-r,k=1.1,h=Math.max(k-Math.abs(d-q),0)/k;d=Math.min(d,q)-h*h*k/4}
+  let h=d*.7+fbm(x*.55+3,y*.55)*2.7+fbm(x*2.2,y*2.2+40,3)*.5;
+  const wob=1+fbm(x*1.9+60,y*1.9,3)*1.5;
+  for(const[a,b,r]of ISLES)h=Math.max(h,(r*wob-Math.hypot((x-a)*.8,y-b))*1.5);
+  let near=9;for(const p of carve)for(let i=4;i<p.length;i+=4){near=Math.min(near,segD(x,y,p[i-4][0],p[i-4][1],p[i][0],p[i][1]))}
+  const lim=x<5?.16:.3;if(near<lim+.5)h=Math.min(h,(near-lim)*1.4);
+  if(Math.min(x,y,WW-x,WH-y)<.12)h=Math.max(h,.3);
+  return h}
+
+const HS=.06,HX=Math.round(WW/HS)+1,HY=Math.round(WH/HS)+1,H=new Float32Array(HX*HY);
+for(let j=0;j<HY;j++)for(let i=0;i<HX;i++)H[j*HX+i]=height(i*HS,j*HS);
+const bil=(A,nx,ny,s,x,y)=>{const a=Math.max(0,Math.min(nx-1.001,x/s)),b=Math.max(0,Math.min(ny-1.001,y/s)),i=a|0,j=b|0,f=a-i,g=b-j,k=j*nx+i;return(A[k]*(1-f)+A[k+1]*f)*(1-g)+(A[k+nx]*(1-f)+A[k+nx+1]*f)*g};
+const hAt=(x,y)=>bil(H,HX,HY,HS,x,y);
+
+function contour(A,nx,ny,s,lv){
+  const next=new Map(),v=(i,j)=>(i<=0||j<=0||i>=nx-1||j>=ny-1)?1e4:A[j*nx+i]-lv,pt={};
+  const P=(i,j,h)=>{const k=(j*nx+i)*2+h;if(!pt[k]){const a=v(i,j),b=h?v(i,j+1):v(i+1,j),t=a/(a-b);pt[k]=h?[i*s,(j+t)*s]:[(i+t)*s,j*s]}return k};
+  const add=(a,b)=>{next.has(a)?next.get(a).push(b):next.set(a,[b])};
+  for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){
+    const c=(v(i,j)<0?1:0)|(v(i+1,j)<0?2:0)|(v(i+1,j+1)<0?4:0)|(v(i,j+1)<0?8:0);if(!c||c===15)continue;
+    const T=()=>P(i,j,0),R=()=>P(i+1,j,1),B=()=>P(i,j+1,0),L=()=>P(i,j,1);
+    switch(c){case 1:add(L(),T());break;case 2:add(T(),R());break;case 3:add(L(),R());break;case 4:add(R(),B());break;case 5:add(L(),T());add(R(),B());break;case 6:add(T(),B());break;case 7:add(L(),B());break;case 8:add(B(),L());break;case 9:add(B(),T());break;case 10:add(T(),R());add(B(),L());break;case 11:add(B(),R());break;case 12:add(R(),L());break;case 13:add(R(),T());break;case 14:add(T(),L());break}}
+  const loops=[];while(next.size){const st=next.keys().next().value;let k=st;const lp=[];while(next.has(k)){lp.push(pt[k]);const n=next.get(k),m=n.pop();if(!n.length)next.delete(k);k=m}if(lp.length>7)loops.push(lp)}
+  return loops}
+const chaikin=(p,closed,n=2)=>{for(let q=0;q<n;q++){const o=[];if(!closed)o.push(p[0]);const m=closed?p.length:p.length-1;for(let i=0;i<m;i++){const a=p[i],b=p[(i+1)%p.length];o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}if(!closed)o.push(p[p.length-1]);p=o}return p};
+const toPath=ls=>{const p=new Path2D();for(const l of ls){l.forEach((q,i)=>i?p.lineTo(...q):p.moveTo(...q));p.closePath()}return p};
+const coast=toPath(contour(H,HX,HY,HS,0).map(l=>chaikin(l,true,1)));
+const deeps=[-.45,-1.1,-1.8].map(l=>toPath(contour(H,HX,HY,HS,l).map(q=>chaikin(q,true,1))));
+
+const GS=.15,GX=Math.round(WW/GS)+1,GY=Math.round(WH/GS)+1,open=new Uint8Array(GX*GY);
+for(let j=0;j<GY;j++)for(let i=0;i<GX;i++)open[j*GX+i]=height(i*GS,j*GS)<-.1?1:0;
+const snap=(x,y)=>{let b=-1,bd=1e9;for(let j=0;j<GY;j++)for(let i=0;i<GX;i++)if(open[j*GX+i]){const d=Math.hypot(i*GS-x,j*GS-y);if(d<bd){bd=d;b=j*GX+i}}return b};
+const factor=(dx,dy,a)=>{const w=-dx/(Math.hypot(dx,dy)||1);return 1+a*(w>0?w:w*.25)};
+const MV=[];for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)if((x||y)&&!(x%2===0&&y%2===0))MV.push([x,y]);
+function flood(src,a,back){
+  const D=new Float64Array(GX*GY).fill(1e9),prev=new Int32Array(GX*GY).fill(-1),hp=[];
+  const push=(d,n)=>{let i=hp.length;hp.push([d,n]);while(i){const p=(i-1)>>1;if(hp[p][0]<=d)break;hp[i]=hp[p];i=p}hp[i]=[d,n]};
+  const pop=()=>{const t=hp[0],e=hp.pop();if(hp.length){let i=0;for(;;){let c=2*i+1;if(c>=hp.length)break;if(c+1<hp.length&&hp[c+1][0]<hp[c][0])c++;if(hp[c][0]>=e[0])break;hp[i]=hp[c];i=c}hp[i]=e}return t};
+  const W=MV.map(([x,y])=>Math.hypot(x,y)*GS*PCT*(back?factor(-x,-y,a):factor(x,y,a)));
+  D[src]=0;push(0,src);
+  while(hp.length){const[d,n]=pop();if(d>D[n])continue;const i=n%GX,j=(n/GX)|0;
+    for(let m=0;m<MV.length;m++){const x=i+MV[m][0],y=j+MV[m][1];if(x<0||y<0||x>=GX||y>=GY)continue;const k=y*GX+x;if(!open[k])continue;
+      if(Math.abs(MV[m][0])+Math.abs(MV[m][1])>2){const mi=i+MV[m][0]/2,mj=j+MV[m][1]/2;if(!open[Math.floor(mj)*GX+Math.floor(mi)]||!open[Math.ceil(mj)*GX+Math.ceil(mi)])continue}
+      const nd=d+W[m];if(nd<D[k]-1e-5){D[k]=nd;prev[k]=n;push(nd,k)}}}
+  return{D,prev}}
+function spread(D){const F=Float32Array.from(D);let fr=[];for(let k=0;k<F.length;k++)if(F[k]<1e8)fr.push(k);
+  while(fr.length){const nx=[];for(const k of fr){const i=k%GX,j=(k/GX)|0;for(const[x,y]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=i+x,b=j+y;if(a<0||b<0||a>=GX||b>=GY)continue;const q=b*GX+a;if(F[q]>=1e8){F[q]=F[k];nx.push(q)}}}fr=nx}return F}
+const sees=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.06);for(let i=1;i<n;i++){const t=i/n;if(hAt(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)>-.09)return false}return true};
+function pull(raw){const o=[raw[0]];let i=0;while(i<raw.length-1){let j=raw.length-1;while(j>i+1&&!sees(raw[i],raw[j]))j--;o.push(raw[j]);i=j}return o}
+const walk=(prev,n)=>{const r=[];while(n>=0){r.push([(n%GX)*GS,((n/GX)|0)*GS]);n=prev[n]}return r};
+const soften=p=>{const o=[p[0]];for(let i=1;i<p.length;i++){const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]),n=Math.max(1,Math.ceil(l/1.1));for(let k=1;k<=n;k++)o.push([p[i-1][0]+(p[i][0]-p[i-1][0])*k/n,p[i-1][1]+(p[i][1]-p[i-1][1])*k/n])}return chaikin(o,false,3)};
+
+const hNode=snap(...HARB),outF=spread(flood(snap(...BOAT),WINDS[4].a,false).D),plans={};
+function plan(w){
+  if(plans[w])return plans[w];
+  const f=flood(hNode,WINDS[w].a,true),home=spread(f.D),sum=home.map((v,i)=>v+outF[i]);
+  const homeAt=(x,y)=>bil(home,GX,GY,GS,x,y);
+  const way=p=>{const r=walk(f.prev,snap(p[0],p[1]));r[0]=[p[0],p[1]];r[r.length-1]=HARB;return soften(pull(r))};
+  const outCost=d=>{let c=0,l=0;const st=.05;while(l<d-1e-6){const s=Math.min(st,d-l),q=at(onward,l+s/2);c+=s*PCT*factor(Math.cos(q[2]),Math.sin(q[2]),WINDS[4].a);l+=s}return c};
+  let turn=0;while(turn<len(onward)-.05){const q=at(onward,turn+.02);if(outCost(turn+.02)+homeAt(q[0],q[1])>NOW-KEEP)break;turn+=.02}
+  const tp=at(onward,turn),back=way(DEST),tBack=way(tp),out=outCost(TOGO),hc=homeAt(...DEST);
+  const p={turn,tp,back,tBack,atDest:NOW-out,atHome:NOW-out-hc,atTurn:NOW-outCost(turn),out,hc,
+    tDest:TNOW+TOGO/SPEED*60,tTurn:TNOW+turn/SPEED*60,
+    shape:contour(sum,GX,GY,GS,NOW-KEEP).filter(l=>l.length>20).map(l=>chaikin(l,true,3))};
+  p.tHome=p.tDest+len(back)/SPEED*60;p.tLate=p.tTurn+len(tBack)/SPEED*60;p.path=toPath(p.shape);
+  return plans[w]=p}
+const homeNow=()=>(plan(6).way0??=len((()=>{const f=flood(hNode,0,true);const r=walk(f.prev,snap(...BOAT));r[0]=BOAT;r[r.length-1]=HARB;return soften(pull(r))})()));
+
+const TRIPS=[
+  {n:'Up the north arm',d:'Thu 12 August',t:10*60+5,w:[[11.2,4.2]],v:5.5,k:1.04,s:35},
+  {n:'Round the lighthouse',d:'Sun 8 August',t:9*60+40,w:[[15.7,8.7],[16.7,8.1],[17.7,9.3],[16.4,10]],v:5.8,k:1.03,s:50},
+  {n:'Evening along the south shore',d:'Fri 6 August',t:18*60+50,w:[[8.6,13.5],[10.3,12.8]],v:4.9,k:.97,s:20},
+  {n:'Down the south arm',d:'Sat 31 July',t:10*60+20,w:[[15.7,15.6]],v:5.7,k:1.02,s:70},
+  {n:'Out to the islets',d:'Wed 28 July',t:17*60+15,w:[[10.4,8.6],[13.3,9.2]],v:5.6,k:1.01,s:15},
+  {n:'Far side and back',d:'Sun 25 July',t:9*60+10,w:[[18.4,7.8]],v:5.9,k:1.05,s:40}];
+function steer(p,seed){
+  const L=len(p),n=Math.round(L/.12),wet=(x,y)=>hAt(x,y)<-.14;let o=[];
+  for(let i=0;i<=n;i++){const d=L*i/n,q=at(p,d),e=Math.min(1,Math.min(d,L-d)/2),w=fbm(d*.3+seed,seed*.7,2)*1.5*e,x=q[0]-Math.sin(q[2])*w,y=q[1]+Math.cos(q[2])*w;o.push(wet(x,y)?[x,y]:[q[0],q[1]])}
+  for(let k=0;k<60;k++)o=o.map((q,i)=>{if(!i||i===n)return q;const x=(o[i-1][0]+2*q[0]+o[i+1][0])/4,y=(o[i-1][1]+2*q[1]+o[i+1][1])/4;return wet(x,y)?[x,y]:q});
+  return o}
+let ready=false;
+function trips(){if(ready)return TRIPS;ready=true;
+  for(const t of TRIPS){const st=[HARB,...t.w.map(p=>{const n=snap(...p);return[(n%GX)*GS,((n/GX)|0)*GS]}),HARB];let raw=[],far=0,best=0;
+    for(let i=1;i<st.length;i++){const f=flood(snap(...st[i-1]),0,false);const r=walk(f.prev,snap(...st[i])).reverse();r[0]=st[i-1];r[r.length-1]=st[i];const leg=soften(pull(r));raw=raw.concat(i>1?leg.slice(1):leg);if(i<=t.w.length){const d=Math.hypot(st[i][0]-HARB[0],st[i][1]-HARB[1]);if(d>best){best=d;far=len(raw)}}}
+    const tip=at(raw,far);raw=steer(raw,t.t);let bd=9,run=0;raw.forEach((q,i)=>{if(i)run+=Math.hypot(q[0]-raw[i-1][0],q[1]-raw[i-1][1]);const d=Math.hypot(q[0]-tip[0],q[1]-tip[1]);if(d<bd){bd=d;far=run}});
+    t.p=raw;t.km=len(raw);t.far=far;t.dur=t.km/t.v*60+t.s;t.used=t.km*PCT*t.k}
+  return TRIPS}
+
+const hm=m=>{m=Math.floor(m+T0+1e-6);return String((m/60)|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const clock=m=>{m=Math.round(m);return String((m/60)|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const span=m=>{m=Math.round(m);return m<60?`${m} min`:`${(m/60)|0} h ${m%60} min`};
+const turnClock=p=>hm(Math.floor((p.tTurn+T0)/5)*5-T0);
+const f1=v=>v.toFixed(1);
+
+const cam={x:12,y:10.4,s:50};let CW=0,CH=0,dpr=1;
+const X=x=>(x-cam.x)*cam.s+CW/2,Y=y=>(y-cam.y)*cam.s+CH/2;
+function clampCam(c){c.s=Math.max(c.s,CW/(WW-.6),CH/(WH-.6));c.s=Math.min(c.s,260);const hw=CW/2/c.s+.25,hh=CH/2/c.s+.25;c.x=Math.max(hw,Math.min(WW-hw,c.x));c.y=Math.max(hh,Math.min(WH-hh,c.y));return c}
+function fitTo(pts,pad){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);
+  return clampCam({x:(a+b)/2+(pad.l<pad.r?1:-1)*0,y:(c+d)/2,s:Math.min((CW-pad.l-pad.r)/(b-a),(CH-pad.t-pad.b)/(d-c||1))})}
+let anim=0;
+function fly(to){cancelAnimationFrame(anim);if(calm||document.hidden){Object.assign(cam,to);draw();return}const fr={...cam},t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/520),e=1-Math.pow(1-k,3);for(const q of['x','y'])cam[q]=fr[q]+(to[q]-fr[q])*e;cam.s=fr.s*Math.pow(to.s/fr.s,e);draw();if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+function home(){const m=CW<600;if(S.view==='past'){const t=trips()[S.sel];return fitTo(t.p,{l:m?44:110,r:m?44:110,t:m?90:80,b:50})}
+  return fitTo([HARB,plan(4).tp,[12,7.2],[12,14]],{l:m?34:90,r:m?30:205,t:40,b:40})}
+
+let landTex,wIn,wOut;
+function textures(){
+  const R=34,w=WW*R,h=WH*R,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h),d=im.data;
+  const E=new Float32Array(w*h);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=i/R,y=j/R;E[j*w+i]=fbm(x*.7+30,y*.7+8,4)*2+Math.min(1.2,Math.max(0,hAt(x,y)))*.45+noise(x*13,y*13)*.05}
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=j*w+i,x=i/R,y=j/R;
+    const sh=(E[k]-E[Math.max(0,k-1-(j?w:0))])*7.5,tr=hash(i,j)*.09+(hash(i>>1,j>>1)-.5)*.16;
+    const field=Math.max(0,Math.min(1,(noise(x*.8+71,y*.8+5)-.64)*9));
+    let l=.5+sh+tr*(1-field*.7);l=Math.max(0,Math.min(1.15,l));
+    const o=k*4;d[o]=26+l*36+field*42;d[o+1]=48+l*46+field*38;d[o+2]=40+l*36+field*14;d[o+3]=255}
+  g.putImageData(im,0,0);landTex=c;
+  const mk=(sh,dp)=>{const q=document.createElement('canvas');q.width=HX;q.height=HY;const g=q.getContext('2d'),im=g.createImageData(HX,HY),d=im.data;for(let k=0;k<H.length;k++){const t=Math.min(1,Math.max(0,-H[k]/2.4)),e=Math.pow(t,.6);for(let c=0;c<3;c++)d[k*4+c]=sh[c]+(dp[c]-sh[c])*e;d[k*4+3]=255}g.putImageData(im,0,0);return q};
+  wIn=mk([236,247,241],[186,222,220]);wOut=mk([142,172,172],[92,130,136])}
+
+function drawBase(){
+  const g=$('#base').getContext('2d'),k=cam.s*dpr;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,CW,CH);
+  g.setTransform(k,0,0,k,(CW/2-cam.x*cam.s)*dpr,(CH/2-cam.y*cam.s)*dpr);g.imageSmoothingQuality='high';
+  g.drawImage(landTex,0,0,WW,WH);
+  g.save();g.clip(coast,'evenodd');
+  const lit=S.view==='trip'&&S.mode!=='end',all=S.view==='past'||S.mode==='end';
+  g.drawImage(all?wIn:wOut,0,0,WW,WH);
+  if(lit){const p=plan(S.wind);g.save();g.clip(p.path,'evenodd');g.drawImage(wIn,0,0,WW,WH);g.restore()}
+  g.lineWidth=1/cam.s;g.strokeStyle='rgba(30,84,88,.2)';deeps.forEach(p=>g.stroke(p));
+  g.lineWidth=9/cam.s;g.strokeStyle='rgba(16,52,50,.13)';g.stroke(coast);
+  if(lit){const p=plan(S.wind);g.lineJoin='round';g.lineWidth=9/cam.s;g.strokeStyle='rgba(255,255,255,.5)';g.stroke(p.path);g.lineWidth=2.5/cam.s;g.strokeStyle='#122a24';g.stroke(p.path)}
+  g.restore();
+  g.lineWidth=1.3/cam.s;g.strokeStyle='rgba(238,248,240,.75)';g.stroke(coast)}
+
+const halfW=t=>t<.42?.74+.26*Math.sin(Math.PI/2*t/.42):1-Math.pow((t-.42)/.58,2.3);
+function hull(L,B,inset=0,t0=0,t1=1){const up=[],dn=[],n=40;for(let i=0;i<=n;i++){const t=t0+(t1-t0)*i/n,w=Math.max(0,halfW(t)*B-inset);up.push([t*L,-w]);dn.push([t*L,w])}return'M'+[...up,...dn.reverse()].map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')+'Z'}
+const tiny=(o=1)=>`<g opacity="${o}"><path d="${hull(50,9)}" transform="translate(-25 0)" fill="#b4531f" stroke="#fff" stroke-width="2.5" paint-order="stroke"/><path d="${hull(50,9,2.2,.04,.6)}" transform="translate(-25 0)" fill="#7d3713"/><path d="${hull(50,9,2,.62,.95)}" transform="translate(-25 0)" fill="#122a24"/><path d="M-15-7V7M-6-8V8" stroke="#e3a878" stroke-width="3"/></g>`;
+const line=(p,c)=>`<path d="M${p.map(q=>X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('L')}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${c}/>`;
+const slice=(p,a,b)=>{const o=[at(p,a).slice(0,2)];let l=0;for(let i=1;i<p.length;i++){l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(l>a&&l<b)o.push(p[i])}o.push(at(p,b).slice(0,2));return o};
+
+function moment(t){
+  if(S.view==='past'){const r=trips()[S.sel],m=Math.max(0,Math.min(r.dur,t)),v=r.v/60,tf=r.far/v;const km=m<tf?m*v:m<tf+r.s?r.far:Math.min(r.km,(m-r.s)*v);const q=at(r.p,km);return{q,km,pct:100-r.used*km/r.km,txt:m<1?'left the harbour':m>=tf&&m<=tf+r.s?'stopped':m>=r.dur-1?'back in the harbour':f1(km)+' km covered',when:clock(r.t+m)}}
+  if(t<=TNOW){const v=DONE/97,km=t<44?t*v:t<57?44*v:(t-13)*v,k=Math.max(0,Math.min(DONE,km));return{q:at(track,k),km:k,pct:100-26*k/DONE,txt:t<1?'left the harbour':t>=44&&t<=57?'stopped for a while':t>TNOW-1?'now':f1(k)+' km covered',when:hm(t)}}
+  const p=plan(S.wind);
+  if(t<=p.tDest){const d=(t-TNOW)/60*SPEED;return{q:at(onward,d),pct:NOW-(NOW-p.atDest)*d/TOGO,txt:t>p.tDest-1.5?'at the lighthouse':f1(TOGO-d)+' km from the lighthouse',when:hm(t)}}
+  const L=len(p.back),d=Math.min(L,(t-p.tDest)/60*SPEED);return{q:at(p.back,d),pct:p.atDest-(p.atDest-p.atHome)*d/L,txt:d>=L-.05?'back in the harbour':f1(L-d)+' km from the harbour',when:hm(t),home:true}}
+
+function drawOver(){
+  let s='';const p=plan(S.wind),past=S.view==='past',m=S.scrub!=null?moment(S.scrub):null,small=CW<600;
+  const pin=(x,y)=>`<circle cx="${X(x)}" cy="${Y(y)}" r="6" fill="#fff" stroke="#122a24" stroke-width="3"/>`;
+  const lx=X(ISLES[0][0]),ly=Y(ISLES[0][1]);
+  s+=`<g transform="translate(${lx} ${ly+3})"><path d="M-4 0-2.500-16h5L4 0Z" fill="#fff" stroke="#122a24" stroke-width="1.500"/><path d="M-3.400-6h6.800l-.5-5h-5.800Z" fill="#b4531f"/><rect x="-3" y="-21" width="6" height="5" fill="#ffd98a" stroke="#122a24" stroke-width="1.500"/></g>`;
+  if(past){const t=trips()[S.sel];
+    s+=line(t.p,'stroke="#fff" stroke-width="7" opacity=".7"')+line(t.p,'stroke="#122a24" stroke-width="3"')+pin(...HARB);
+    s+=`<text class="hal" x="${X(HARB[0])-6}" y="${Y(HARB[1])+27}">Harbour</text>`;
+    s+=`<text class="hal" x="${lx+15}" y="${ly-8}">Lighthouse</text>`;
+    const q=m?m.q:at(t.p,t.far);if(!m){s+=`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="5" fill="#122a24" stroke="#fff" stroke-width="2"/>`}
+    else s+=`<g transform="translate(${X(q[0])} ${Y(q[1])}) rotate(${q[2]*57.296}) scale(.8)">${tiny()}</g>`;
+  }else{
+    const live=S.mode!=='end';
+    s+=line(track,'stroke="#fff" stroke-width="7" opacity=".7"')+line(track,'stroke="#122a24" stroke-width="3"');
+    if(live){
+      s+=line(slice(onward,0,TOGO),'stroke="#122a24" stroke-width="3" stroke-dasharray="1 8"');
+      s+=line(slice(onward,TOGO,p.turn),'stroke="#122a24" stroke-width="2" stroke-dasharray="1 8" opacity=".6"');
+      if(m&&m.home)s+=line(p.back,'stroke="#fff" stroke-width="6" opacity=".7"')+line(p.back,'stroke="#b4531f" stroke-width="2.5" stroke-dasharray="7 6"');
+      s+=`<circle cx="${X(DEST[0])}" cy="${Y(DEST[1])}" r="5" fill="#122a24" stroke="#fff" stroke-width="2"/>`;
+      const tx=X(p.tp[0]),ty=Y(p.tp[1]),lab=S.mode==='hold'?'Turn round here':'Turn round by '+turnClock(p);
+      s+=`<circle cx="${tx}" cy="${ty}" r="8" fill="#122a24" stroke="#fff" stroke-width="2.500"/><path d="M${tx+2} ${ty+3}h-2.500a2.500 2.500 0 0 1 0-5h3" fill="none" stroke="#fff" stroke-width="1.600"/>`;
+      const w=small?(S.mode==='hold'?124:150):(S.mode==='hold'?128:158),bx=Math.max(8,Math.min(CW-w-8,small?tx-w+14:tx+16)),by=small?ty+30:ty-16;
+      s+=`<g transform="translate(${bx} ${by})"><rect width="${w}" height="32" rx="7" fill="#122a24"/><text x="${w/2}" y="21" text-anchor="middle" style="fill:#fff">${lab}</text></g>`;
+    }
+    s+=pin(...HARB)+`<text class="${small?'hal':'on'}" x="${X(HARB[0])-(small?6:20)}" y="${Y(HARB[1])+(small?26:5)}" text-anchor="${small?'start':'end'}">Harbour</text>`;
+    s+=`<text class="${small?'hal':'hal'}" x="${lx+(small?0:14)}" y="${ly-(small?27:12)}" text-anchor="${small?'middle':'start'}">Lighthouse${live&&!small?', 3.1 km ahead':''}</text>`;
+    const b=at(onward,.01),bx=X(BOAT[0]),by=Y(BOAT[1]);
+    s+=`<g transform="translate(${bx} ${by})">${live?'<circle class="ring" r="34" fill="none" stroke="#b4531f" stroke-width="2.500"/>':''}<g transform="rotate(${b[2]*57.296})" opacity="${m&&S.scrub!==TNOW?.45:1}">${tiny()}</g></g>`;
+    s+=`<text class="hal" x="${bx+(small?26:0)}" y="${by+(small?-39:34)}" text-anchor="${small?'end':'middle'}">${S.mode==='hold'?'Holding here':'Selkin'}</text><text class="hal sm" x="${bx+(small?26:0)}" y="${by+(small?-21:52)}" text-anchor="${small?'end':'middle'}">${f1(homeNow())} km from harbour</text>`;
+    if(m&&S.scrub!==TNOW)s+=`<g transform="translate(${X(m.q[0])} ${Y(m.q[1])}) rotate(${m.q[2]*57.296})">${tiny()}</g>`;
+  }
+  $('#over').innerHTML=s;
+  const km=cam.s>120?.5:cam.s>38?1:2;$('#scale').innerHTML=`${km===.5?'500 m':km+' km'}<i style="width:${km*cam.s}px"></i>`}
+function draw(){if(!CW)return;drawBase();drawOver()}
+
+const streaks=Array.from({length:46},(_,i)=>({x:hash(i,3),y:hash(i,8),l:.5+hash(i,5),p:hash(i,9)*6}));let last=0;
+function air(t){requestAnimationFrame(air);if(S.view==='boat'||document.hidden||t-last<33)return;const dt=Math.min(.1,(t-last)/1000);last=t;const g=$('#air').getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,CW,CH);if(S.view!=='trip'||S.mode==='end')return;
+  g.lineCap='round';g.lineWidth=1.6;
+  for(const k of streaks){k.x+=dt*(.012+S.wind*.009)*k.l*900/CW;if(k.x>1.08){k.x=-.08;k.y=Math.random()}const x=k.x*CW,y=k.y*CH;if(hAt((x-CW/2)/cam.s+cam.x,(y-CH/2)/cam.s+cam.y)>-.15)continue;
+    const L=(9+S.wind*2.6)*k.l,al=.75*Math.max(0,Math.sin(t/1400+k.p));g.strokeStyle=`rgba(255,255,255,${al})`;g.beginPath();g.moveTo(x-L,y);g.quadraticCurveTo(x-L/2,y-2.5,x,y);g.stroke()}}
+
+let plot={};
+function drawChart(){
+  const el=$('#chart'),W=el.clientWidth,Hh=el.clientHeight;if(!W)return;
+  if(S.view==='boat'){sunChart(el,W,Hh);return}
+  const past=S.view==='past',ended=!past&&S.mode==='end',p=plan(S.wind),small=W<600,t=past?trips()[S.sel]:null;
+  const t1=past?t.dur:ended?TNOW:Math.max(p.tLate,p.tHome),l=42,r=small?14:100,top=26,bot=24;
+  plot={l,w:W-l-r,t1,max:past?t.dur:ended?TNOW:p.tHome,def:past?0:TNOW};
+  const px=m=>l+m/t1*plot.w,py=v=>top+(100-v)/100*(Hh-top-bot);
+  let s='';for(const v of[0,50,100])s+=`<path d="M${l} ${py(v)}H${l+plot.w}" stroke="#d3deda"/><text x="${l-9}" y="${py(v)+5}" text-anchor="end">${v}${v?'%':''}</text>`;
+  const poly=(a,b,n=60)=>{const o=[];for(let i=0;i<=n;i++){const m=a+(b-a)*i/n;o.push([px(m),py(moment(m).pct)])}return o};
+  const D=q=>'M'+q.map(v=>v.map(z=>z.toFixed(1)).join(' ')).join('L');
+  const st=past?t.t:T0,end=past?t.dur:TNOW,stp=small?120:60;
+  for(let h=Math.ceil(st/60)*60;h<st+t1;h+=60)if(!small||(h/60)%2===0||t1<200)s+=`<text x="${px(h-st)}" y="${Hh-3}" text-anchor="middle">${clock(h)}</text>`;
+  const a=poly(0,end);s+=`<path d="${D(a)}L${px(end)} ${py(0)}L${px(0)} ${py(0)}Z" fill="#122a24" opacity=".09"/>`;
+  if(!past&&!ended){
+    s+=`<rect x="${l}" y="${py(KEEP)}" width="${plot.w}" height="${py(0)-py(KEEP)}" fill="#b4531f" opacity=".2"/>`;
+    s+=`<text x="${l+8}" y="${py(KEEP)-5}">10% kept back</text>`;
+    s+=`<path d="${D([[px(p.tDest),py(p.atDest)],[px(p.tTurn),py(p.atTurn)],[px(p.tLate),py(KEEP)]])}" fill="none" stroke="#48605a" stroke-width="1.500" stroke-dasharray="4 4"/>`;
+    s+=`<path d="${D([[px(TNOW),py(NOW)],[px(p.tDest),py(p.atDest)],[px(p.tHome),py(p.atHome)]])}" fill="none" stroke="#122a24" stroke-width="2.500" stroke-dasharray=".1 6" stroke-linecap="round"/>`;
+    const dot=(m,v,f='#122a24')=>`<circle cx="${px(m)}" cy="${py(v)}" r="5" fill="${f}" stroke="#f8fbfa" stroke-width="2"/>`;
+    s+=dot(p.tDest,p.atDest)+dot(p.tHome,p.atHome)+`<circle cx="${px(p.tTurn)}" cy="${py(p.atTurn)}" r="4" fill="#f8fbfa" stroke="#48605a" stroke-width="2"/>`;
+    s+=`<text class="k" x="${px(p.tDest)+(small?5:0)}" y="${py(p.atDest)-(small?9:11)}">Lighthouse ${Math.round(p.atDest)}%</text>`;
+    s+=`<text class="k" x="${px(p.tHome)-(small?2:0)}" y="${py(p.atHome)-11}" text-anchor="${small?'end':'middle'}">Home ${Math.round(p.atHome)}%</text>`;
+    if(!small)s+=`<text x="${px(p.tLate)+9}" y="${py(KEEP)+1}">Home if you</text><text x="${px(p.tLate)+9}" y="${py(KEEP)+17}">turn at ${S.mode==='hold'?'the edge':turnClock(p)}</text>`;
+  }
+  s+=`<path d="${D(a)}" fill="none" stroke="#122a24" stroke-width="2.500" stroke-linejoin="round"/>`;
+  if(past)s+=`<text class="k" x="${px(end)}" y="${py(100-t.used)-12}" text-anchor="end">Home ${Math.round(100-t.used)}%</text><circle cx="${px(end)}" cy="${py(100-t.used)}" r="5" fill="#122a24" stroke="#f8fbfa" stroke-width="2"/>`;
+  else s+=`<circle cx="${px(TNOW)}" cy="${py(NOW)}" r="7" fill="#b4531f" stroke="#f8fbfa" stroke-width="2.500"/><text class="k" x="${px(TNOW)}" y="${py(NOW)-(small?18:13)}" text-anchor="${ended?'end':'middle'}">${ended?'Ended':'Now'} 74%</text>`;
+  if(S.scrub!=null){const m=moment(S.scrub);s+=`<path d="M${px(S.scrub)} ${top-4}V${py(0)}" stroke="#b4531f" stroke-width="1.500"/><circle cx="${px(S.scrub)}" cy="${py(m.pct)}" r="6" fill="#b4531f" stroke="#f8fbfa" stroke-width="2"/>`}
+  el.innerHTML=`<svg aria-hidden="true">${s}</svg>`;
+  $('#stripT').textContent=past?'Battery on this trip':ended?'Battery on the trip':S.mode==='hold'?'Battery if it carries on now':S.wind===9&&!small?'Battery there and back, stronger wind':'Battery there and back';
+  const m=S.scrub!=null?moment(S.scrub):null;
+  $('#stripR').innerHTML=m?`<b>${m.when}, ${Math.round(m.pct)}%</b>, ${m.txt}`:small?'Drag to look along it':past||ended?'Move along the line to see where the boat was':'Move along the line to see where the boat was or will be';
+  el.tabIndex=0;el.setAttribute('role','slider');el.setAttribute('aria-label','Time along the trip');el.setAttribute('aria-valuemin',0);el.setAttribute('aria-valuemax',Math.round(plot.max));
+  const v=S.scrub??plot.def,mm=moment(v);el.setAttribute('aria-valuenow',Math.round(v));el.setAttribute('aria-valuetext',`${mm.when}, ${Math.round(mm.pct)} percent, ${mm.txt}`)}
+const SUN=[['Sun',11],['Mon',4],['Tue',8],['Wed',12],['Thu',9],['Fri',6],['Today',3]];let sunSel=null;
+function sunChart(el,W,Hh){
+  const l=2,top=24,bot=24,bw=(W-l*2)/7,bar=Math.min(88,bw-10),py=v=>top+(1-v/12)*(Hh-top-bot);plot={sun:bw};let s=`<path d="M0 ${py(0)}H${W}" stroke="#aebfb9"/>`;
+  SUN.forEach(([d,v],i)=>{const x=l+i*bw+(bw-bar)/2,y=py(v),h=py(0)-y;s+=`<path d="M${x} ${y+h}V${y+4}q0-4 4-4H${x+bar-4}q4 0 4 4V${y+h}Z" fill="${i===6?'#b4531f':'#c98a55'}" opacity="${sunSel==null||sunSel===i?1:.45}"/><text class="k" x="${x+bar/2}" y="${y-7}" text-anchor="middle">${v}${W>600?' km':''}</text><text x="${x+bar/2}" y="${Hh-3}" text-anchor="middle">${d}</text>`});
+  el.innerHTML=`<svg role="img" aria-label="Kilometres added by the sun: ${SUN.map(x=>x.join(' ')).join(', ')}">${s}</svg>`;el.removeAttribute('role');el.tabIndex=-1;['label','valuenow','valuetext','valuemin','valuemax'].forEach(a=>el.removeAttribute('aria-'+a));
+  $('#stripT').textContent=W<600?'Range from the sun':'Range added by the sun, km a day';$('#stripR').innerHTML=sunSel==null?`<b>${SUN.reduce((a,b)=>a+b[1],0)} km</b> in seven days`:`<b>${SUN[sunSel][0]}</b>, ${SUN[sunSel][1]} km, about ${Math.round(SUN[sunSel][1]*PCT)}% of a charge`}
+
+function panel(){
+  const p=plan(S.wind),el=$('#panel');let h='';
+  if(S.view==='trip'){
+    const past=p.turn-TOGO,ok=past>=0,hn=f1(homeNow()),end=S.mode==='end',hold=S.mode==='hold';
+    const head=end?'Trip ended':!ok?'Not enough battery to get there and back':'Selkin can get there and back';
+    const sub=end?`9.4 km in 1 h 50 min, saved to your earlier trips. Selkin has 74% left and is ${hn} km from the harbour.`:
+      hold?`Holding position ${hn} km from the harbour. From here it can still reach the lighthouse and be home with <b>${Math.round(p.atHome)}%</b> left.`:
+      `At the lighthouse at <b>${hm(p.tDest)}</b>. Straight back from there, home at <b>${hm(p.tHome)}</b> with <b>${Math.round(p.atHome)}%</b> left.`;
+    h+=`<section class="answer m1"><h1>${head}</h1><p>${sub}</p></section>`;
+    if(!end)h+=`<section class="turn m2"><div><h2>${hold?'Turn round within':'Turn round by'}</h2><div class="big">${hold?f1(Math.floor(p.turn*10)/10)+'<small>km</small>':turnClock(p)}</div></div><p><b>${f1(Math.abs(past))} km ${ok?'past':'before'} the lighthouse.</b> Turning there still gets it home with 10% kept back.</p></section>`;
+    h+=`<dl class="read m5"><div><dt>Time out</dt><dd>1<small>h</small> 50<small>min</small></dd></div><div><dt>Covered</dt><dd>9.4<small>km</small></dd></div><div><dt>Speed</dt><dd>${S.mode==='go'?'5.8':'0.0'}<small>km/h</small></dd></div><div><dt>Battery</dt><dd>74<small>%</small></dd></div></dl>`;
+    if(!end)h+=`<section class="wind m6"><h2>Wind on the way home</h2><p>From the west, so the way home is into it.</p><div class="seg" role="group" aria-label="Wind on the way home">${Object.entries(WINDS).map(([k,w])=>`<button data-wind="${k}" aria-pressed="${+k===S.wind}">${w.n}<span>${k} m/s</span></button>`).join('')}</div></section>`;
+    h+=end?`<div class="acts" style="grid-template-columns:1fr 1fr"><button class="btn main" data-act="resume">Resume trip</button><button class="btn" data-act="past">Earlier trips</button></div>`:
+      `<div class="acts"><button class="btn main" data-act="hold">${hold?'Carry on':'Hold position'}</button><button class="btn" data-act="end">End trip</button></div>`;
+  }else if(S.view==='past'){
+    const T=trips();
+    h+=`<section class="answer m1"><h1>${f1(T.reduce((a,b)=>a+b.km,0)).replace(/\..*/,'')} km since 25 July</h1><p>Six trips, all out of the same harbour. Pick one to see where it went.</p></section><ul class="list m5">`;
+    if(S.mode==='end')h+=`<li><button data-act="trip"><b>Towards the lighthouse</b><span class="r" style="color:inherit">9.4 km</span><span>Today, 13:10</span><span>1 h 50 min, 26% used</span></button></li>`;
+    h+=T.map((t,i)=>`<li><button data-trip="${i}" aria-pressed="${i===S.sel}"><b>${t.n}</b><b class="r">${f1(t.km)} km</b><span>${t.d}, ${clock(t.t)}</span><span>${span(t.dur)}, ${Math.round(t.used)}% used</span></button></li>`).join('')+'</ul>';
+  }else{
+    const live=S.mode!=='end',a=Math.round(p.out),b=Math.round(p.hc),c=KEEP,d=NOW-a-b-c;
+    const rows=live?[['#122a24','To the lighthouse',a],['#5f8a80','Back to the harbour',b],['#d58a55','Kept back',c],['#b9cfc8','Spare',d]]:[['#122a24','Left in the battery',NOW]];
+    h+=`<section class="answer m1"><h1>74% in the battery</h1><p>Good for about <b>${f1(NOW/PCT)} km</b> at 6 km/h in calm water. A full charge covers about 40 km.</p></section>`;
+    h+=`<section class="use m2"><h2>${live?'What this trip needs from it':'After this trip'}</h2><div class="bar" role="img" aria-label="${rows.map(r=>r[1]+' '+r[2]+'%').join(', ')}">${rows.map(r=>`<i style="width:${r[2]}%;background:${r[0]}"></i>`).join('')}</div><dl>${rows.map(r=>`<i style="background:${r[0]}"></i><dt>${r[1]}</dt><dd>${r[2]}%</dd>`).join('')}</dl></section>`;
+    h+=`<section class="sec m5"><h2>Charging</h2><dl><dt>From the sun today</dt><dd>3 km</dd><dt>Wall socket, ${live?Math.round(p.atHome):74}% to full</dt><dd>${span((100-(live?Math.round(p.atHome):74))/100*240)}</dd><dt>Last wall charge</dt><dd>Fri, full at 22:40</dd></dl></section>`;
+    h+=`<section class="sec m6"><h2>Motor</h2><dl><dt>State</dt><dd>${S.mode==='go'?'Running, 5.8 km/h':S.mode==='hold'?'Holding position':'Off'}</dd><dt>Temperature</dt><dd>${live?'34':'31'} °C, normal</dd><dt>Hours run</dt><dd>46 h</dd><dt>Propeller</dt><dd>Clear</dd></dl></section>`;
+  }
+  el.innerHTML=h;
+  const key=$('#key');
+  key.hidden=S.view!=='trip'||S.mode==='end';
+  key.innerHTML=`<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3 12c4-8 13-10 19-6 7 5 6 14 0 18-7 4-15 1-18-4-1-2-2-5-1-8Z" fill="#dff0ec" stroke="#122a24" stroke-width="2.500"/></svg><span>Bright water: Selkin can go there and still get home</span>`}
+
+function boatStage(){
+  const L=780,B=133,ox=110,oy=290;let strips='',inner='';
+  for(let i=-9;i<=9;i++){const k=i/9.5,pts=[];for(let j=0;j<=40;j++){const t=j/40;pts.push((t*L).toFixed(1)+' '+(k*(halfW(t)*B)).toFixed(1))}strips+=`<path d="M${pts.join('L')}" fill="none" stroke="#5e260b" stroke-opacity="${i%2?.5:.32}" stroke-width="1.300"/>`;
+    if(i%2===0)strips+=`<path d="M${pts.join('L')}" fill="none" stroke="#f3b887" stroke-opacity=".16" stroke-width="9"/>`}
+  let cells='';for(let i=0;i<8;i++)cells+=`<path d="M${L*(.66+i*.0385)} -140V140" stroke="#5d7f88" stroke-width="1.200"/>`;
+  for(let i=-3;i<=3;i++)cells+=`<path d="M${L*.6} ${i*29}H${L}" stroke="#5d7f88" stroke-width="1.200"/>`;
+  const bench=(t,w)=>{const y=halfW(t)*B-9;return`<g><rect x="${t*L-w/2+5}" y="${-y+4}" width="${w}" height="${2*y}" fill="#2b1005" opacity=".45"/><rect x="${t*L-w/2}" y="${-y}" width="${w}" height="${2*y}" rx="3" fill="url(#bn)"/>${[.25,.5,.75].map(q=>`<path d="M${t*L-w/2+w*q} ${-y}V${y}" stroke="#7a3a15" stroke-opacity=".5"/>`).join('')}</g>`};
+  const oar=y=>`<g transform="translate(70 ${y})"><path d="M95 0H410" stroke="#e8c093" stroke-width="7" stroke-linecap="round"/><path d="M0-9Q-8 0 0 9L78 6 100 0 78-6Z" fill="#e8c093" stroke="#8a4a20"/><path d="M385 0H410" stroke="#33211a" stroke-width="8" stroke-linecap="round"/></g>`;
+  const st=S.mode==='go'?'Running at 5.8 km/h. Quieter than 45 dB at cruising speed':S.mode==='hold'?'Holding the boat on this spot':'Off';
+  $('#boat').innerHTML=`<svg class="rip" aria-hidden="true"><filter id="rp" x="0" y="0" width="100%" height="100%"><feTurbulence type="turbulence" baseFrequency=".006 .017" numOctaves="3" seed="8"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -5 0 0 0 1.050"/></filter><rect width="100%" height="100%" filter="url(#rp)" opacity=".5"/></svg>
+  <div class="plan"><svg viewBox="40 20 980 560" role="img" aria-label="Selkin seen from above" id="planSvg"><defs>
+  <linearGradient id="hl" x1="0" y1="-1" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#e29a63"/><stop offset=".5" stop-color="#c56a33"/><stop offset="1" stop-color="#8e3f17"/></linearGradient>
+  <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e2a10"/><stop offset=".22" stop-color="#93481f"/><stop offset=".8" stop-color="#ad5c2b"/><stop offset="1" stop-color="#8c431b"/></linearGradient>
+  <linearGradient id="bn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d98d56"/><stop offset="1" stop-color="#bd6a35"/></linearGradient>
+  <linearGradient id="sp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#284a57"/><stop offset=".45" stop-color="#132a33"/><stop offset=".55" stop-color="#2d5361"/><stop offset="1" stop-color="#10242c"/></linearGradient>
+  <filter id="sh" x="-20%" y="-40%" width="140%" height="200%"><feGaussianBlur stdDeviation="13"/></filter>
+  <clipPath id="ci"><path d="${hull(L,B,14,.022,.64)}"/></clipPath><clipPath id="cd"><path d="${hull(L,B,15,.665,.965)}"/></clipPath></defs>
+  <g transform="translate(${ox} ${oy})">
+    <path d="${hull(L,B)}" transform="translate(14 26)" fill="#0f3a3c" opacity=".5" filter="url(#sh)"/>
+    ${S.mode==='go'?'<g fill="none" stroke="#fff" stroke-linecap="round" opacity=".75"><path d="M-8-40C-40-46-70-60-100-80" stroke-width="3"/><path d="M-8 40C-40 46-70 60-100 80" stroke-width="3"/><path d="M-6-14C-40-10-60-20-95-14M-6 14C-40 20-60 10-95 18" stroke-width="2"/></g>':''}
+    <path d="${hull(L,B)}" fill="url(#hl)" stroke="#6d2f0f" stroke-width="2"/>
+    <path d="${hull(L,B,5,.008,.985)}" fill="none" stroke="#f2bd8f" stroke-width="2" opacity=".7"/>
+    <path d="${hull(L,B,14,.022,.64)}" fill="url(#fl)"/>
+    <g clip-path="url(#ci)">${strips}<path d="M0-140H${L*.64}V-108Q200-100 0-92Z" fill="#2b1005" opacity=".28"/>${oar(-84)}${oar(84)}</g>
+    ${bench(.17,62)}${bench(.36,58)}${bench(.55,58)}
+    <path d="${hull(L,B,14,.022,.64)}" fill="none" stroke="#4d1f09" stroke-width="2.500"/>
+    <g clip-path="url(#cd)"><rect x="${L*.6}" y="-140" width="${L*.4}" height="280" fill="url(#sp)"/>${cells}</g>
+    <path d="${hull(L,B,15,.665,.965)}" fill="none" stroke="#f0c39a" stroke-width="2"/>
+    <g stroke="#fff" stroke-width="2.500" stroke-dasharray="6 5" fill="none"><rect x="26" y="-15" width="104" height="30" rx="15" fill="#122a24" fill-opacity=".5"/><path d="M26-24V24"/></g>
+  </g>
+  <g class="dim" stroke="#122a24" stroke-width="1.500" fill="none"><path d="M${ox} 462H${ox+L}M${ox} 454v16M${ox+L} 454v16M930 ${oy-B}V${oy+B}M922 ${oy-B}h16M922 ${oy+B}h16"/><g stroke="none"><text x="${ox+L/2}" y="490" text-anchor="middle">4.4 m</text><text x="945" y="${oy+6}">1.5 m</text></g></g>
+  <g class="lead" stroke="#122a24" stroke-width="1.500" fill="#122a24"><path d="M745 260V112M190 276V112M430 206V112"/><circle cx="745" cy="260" r="4.500"/><circle cx="190" cy="276" r="4.500"/><circle cx="430" cy="206" r="4.500"/></g></svg>
+  <div class="co" style="left:14.500%"><b>Motor pod</b>${st}</div>
+  <div class="co" style="left:39.200%"><b>Oars</b>One pair, stowed under the seats</div>
+  <div class="co" style="left:71.400%"><b>Solar foredeck</b>Charging now. A sunny day adds about 12 km</div>
+  <div class="co" style="left:7.150%;top:86%;width:36%"><b>Hull</b>Cedar strips, 74 kg, dry inside. Carries three. Needs 15&nbsp;cm of water, has 6.2 m here</div></div>`;
+  }
+
+const say=t=>$('#live').textContent=t;
+function render(o={}){
+  const b=S.view==='boat';document.querySelectorAll('.nav button').forEach(n=>n.dataset.view===S.view?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'));
+  $('#map').hidden=$('#tools').hidden=$('#scale').hidden=b;$('#boat').hidden=!b;$('#stage').classList.toggle('isboat',b);$('#stage').setAttribute('aria-label',b?'The boat':'Map');
+  document.title='Selkin: '+(b?'boat':S.view==='past'?'earlier trips':S.mode==='end'?'trip ended':'trip under way');
+  panel();if(b)boatStage();drawChart();if(!b){o.fly?fly(home()):draw()}}
+function go(v){S.view=v;S.scrub=null;$('#panel').scrollTop=0;scrollTo(0,0);if(location.hash.slice(1)!==v)history.pushState(null,'','#'+v);render();if(v!=='boat'){size();fly(home())}}
+function size(){const m=$('#map'),w=m.clientWidth,h=m.clientHeight;if(!w)return;CW=w;CH=h;dpr=Math.min(2,devicePixelRatio||1);for(const c of[$('#base'),$('#air')]){c.width=w*dpr;c.height=h*dpr}clampCam(cam)}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.view)go(d.view);
+  else if(d.wind){S.wind=+d.wind;S.scrub=null;render();$(`[data-wind="${d.wind}"]`).focus({preventScroll:true});const p=plan(S.wind);say(`Turn round by ${turnClock(p)}. Home with ${Math.round(p.atHome)} percent.`)}
+  else if(d.trip){S.sel=+d.trip;S.scrub=null;render({fly:1});$(`[data-trip="${d.trip}"]`).focus({preventScroll:true})}
+  else if(d.act==='hold'){S.mode=S.mode==='hold'?'go':'hold';S.scrub=null;render();$('[data-act=hold]').focus({preventScroll:true});say(S.mode==='hold'?'Selkin is holding its position':'Selkin is under way again')}
+  else if(d.act==='end'){$('#dlgP').textContent=`Selkin is ${f1(homeNow())} km from the harbour. Ending stops the motor and the recording, and the map no longer shows how far it can go.`;$('#dlg').showModal()}
+  else if(d.act==='resume'){S.mode='go';render();say('Trip resumed');$('[data-act=hold]').focus({preventScroll:true})}
+  else if(d.act==='past')go('past');else if(d.act==='trip')go('trip');
+  else if(b.id==='keep')$('#dlg').close();
+  else if(b.id==='endYes'){$('#dlg').close();S.mode='end';S.scrub=null;render();say('Trip ended and saved');$('[data-act=resume]').focus({preventScroll:true})}
+  else if(d.z)fly(clampCam({x:cam.x,y:cam.y,s:cam.s*d.z}));
+  else if(b.id==='find')fly(S.view==='trip'&&Math.abs(cam.s-home().s)<1&&Math.abs(cam.x-home().x)<.1?clampCam({x:BOAT[0],y:BOAT[1],s:cam.s*2}):home())});
+
+const ch=$('#chart');
+const setScrub=t=>{S.scrub=t==null?null:Math.max(0,Math.min(plot.max,t));drawChart();drawOver()};
+ch.addEventListener('pointermove',e=>{const x=e.clientX-ch.getBoundingClientRect().left;if(S.view==='boat'){sunSel=Math.max(0,Math.min(6,Math.floor(x/plot.sun)));drawChart();return}setScrub((x-plot.l)/plot.w*plot.t1)});
+ch.addEventListener('pointerdown',e=>{if(S.view!=='boat')setScrub((e.clientX-ch.getBoundingClientRect().left-plot.l)/plot.w*plot.t1)});
+ch.addEventListener('pointerleave',()=>{if(S.view==='boat'){sunSel=null;drawChart()}else setScrub(null)});
+ch.addEventListener('blur',()=>{if(S.view!=='boat')setScrub(null)});
+ch.addEventListener('keydown',e=>{if(S.view==='boat')return;const k={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5,PageUp:30,PageDown:-30}[e.key];if(k)setScrub((S.scrub??plot.def)+k);else if(e.key==='Home')setScrub(0);else if(e.key==='End')setScrub(plot.max);else if(e.key==='Escape')setScrub(null);else return;e.preventDefault()});
+
+const mp=$('#map');let pan=null;
+mp.addEventListener('pointerdown',e=>{cancelAnimationFrame(anim);pan=[e.clientX,e.clientY,cam.x,cam.y];mp.setPointerCapture(e.pointerId);mp.classList.add('drag')});
+mp.addEventListener('pointermove',e=>{if(!pan)return;cam.x=pan[2]-(e.clientX-pan[0])/cam.s;cam.y=pan[3]-(e.clientY-pan[1])/cam.s;clampCam(cam);draw()});
+for(const n of['pointerup','pointercancel'])mp.addEventListener(n,()=>{pan=null;mp.classList.remove('drag')});
+mp.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(anim);const r=mp.getBoundingClientRect(),mx=e.clientX-r.left-CW/2,my=e.clientY-r.top-CH/2,wx=cam.x+mx/cam.s,wy=cam.y+my/cam.s;cam.s*=Math.exp(-e.deltaY*.0014);clampCam(cam);cam.x=wx-mx/cam.s;cam.y=wy-my/cam.s;clampCam(cam);draw()},{passive:false});
+addEventListener('popstate',()=>{const v=location.hash.slice(1)||'trip';if(['trip','past','boat'].includes(v))go(v)});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{size();if(S.view!=='boat')Object.assign(cam,home());render()},60)});
+
+textures();
+{const v=location.hash.slice(1);if(['past','boat'].includes(v))S.view=v}
+render();size();if(CW){Object.assign(cam,home());draw()}
+if(!calm)requestAnimationFrame(air);
+</script>
+</body>
+</html>
