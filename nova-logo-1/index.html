@@ -14,6 +14,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="img/logo.png">
+<script>if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.dataset.opening = 'load';</script>
 <style>
 .btn {
   position: relative; display: inline-flex; vertical-align: middle; align-items: center; justify-content: center; gap: 10px;
@@ -575,8 +576,8 @@ function reveal() {
   requestAnimationFrame(step);
 }
 function sharpen() {
-  const src = art.src, w = box.w, scale = Math.max(box.w / art.naturalWidth, box.h / art.naturalHeight) * Math.min(2, devicePixelRatio || 1);
-  Promise.all([flat(art, scale), flat(crowd, scale)]).then((maps) => { if (art.src === src && box.w === w) { [artMap, crowdMap] = maps; draw(); } });
+  const src = art.src, many = crowd.src, w = box.w, scale = (im) => Math.max(box.w / im.naturalWidth, box.h / im.naturalHeight) * Math.min(2, devicePixelRatio || 1);
+  Promise.all([flat(art, scale(art)), flat(crowd, scale(crowd))]).then((maps) => { if (art.src === src && crowd.src === many && box.w === w) { [artMap, crowdMap] = maps; draw(); } });
 }
 function size() {
   const stage = calm.matches ? { clientWidth: innerWidth, clientHeight: innerHeight } : $('#top .stage'), d = Math.min(2, devicePixelRatio || 1);
@@ -589,10 +590,10 @@ function size() {
   fit = { k, y: top + (H - top - low - h * k) / 2, x: (W - w * k) / 2 };
   Object.assign(film.style, calm.matches ? { width: Math.min(w, (innerHeight - 160) * w / h) + 'px', height: Math.min(h, innerHeight - 160) + 'px', transform: '' } : { width: w + 'px', height: h + 'px' });
   heroLine.style.top = calm.matches ? '' : fit.y + h * k + (small.matches ? 24 : 36) + 'px';
-  const src = tall ? 'img/orbit-p.webp' : 'img/orbit.webp';
-  if (!art.src.endsWith(src)) {
-    ready = named = false; artMap = crowdMap = null; art.src = src; crowd.src = tall ? 'img/many-p.webp' : 'img/many.webp';
-    const a = art.decode().then(() => { if (art.src.endsWith(src)) named = true; }), c = crowd.decode().then(() => { if (art.src.endsWith(src)) { ready = true; reveal(); } });
+  const src = tall ? 'img/orbit-p.webp' : 'img/orbit.webp', many = tall ? 'img/many-p.webp' : w * d > 1920 ? 'img/many.webp' : 'img/many-s.webp';
+  if (!art.src.endsWith(src) || !crowd.src.endsWith(many)) {
+    ready = named = false; artMap = crowdMap = null; art.src = src; crowd.src = many;
+    const a = art.decode().then(() => { if (art.src.endsWith(src)) named = true; }), c = crowd.decode().then(() => { if (crowd.src.endsWith(many)) { ready = true; reveal(); } });
     pictures = Promise.all([a, c]).then(() => { if (open >= 1) sharpen(); return true; }, () => false);
   } else if (named && ready && open >= 1) sharpen();
 }
@@ -809,12 +810,12 @@ document.fonts.ready.then(() => { textW = $('h1', text).offsetWidth; draw(); siz
   if (calm.matches || scrollY > innerHeight || location.hash) { open = 1; root.dataset.opening = 'none'; if (ready && named) sharpen(); draw(); onScroll(); return; }
   root.dataset.opening = before ? 'again' : 'load';
   const begin = performance.now(), first = crowd.decode().catch(() => {});
-  let rush = 1, last = begin, loaded = false; const cancel = () => { rush = 12; };
+  let rush = 1, last = begin, loaded = false; const cancel = () => { rush = 12; if (root.dataset.opening === 'load') root.dataset.opening = 'again'; };
   for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(type, cancel, { passive: true, once: true });
   if (before) { open = .3; Promise.race([first, wait(600)]).then(() => { loaded = true; }); } else Promise.race([Promise.all([first, document.fonts.ready, wait(350)]), wait(800)]).then(() => { loaded = true; });
   const step = (now) => {
-    const dt = Math.min(.05, (now - last) / 1000) * (before ? 5 : 1) * rush; last = now;
-    if (open < .3) open = Math.min(.3, open + dt / .4 * .3); else if (loaded) { if (root.dataset.opening === 'load' && open > .62) root.dataset.opening = 'first'; open = Math.min(1, open + dt / 1.05 * .7); }
+    const dt = Math.min(.2, Math.max(0, now - last) / 1000) * (before ? 5 : 1) * rush; last = now;
+    if (open < .3) open = Math.min(.3, open + dt / .4 * .3); else if (loaded || rush > 1) { if (root.dataset.opening === 'load' && open > .62) root.dataset.opening = 'first'; open = Math.min(1, open + dt / 1.05 * .7); }
     draw();
     if (open < 1) requestAnimationFrame(step); else setTimeout(done, rush > 1 || before ? 200 : 700);
   };
