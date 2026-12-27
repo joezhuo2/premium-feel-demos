@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" style="background:#010102">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nova: every coding agent in one window</title>
+<meta name="description" content="Nova is a native app that runs Claude, Codex, Gemini and other coding agents in one window, with voice, computer use and shared memory.">
+<meta name="theme-color" content="#010102">
+<meta property="og:title" content="Nova: every coding agent in one window">
+<meta property="og:description" content="A native app that runs Claude, Codex, Gemini and other coding agents in one window.">
+<meta property="og:image" content="https://raw.githubusercontent.com/joezhuo2/premium-feel-demos/main/nova-general-1/media/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="controls.css">
+<link rel="stylesheet" href="style.css">
+<script>
+(() => {
+  const root = document.documentElement;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seen = false;
+  try { seen = !!sessionStorage.novaOpened; } catch {}
+  if (!calm) { root.classList.add('live'); root.dataset.opening = seen ? 'again' : 'first'; }
+})();
+</script>
+</head>
+<body>
+<header class="top">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="#hero"><img src="icon.png" width="24" height="24" alt="">Nova</a>
+    <div class="links">
+      <a href="#peek" data-group="hero peek providers launch">Agents</a>
+      <a href="#voice" data-group="voice computer">Voice</a>
+      <a href="#chat" data-group="chat allow threads pulls">Work</a>
+      <a href="#modes" data-group="modes">Cost</a>
+      <a href="#layouts" data-group="layouts vault search">Layouts</a>
+      <i></i>
+    </div>
+    <a class="icon-btn" href="https://github.com/joezhuo2/nova" aria-label="Source code on GitHub" data-tip="Source code"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.1.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.6 1.03 2.69 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .26.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+    <a class="btn btn-main" data-act href="https://github.com/joezhuo2/nova/releases/latest"><span data-face="rest"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="go" d="M8 2v7M5 6.5l3 3 3-3"/><path d="M3 13h10"/></svg>Download</span><span data-face="busy">Opening</span><span data-face="done"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="draw" pathLength="1" d="m3 8 3.5 3.5L13 5"/></svg>Opening GitHub</span><span data-face="fail">Try again</span></a>
+  </nav>
+</header>
+
+<div class="stage"></div>
+
+<main>
+<section class="scene" id="hero" data-len="150">
+  <div class="hold">
+    <h1 aria-label="Every agent. One window."><span class="half">Every agent.</span> <span class="half">One window.</span></h1>
+    <button class="cue" type="button" data-cue>Drag to turn it</button>
+  </div>
+  <figure class="lay"><div class="pic"><video data-src="hero" muted playsinline preload="none" aria-label="Nova's Orbit scene: ten agents as strands of light around one nucleus, turning"></video><noscript><img src="media/hero.webp" alt="" loading="lazy"></noscript></div></figure>
+</section>
+
+<section class="scene" id="peek" data-len="170">
+  <div class="hold k-right"><div class="say">
+    <h2>Hold a strand to look inside.</h2>
+    <button class="btn btn-quiet holdkey" type="button" data-hold><i></i><span>Hold to look</span></button>
+  </div></div>
+  <figure class="lay"><div class="pic"><video data-src="peek" muted playsinline preload="none" aria-label="A strand opens into its chat, with a diagram and tool calls, and closes again"></video><noscript><img src="media/peek.webp" alt="" loading="lazy"></noscript></div></figure>
+</section>
+
+<section class="scene" id="providers" data-len="190">
+  <div class="hold k-left"><div class="say swap">
+    <h2 data-beat="0">Nine agent tools. One place.</h2>
+    <h2 data-beat="1">And how much of each is left.</h2>
+  </div></div>
+  <figure class="lay"><div class="pic"><picture><source media="(max-width: 760px)" srcset="media/providers-s.webp"><img src="media/providers.webp" loading="lazy" decoding="async" width="1920" height="1199" alt="Nova's settings with switches for Codex, opencode, Kiro, Copilot, Gemini, Qwen, Antigravity and Grok beside Claude, and local models"></picture><picture><source media="(max-width: 760px)" srcset="media/dash-s.webp"><img class="over" src="media/dash.webp" loading="lazy" decoding="async" width="1920" height="1199" alt="Nova's dashboard: how much of each Claude, Codex and Kiro limit is used and when it resets"></picture></div></figure>
+</section>
+
+<section class="scene" id="launch" data-len="150">
+  <div class="hold k-under"><div class="say">
+    <h2>Type a task. An agent starts.</h2>
+  </div></div>
+  <figure class="lay"><div class="pic"><video data-src="launch" muted playsinline preload="none" aria-label="A task is typed into Nova's prompt box: Add a health check to the API"></video><noscript><img src="media/launch.webp" alt="" loading="lazy"></noscript></div></figure>
+</section>
+
+<section class="scene" id="voice" data-len="260">
+  <div class="hold k-voice">
+    <div class="say">
+      <h2>Or just say it. <span class="os">Windows</span></h2>
+      <div class="tools"><div class="seg" role="group" aria-label="Voice"><button type="button" data-voice="dictate" aria-current="true">Dictate</button><button type="button" data-voice="talk">Talk</button><i></i></div></div>
+    </div>
+    <canvas class="bars" role="img" aria-label="Voice bars moving with the spoken words into Nova's listening orb"></canvas>
+  </div>
+  <figure class="lay"><div class="pic"><picture><source media="(max-width: 760px)" srcset="media/voice-s.webp"><img src="media/voice.webp" loading="lazy" decoding="async" width="1920" height="1199" alt="A chat in Nova with its message box and microphone button"></picture>
+    <div class="vbox" aria-hidden="true"><b class="vcover"></b><b class="p1"></b><b class="p2"></b><b class="p3"></b><b class="p4"></b><p class="vtext"><span class="vdone"></span><span class="vlive"></span><i class="vcaret"></i><span class="vhint"></span></p><b class="vmic"><canvas width="128" height="128"></canvas></b></div>
+  </div></figure>
+</section>
+
+<section class="scene" id="computer" data-len="260">
+  <div class="hold k-under"><div class="say row">
+    <h2>It can use your apps. <span class="os">Windows</span></h2>
+    <button class="btn btn-quiet esc" type="button" data-esc><kbd>Esc</kbd><kbd>Esc</kbd><span data-esc-label>Stop it</span></button>
+  </div></div>
+  <figure class="lay desk"><div class="desktop">
+    <div class="dwin dnova"><video data-src="comp" muted playsinline preload="none" aria-label="The agent's steps in Nova: screenshot, click, key"></video><noscript><img src="media/comp.webp" alt="" loading="lazy"></noscript><p class="dnote">Esc twice: computer use stopped</p></div>
+    <div class="dwin dapp" aria-label="A text editor the agent is working in">
+      <div class="dbar"><span class="dname">Lumen</span><span class="dtool" data-t="b"><b>B</b></span><span class="dtool"><i>I</i></span><span class="dtool"><u>U</u></span></div>
+      <div class="dpage"><h3>Release 2.4</h3><p>The editor now has <span class="dword">keyboard shortcuts</span> for bold, italic and links. Press them while you write, or click the buttons as before.</p><p>The settings page uses the new design tokens.</p></div>
+    </div>
+    <span class="dkeys"><kbd>Ctrl</kbd><kbd>B</kbd></span>
+    <svg class="dptr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5v17l4.4-4 2.8 6.4 3-1.3-2.8-6.3h6z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  </div></figure>
+</section>
+
+<section class="scene" id="chat" data-len="180">
+  <div class="hold k-under"><div class="say row">
+    <h2>Read it, open it, check it.</h2>
+    <div class="seg" role="group" aria-label="Chat view"><button type="button" data-tab="chart" aria-current="true">Messages</button><button type="button" data-tab="files">Files</button><button type="button" data-tab="diff">Diff</button><i></i></div>
+  </div></div>
+  <figure class="lay"><div class="pic"><div class="strip"><picture><source media="(max-width: 760px)" srcset="media/chart-s.webp"><img src="media/chart.webp" loading="lazy" decoding="async" width="1920" height="1199" alt="A chat with code, a table, a chart and a diagram"></picture><picture><source media="(max-width: 760px)" srcset="media/files-s.webp"><img src="media/files.webp" loading="lazy" decoding="async" width="1920" height="1199" alt="The chat's files, with limits.rs open in syntax colours"></picture><picture><source media="(max-width: 760px)" srcset="media/diff-s.webp"><img src="media/diff.webp" loading="lazy" decoding="async" width="1920" height="1199" alt="The chat's diff with added lines in green"></picture></div></div></figure>
+</section>
+
+<section class="scene" id="allow" data-len="170">
+  <div class="hold k-right"><div class="say">
+    <h2>One of them needs you. Allow it here.</h2>
+    <button class="btn btn-quiet" type="button" data-allow><span>Allow the test run</span></button>
+  </div></div>
+  <figure class="lay"><div class="pic"><video data-src="allow" muted playsinline preload="none" aria-label="An agent asks to run the test suite, is allowed, and goes on working"></video><noscript><img src="media/allow.webp" alt="" loading="lazy"></noscript><button class="spot" type="button" data-allow aria-label="Allow" style="left:1153px;top:600px;width:101px;height:28px"></button></div></figure>
+</section>
+
+<section class="scene" id="threads" data-len="220">
+  <div class="hold k-left"><div class="say swap">
+    <h2 data-beat="0">One agent plans. The others build.</h2>
+    <h2 data-beat="1">The release waits for its three tasks.</h2>
+  </div></div>
+  <figure class="lay"><div class="pic"><picture><source media="(max-width: 760px)" srcset="media/threads-s.webp"><img src="media/threads.webp" loading="lazy" decoding="async" width="1920" height="1199" alt="A project's Threads tab: the coordinator, its task list with what each task waits for, and threads ready for review"></picture><div class="dim" aria-hidden="true"></div></div></figure>
+</section>
+
+<section class="scene" id="pulls" data-len="210">
+  <div class="hold k-under"><div class="say swap">
+    <h2 data-beat="0">Every pull request your agents made.</h2>
+    <h2 data-beat="1">Failed check? <span class="nb">Auto-fix</span> sends it back.</h2>
+  </div></div>
+  <figure class="lay"><div class="pic"><picture><source media="(max-width: 760px)" srcset="media/pulls-s.webp"><img src="media/pulls.webp" loading="lazy" decoding="async" width="1920" height="1199" alt="Five pull requests and issues made by agents"></picture><button class="spot" type="button" data-pull aria-label="Open pull request 42" style="left:711px;top:211px;width:660px;height:68px"></button><picture><source media="(max-width: 760px)" srcset="media/review-s.webp"><img class="over" src="media/review.webp" loading="lazy" decoding="async" width="1920" height="1199" alt="Pull request 42 in Nova: checks, files, description and a review"></picture></div></figure>
+</section>
+
+<section class="scene" id="modes" data-len="210">
+  <div class="hold k-under"><div class="say row">
+    <h2>Spend less on the same tasks.</h2>
+    <div class="seg" role="group" aria-label="Mode"><button type="button" data-mode="0" aria-current="true">No mode</button><button type="button" data-mode="1">Eco</button><button type="button" data-mode="2">Feather</button><i></i></div>
+  </div><div class="cost"><p><b><span data-cost>100</span>%</b>of the cost</p><p><b><span data-qual>97.3</span>%</b>quality</p></div><a class="proof" href="https://github.com/joezhuo2/nova/blob/main/docs/modes.md">How it was measured</a></div>
+  <figure class="lay"><div class="pic"><picture><source media="(max-width: 760px)" srcset="media/mode-s.webp"><img src="media/mode.webp" loading="lazy" decoding="async" width="1920" height="1199" alt="A chat with Nova's mode menu open: Fast, Persistent, Eco, Feather and Ultracode"></picture></div></figure>
+</section>
+
+<section class="scene" id="layouts" data-len="220">
+  <div class="hold k-under"><div class="say row">
+    <h2>Same chat, your kind of window.</h2>
+    <div class="seg" role="group" aria-label="Layout"><button type="button" data-look="0" aria-current="true">Orbit</button><button type="button" data-look="1">Console</button><button type="button" data-look="2">Light</button><i></i></div>
+  </div></div>
+  <figure class="lay"><div class="pic"><video data-src="layouts" muted playsinline preload="none" aria-label="Nova switches from the Orbit scene to the flat Console layout, then to its light theme"></video><noscript><img src="media/layouts.webp" alt="" loading="lazy"></noscript></div></figure>
+</section>
+
+<section class="scene" id="vault" data-len="200">
+  <div class="hold k-sky"><div class="say">
+    <h2>Your notes are stars. Search, and fly to one.</h2>
+      </div></div>
+  <figure class="lay bare"><div class="pic"><video data-src="vault" muted playsinline preload="none" aria-label="Nova's Vault: a search lights up matching notes and the view flies to the best one"></video><noscript><img src="media/vault.webp" alt="" loading="lazy"></noscript></div></figure>
+</section>
+
+<section class="scene" id="search" data-len="210">
+  <div class="hold k-right"><div class="say find">
+    <h2>One search opens the rest.</h2>
+    <label class="field"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.5 13.5 3.5 3.5"/></svg><input type="text" placeholder="Search Nova" aria-label="Search Nova's features" autocomplete="off" spellcheck="false" maxlength="40"></label>
+    <div class="list" role="group" aria-label="Results"></div>
+    <p class="none" hidden>Nothing here by that name. <a href="https://github.com/joezhuo2/nova/blob/main/docs/features.md">See every feature</a></p>
+  </div></div>
+  <figure class="lay"><div class="pic" data-finds><picture><source media="(max-width: 760px)" srcset="media/usage-s.webp"><img src="media/usage.webp" loading="lazy" decoding="async" width="1920" height="1199" alt="Usage history: tokens for each day by model"></picture></div></figure>
+</section>
+
+<section class="scene end" id="end" data-len="200">
+  <div class="hold k-end"><div class="say">
+    <h2>Close it. They keep working.</h2>
+    <span class="os">Windows</span>
+    <a class="btn btn-main" data-act href="https://github.com/joezhuo2/nova/releases/latest"><span data-face="rest"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="go" d="M8 2v7M5 6.5l3 3 3-3"/><path d="M3 13h10"/></svg>Download Nova</span><span data-face="busy">Opening</span><span data-face="done"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="draw" pathLength="1" d="m3 8 3.5 3.5L13 5"/></svg>Opening GitHub</span><span data-face="fail">Try again</span></a>
+  </div>
+  <button class="tray" type="button" data-tray aria-label="Bring the window back from the tray" data-tip="Nova"><img src="media/icon.png" width="40" height="40" alt=""></button>
+  <button class="shut" type="button" data-shut aria-label="Close the window to the tray" data-tip="Close to tray"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
+  <p class="foot"><a href="https://github.com/joezhuo2/nova/blob/main/docs/features.md">All features</a><a href="https://github.com/joezhuo2/nova/blob/main/docs/macos-linux.md">macOS and Linux</a><a href="https://github.com/joezhuo2/nova/blob/main/docs/privacy.md">Privacy</a></p>
+  </div>
+  <figure class="lay bare"><div class="pic"><video data-src="hero" muted playsinline preload="none" aria-label="The agents' strands go on turning after the window has closed"></video><noscript><img src="media/hero.webp" alt="" loading="lazy"></noscript></div></figure>
+</section>
+</main>
+<script src="controls.js"></script>
+<script src="page.js" onerror="document.documentElement.classList.remove('live')"></script>
+</body>
+</html>
