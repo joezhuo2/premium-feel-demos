@@ -231,6 +231,7 @@ html[data-opening=first] .dock { animation: open-fade .5s var(--d, .5s) both; }
 @media (max-width: 1100px) and (min-width: 721px) {
   :root { --m: 32px; }
   .scene > .head { grid-template-columns: 1fr; gap: 16px; }
+  .scene:has(> .shot):not(.left, .right) > * { width: min(100%, max(640px, (100svh - 312px) * 1.6)); }
   .right, .left { grid-template-columns: 1fr; gap: 32px; }
   .right .side { padding-right: var(--m); }
   .left .side { padding-left: var(--m); }
