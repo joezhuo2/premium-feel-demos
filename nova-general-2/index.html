@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en" style="background:#000">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nova, one window for every coding agent</title>
+<meta name="description" content="A native desktop app that runs Claude Code, Codex, Gemini and other coding agents side by side in one window.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Every coding agent. One window.">
+<meta property="og:description" content="Nova runs Claude Code, Codex, Gemini and other coding agents side by side.">
+<meta property="og:image" content="https://raw.githubusercontent.com/joezhuo2/premium-feel-demos/main/nova-general-2/media/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  const root = document.documentElement;
+  root.dataset.opening = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'first';
+  try { if (sessionStorage.opened && root.dataset.opening === 'first') root.dataset.opening = 'again'; } catch {}
+  if (root.dataset.opening === 'none') root.classList.add('still');
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="ground" aria-hidden="true"><canvas id="stars"></canvas><i class="paper"></i></div>
+<canvas id="strands" aria-hidden="true"></canvas>
+<i class="loading" aria-hidden="true"></i>
+
+<header class="bar" id="bar">
+  <a class="brand" href="#top" aria-label="Nova, back to the top"><svg viewBox="0 0 32 20" aria-hidden="true"><path d="M2 19V2.2L30 17.8V1"/></svg>Nova</a>
+  <nav class="links" aria-label="Page"><i></i><a href="#agents">Agents</a><a href="#work">Work</a><a href="#layouts">Layouts</a><a href="#cost">Cost</a><a href="#more">More</a></nav>
+  <a class="btn btn-main bar-get" href="https://github.com/joezhuo2/nova/releases/latest" data-get><span data-face="rest"><svg viewBox="0 0 16 16"><path class="go" d="M8 2v8M4.8 7 8 10.2 11.2 7"/><path d="M2.5 13.5h11"/></svg>Download</span><span data-face="done">Opening GitHub</span></a>
+  <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="sheet" title="Menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14"/><path d="M3 13h14"/></svg></button>
+</header>
+<div class="sheet" id="sheet" inert><nav aria-label="Menu"><a href="#agents">Agents</a><a href="#work">Work</a><a href="#layouts">Layouts</a><a href="#cost">Cost</a><a href="#more">More</a></nav></div>
+
+<main>
+<section class="pin hero" id="top" style="--h:210">
+  <div class="hold">
+    <div class="intro">
+      <h1><span class="cover">Every coding agent. <span class="nb">One window.</span></span></h1>
+      <div class="acts">
+        <a class="btn btn-main" href="https://github.com/joezhuo2/nova/releases/latest" data-get><span data-face="rest"><svg viewBox="0 0 16 16"><path class="go" d="M8 2v8M4.8 7 8 10.2 11.2 7"/><path d="M2.5 13.5h11"/></svg>Download</span><span data-face="done">Opening GitHub</span></a>
+        <a class="quiet" href="https://github.com/joezhuo2/nova">Source on GitHub</a>
+      </div>
+    </div>
+    <div class="win" id="orbit">
+      <div class="glassy"><video data-film="hero" poster="media/hero.webp" muted loop playsinline preload="none" width="3840" height="2398" aria-label="Nova in its Orbit layout: ten agents drawn as strands of light around one bright point"></video></div>
+      <div class="spots"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ask" id="ask">
+  <h2>Ask from any app.</h2>
+  <button class="keys" id="keys" aria-pressed="true" aria-label="Ctrl Alt Space, open the prompt box"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd class="wide">Space</kbd></button>
+  <div class="prompt on" id="prompt"><video data-film="prompt" data-end poster="media/prompt.webp" muted playsinline preload="none" width="1120" height="210" aria-label="The prompt box of Nova. Someone types: Add per-key rate limiting to the public API."></video></div>
+</section>
+
+<section class="pin anatomy" id="agents" style="--h:360">
+  <div class="hold">
+    <div class="lines" aria-live="off">
+      <h2 data-step>Colour is the model.</h2>
+      <h2 data-step>Length is context.</h2>
+      <h2 data-step>A pulse is work.</h2>
+    </div>
+    <ul class="tips"></ul>
+    <p class="reading" aria-hidden="true"><b><span class="roll"></span>K</b> tokens</p>
+    <p class="call" aria-hidden="true"></p>
+    <button class="touch" aria-label="Send a tool call along the strand"></button>
+  </div>
+</section>
+
+<section class="chat" id="work">
+  <h2>Every step, open to you.</h2>
+  <div class="card film" id="chatcard"><video data-film="chat" width="2560" height="1984" poster="media/chat.webp" muted playsinline preload="none" aria-label="The chat: the request, each tool call, the answer with its code, then the changed files"></video></div>
+</section>
+
+<section class="pin fork" id="threads" style="--h:260">
+  <div class="hold">
+    <h2>One job, split into threads.</h2>
+    <ul class="branches"><li>Survey the existing middleware</li><li>Write the bucket tests</li><li>Check the Retry-After format</li><li>Read the 429 guidance</li><li>Benchmark the bucket</li></ul>
+    <div class="card" id="threadcard"><img data-pic="threads" alt="The Threads tab of a project: a coordinator, five open tasks, and which chat works on each"></div>
+  </div>
+</section>
+
+<section class="allow" id="allow">
+  <h2>It asks before it acts.</h2>
+  <div class="card swap" id="askcard">
+    <img data-pic="ask" class="on" alt="A permission request: run the test suite with cargo test --workspace">
+    <img data-pic="allow" alt="The same chat after Allow: the command runs">
+    <img data-pic="deny" alt="The same chat after Deny: the command does not run">
+    <button class="hot" data-say="deny" aria-label="Deny"></button><button class="hot" data-say="allow" aria-label="Allow"></button>
+  </div>
+  <button class="quiet again" id="again" disabled>Ask again</button>
+</section>
+
+<section class="vault" id="vault">
+  <h2>What it learned stays.</h2>
+  <div class="sky"><video data-film="vault" data-end poster="media/vault.webp" muted playsinline preload="none" width="3840" height="2398" aria-label="Vault: notes from past jobs drawn as stars. A search flies to one and opens it"></video></div>
+</section>
+
+<section class="pin dawn" id="layouts" data-land="1" style="--h:300">
+  <div class="hold">
+    <h2>Prefer it plain? <span class="nb">Same app.</span></h2>
+    <div class="win day" id="console"><div class="glassy"><video data-film="console" poster="media/console.webp" muted playsinline preload="none" width="3840" height="2398" aria-label="Nova in its Console layout on light paper. A second chat is dragged beside the first"></video></div></div>
+  </div>
+</section>
+
+<section class="preview day" id="preview">
+  <h2>It opens the page and checks.</h2>
+  <p class="os">On Windows</p>
+  <div class="win day" id="previewwin"><div class="glassy"><img data-pic="preview" alt="The chat beside a live preview of the page it is building"></div></div>
+</section>
+
+<section class="merge day" id="merge">
+  <h2>From a red check to merged.</h2>
+  <div class="tabs" role="tablist" aria-label="Pull request"><i></i><button role="tab" aria-selected="true" data-to="pr">Overview</button><button role="tab" aria-selected="false" data-to="prdiff">Changes</button><button role="tab" aria-selected="false" data-to="prauto">Automatic</button></div>
+  <div class="win day swap" id="mergewin" role="tabpanel">
+    <div class="glassy"><img data-pic="pr" class="on" alt="Pull request 42, Limit requests per API key, with its checks and a review"><img data-pic="prdiff" alt="The changes in limits.rs with review comments between the lines"><img data-pic="prauto" alt="Settings, Behaviour: the switches for pull requests"></div>
+  </div>
+</section>
+
+<section class="hand day" id="hand">
+  <div class="side"><h2>Change the agent. Keep the work.</h2><div class="picks" role="radiogroup" aria-label="Hand off to"><i></i></div></div>
+  <div class="card day" id="handcard"><img data-pic="hand" alt="The handoff list: the chat can go on with Claude, Codex, Kiro or Gemini"></div>
+</section>
+
+<section class="cost day" id="cost">
+  <h2>A third cheaper. Same quality.</h2>
+  <div class="bill" id="bill" data-mode="eco"><div class="piece keep"><p class="amount"><b><span class="roll"></span>%</b><span>of the cost</span></p><p class="quality"><b><span class="roll"></span>%</b><span>quality</span></p></div><div class="piece off"></div></div>
+  <div class="tabs" role="radiogroup" aria-label="Mode"><i></i><button role="radio" aria-checked="false" data-mode="none">No mode</button><button role="radio" aria-checked="true" data-mode="eco">Eco</button><button role="radio" aria-checked="false" data-mode="feather">Feather</button></div>
+  <a class="quiet" href="https://github.com/joezhuo2/nova/blob/main/docs/modes.md">How it was measured</a>
+</section>
+
+<section class="away day" id="away">
+  <h2>Leave the desk. Keep the chat.</h2>
+  <div class="pair"><div class="card day" id="remote"><img data-pic="remote" alt="Settings, New agents: Remote control on by default is switched on"></div>
+  <div class="phone" aria-hidden="true"><div class="screen"><p class="me">Add per-key rate limiting to the public API.</p><p>Rate limiting is in place. Each key gets a token bucket that refills once a second.</p><p class="me last">Run the bucket tests again.</p></div></div></div>
+</section>
+
+<section class="more day" id="more">
+  <h2>And the rest, one search away.</h2>
+  <div class="finder"><div class="list" role="tablist" aria-orientation="vertical" aria-label="Features"><i></i></div><div class="shots swap" id="shots"></div></div>
+</section>
+
+<section class="pin end day" id="end" style="--h:190">
+  <div class="hold"><div class="win day" id="last"><div class="glassy"><img data-pic="end" alt="Nova by day. Ready when you are, it says, over an empty box for a new agent"></div></div></div>
+</section>
+<section class="close day">
+  <h2>Done, with room for the next.</h2>
+  <a class="btn btn-main" href="https://github.com/joezhuo2/nova/releases/latest" data-get><span data-face="rest"><svg viewBox="0 0 16 16"><path class="go" d="M8 2v8M4.8 7 8 10.2 11.2 7"/><path d="M2.5 13.5h11"/></svg>Download</span><span data-face="done">Opening GitHub</span></a>
+</section>
+</main>
+<footer class="day"><span>Nova</span><nav aria-label="Links"><a href="https://github.com/joezhuo2/nova">Source</a><a href="https://github.com/joezhuo2/nova/tree/main/docs">Docs</a><a href="https://github.com/joezhuo2/nova/blob/main/LICENSE">Licence</a></nav></footer>
+<script src="media.js"></script>
+<script src="strand.js"></script>
+<script src="controls.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
