@@ -1,0 +1,215 @@
+<!doctype html><html lang="en" style="background:#CDEBD3">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>tickr: watch the market, practice before it counts</title>
+<meta name="description" content="A stock watcher and trading practice app for the Windows tray and the macOS menu bar. Replay, paper trades, quizzes, backtests and alerts. Free.">
+<meta name="theme-color" content="#CDEBD3">
+<meta property="og:type" content="website">
+<meta property="og:title" content="tickr">
+<meta property="og:description" content="Watch the market. Practice before it counts.">
+<meta property="og:image" content="https://raw.githubusercontent.com/joezhuo2/premium-feel-demos/main/tickr-general-2/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="f/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="page.css">
+<script>document.documentElement.classList.add('js', 'at-start')</script>
+</head>
+<body>
+<a class="skip" href="#replay">Skip to the features</a>
+<svg class="world" aria-hidden="true" focusable="false"><path/></svg>
+<div class="deep" aria-hidden="true"></div>
+
+<header class="bar">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M12 3v14M19 6v14" stroke="currentColor" stroke-width="1.5"/><path fill="#FF453A" d="M2.5 9h5v7h-5z"/><path fill="#34C759" d="M9.5 6h5v7h-5zM16.5 9h5v8h-5z"/></svg>tickr</a>
+    <div class="links"><i></i><a href="#practice">Practice</a><a href="#backtest">Backtest</a><a href="#charts">Charts</a><a href="#market">Market</a><a href="#tray">Tray</a></div>
+    <span class="gap"></span>
+    <a class="ico" href="https://github.com/joezhuo2/tickr" aria-label="tickr on GitHub" data-tip="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 2.9.9.1-.7.4-1.1.6-1.4-2.2-.2-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.2-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.4.1 2.6.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.900V21c0 .3.2.6.7.5A10 10 0 0 0 12 2"/></svg></a>
+    <a class="btn btn-main get" href="https://github.com/joezhuo2/tickr/releases/latest" data-get>Download</a>
+    <button class="ico more" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-tip="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="2"/></svg></button>
+  </nav>
+  <div class="fold" id="menu"><div><a href="#practice">Practice</a><a href="#backtest">Backtest</a><a href="#charts">Charts</a><a href="#market">Market</a><a href="#tray">Tray</a></div></div>
+</header>
+
+<canvas id="stage" aria-hidden="true"></canvas>
+<main id="top">
+
+<section class="scene" id="hero" data-l="0.15">
+  <div class="hold">
+    <div class="row" data-row></div>
+    <div class="lead">
+      <h1><span class="say">Watch the market.</span> <span class="say">Practice before it counts.</span></h1>
+      <div class="after">
+        <p>Stock watcher and trading practice for Windows and macOS.</p>
+        <a class="btn btn-main" href="https://github.com/joezhuo2/tickr/releases/latest" data-get data-os><svg viewBox="0 0 16 16" aria-hidden="true"><path class="go" d="M8 2v8M4.5 7 8 10.5 11.5 7"/><path d="M3 14h10"/></svg><span>Download tickr</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="replay" data-l="1.6">
+  <div class="hold top-left">
+    <div class="head"><h2 class="swap"><span class="say">Hindsight is easy.</span><span class="say">Now you can’t see it.</span></h2>
+    <p class="say">Replay any stock from a past date, one candle at a time.</p></div>
+    <figure class="win wide"><div class="body">
+      <span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/chart-s.webp"><img src="i/chart.webp" width="4320" height="2430" alt="tickr chart of a year of daily candles" loading="lazy" decoding="async"></picture></span>
+      <span class="lay"><canvas></canvas><video muted playsinline preload="none" width="1920" height="1080" data-film="replay" aria-label="tickr replaying the same chart candle by candle"></video></span>
+    </div></figure>
+  </div>
+</section>
+
+<section class="scene" id="practice" data-l="0.6">
+  <div class="hold choose">
+    <figure class="win"><div class="body"><span class="lay"><canvas></canvas><video muted playsinline preload="none" width="1920" height="1080" data-film="long" data-manual aria-label="A practice round in tickr with the future hidden"></video></span><span class="lay"><canvas></canvas><video muted playsinline preload="none" width="1920" height="1080" data-film="short" data-manual aria-label="The same round after going short"></video></span><span class="lay"><canvas></canvas><video muted playsinline preload="none" width="1920" height="1080" data-film="skip" data-manual aria-label="The same round after skipping"></video></span></div></figure>
+    <div class="side">
+      <h2 class="say">Long, short or skip?</h2>
+      <p class="say">You get a stock and a date, not what came next. Decide, then watch it play out.</p>
+      <div class="trio" role="group" aria-label="Your decision">
+        <button class="cand up" data-pick="long"><i></i><b></b><span class="say">Long</span></button>
+        <button class="cand down" data-pick="short"><i></i><b></b><span class="say">Short</span></button>
+        <button class="cand flat" data-pick="skip"><i></i><b></b><span class="say">Skip</span></button>
+      </div>
+      <p class="result" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="paper" data-l="1.7">
+  <div class="hold paper">
+    <div class="side">
+      <h2 class="swap"><span class="say">Practice orders, right on the chart.</span><span class="say">Every trade ends in the journal.</span></h2>
+      <p class="swap"><span class="say">Drag a stop or a target to a new price. The money is simulated.</span><span class="say">Win rate, profit factor and drawdown after costs, with your own notes and tags.</span></p>
+    </div>
+    <figure class="win"><div class="body"><span class="lay"><canvas></canvas><video muted playsinline preload="none" width="1920" height="1080" data-film="order" aria-label="Dragging a stop order on the tickr chart"></video></span></div></figure>
+    <figure class="win tall"><div class="body"><span class="lay pan" style="aspect-ratio:2532/4170"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/paperlist-s.webp"><img src="i/paperlist.webp" width="2532" height="4170" alt="Paper trading in tickr: open orders, performance, closed trades and journal" loading="lazy" decoding="async"></picture></span></div></figure>
+  </div>
+</section>
+
+<section class="scene" id="quiz" data-l="0.55">
+  <div class="hold quiz">
+    <h2 class="say">Name the pattern.</h2>
+    <figure class="win"><div class="body"><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/quiz-q-s.webp"><img src="i/quiz-q.webp" width="4320" height="2430" alt="A pattern quiz in tickr with three candles highlighted" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/quiz-0-s.webp"><img src="i/quiz-0.webp" width="4320" height="2430" alt="" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/quiz-1-s.webp"><img src="i/quiz-1.webp" width="4320" height="2430" alt="" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/quiz-2-s.webp"><img src="i/quiz-2.webp" width="4320" height="2430" alt="" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/quiz-3-s.webp"><img src="i/quiz-3.webp" width="4320" height="2430" alt="" loading="lazy" decoding="async"></picture></span></div></figure>
+    <div class="answers say" role="group" aria-label="Your answer"><button data-a="0">Dragonfly doji</button><button data-a="1">Piercing line</button><button data-a="2">Morning star</button><button data-a="3">Bullish outside bar</button></div>
+    <p class="result" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="scene" id="backtest" data-l="2.2">
+  <div class="hold backtest">
+    <div class="side">
+      <h2 class="swap"><span class="say">One idea. Up to 1,024 runs.</span><span class="say">The full report.</span><span class="say">Then tickr grades it.</span></h2>
+      <p class="swap"><span class="say">A sweep tries every pair of settings and colors each result.</span><span class="say">Every trade, every month and the worst stretch, on the candles you have.</span><span class="say">This one fails. Too few trades, and likely overfit.</span></p>
+      <p class="count" aria-hidden="true"><b>1</b> <span>run</span></p>
+    </div>
+    <div class="field">
+      <figure class="win"><div class="body"><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/bt-sweep-s.webp"><img src="i/bt-sweep.webp" width="3264" height="2250" alt="A 32 by 32 parameter sweep in tickr" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/bt-report-s.webp"><img src="i/bt-report.webp" width="3264" height="2250" alt="Backtest report with equity curve, drawdown and monthly returns" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/bt-audit-s.webp"><img src="i/bt-audit.webp" width="3264" height="2250" alt="Strategy audit with failed, passed and warning checks" loading="lazy" decoding="async"></picture></span></div></figure>
+      <div class="cells" aria-hidden="true"><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/heat-s.webp"><img src="i/heat.webp" width="2406" height="2382" alt="" loading="lazy" decoding="async"></picture></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="charts" data-l="2.8">
+  <div class="hold types">
+    <figure class="win wide"><div class="body"><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/type-candles-s.webp"><img src="i/type-candles.webp" width="4320" height="2430" alt="Candles" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/type-hollow-s.webp"><img src="i/type-hollow.webp" width="4320" height="2430" alt="Hollow candles" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/type-heikin-s.webp"><img src="i/type-heikin.webp" width="4320" height="2430" alt="Heikin Ashi" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/type-area-s.webp"><img src="i/type-area.webp" width="4320" height="2430" alt="Area" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/type-renko-s.webp"><img src="i/type-renko.webp" width="4320" height="2430" alt="Renko" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/type-kagi-s.webp"><img src="i/type-kagi.webp" width="4320" height="2430" alt="Kagi" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/type-pointfigure-s.webp"><img src="i/type-pointfigure.webp" width="4320" height="2430" alt="Point and Figure" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/type-tpo-s.webp"><img src="i/type-tpo.webp" width="4320" height="2430" alt="Market profile" loading="lazy" decoding="async"></picture></span></div></figure>
+    <div class="foot"><h2 class="say">Same prices, drawn your way.</h2>
+    <div class="tabs say" role="tablist" aria-label="Chart type"><i></i></div></div>
+  </div>
+</section>
+
+<section class="scene" id="grids" data-l="2.6">
+  <div class="hold grids">
+    <h2 class="say">One chart, <span>or</span> <b class="num">1</b></h2>
+    <figure class="win wide"><div class="body"><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/grid-1-s.webp"><img src="i/grid-1.webp" width="4320" height="2430" alt="One chart" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/grid-2-s.webp"><img src="i/grid-2.webp" width="4320" height="2430" alt="Two charts side by side" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/grid-4-s.webp"><img src="i/grid-4.webp" width="4320" height="2430" alt="Four charts" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/grid-9-s.webp"><img src="i/grid-9.webp" width="4320" height="2430" alt="Nine charts" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/grid-16-s.webp"><img src="i/grid-16.webp" width="4320" height="2430" alt="Sixteen charts" loading="lazy" decoding="async"></picture></span></div></figure>
+  </div>
+</section>
+
+<section class="scene" id="draw" data-l="0.8">
+  <div class="hold pair">
+    <div class="one"><h2 class="say">Draw on it.</h2><figure class="win"><div class="body"><span class="lay"><canvas></canvas><video muted playsinline preload="none" width="1920" height="1080" data-film="draw" aria-label="Drawing a Fibonacci retracement and a trend line in tickr"></video></span></div></figure></div>
+    <div class="two"><figure class="win"><div class="body"><span class="lay"><canvas></canvas><video muted playsinline preload="none" width="1920" height="1080" data-film="pine" aria-label="Switching on a Pine script in tickr"></video></span></div></figure><h2 class="say">Script it.</h2><p class="say">Pine v5 and v6 indicators and strategies run in tickr itself.</p></div>
+  </div>
+</section>
+
+<section class="scene" id="commands" data-l="0.8">
+  <div class="hold type">
+    <div class="side">
+      <h2 class="say">Type it. tickr does it.</h2>
+      <div class="lines say" role="tablist" aria-label="Command"><i></i>
+        <button role="tab" aria-selected="true" data-cmd="chain">tsla; 1y; rsi; macd</button>
+        <button role="tab" aria-selected="false" data-cmd="compare">compare spy</button>
+        <button role="tab" aria-selected="false" data-cmd="alert">alert nvda &gt;= 175</button>
+      </div>
+    </div>
+    <figure class="win"><div class="body"><span class="lay"><canvas></canvas><video muted playsinline preload="none" width="1920" height="1080" data-film="chain" data-manual aria-label="Typing a chain of commands in tickr"></video></span><span class="lay"><canvas></canvas><video muted playsinline preload="none" width="1920" height="1080" data-film="compare" data-manual aria-label="Comparing with SPY by command"></video></span><span class="lay"><canvas></canvas><video muted playsinline preload="none" width="1920" height="1080" data-film="alert" data-manual aria-label="Setting a price alert by command"></video></span></div></figure>
+  </div>
+</section>
+
+<section class="scene" id="alerts" data-l="1.3">
+  <div class="hold alerts">
+    <div class="level" aria-hidden="true"><span>168.00</span></div>
+    <div class="climb" aria-hidden="true"><i></i><b></b></div>
+    <div class="side"><h2 class="say">It tells you when.</h2>
+    <p class="swap"><span class="say">Price, percent, trailing stop, indicator or earnings. tickr checks while its window is closed.</span><span class="say">On your desktop, and on Discord, Telegram or ntfy if you like.</span></p></div>
+    <figure class="win"><div class="body"><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/al-history-s.webp"><img src="i/al-history.webp" width="2235" height="1794" alt="Alert history in tickr: NVDA rose above 168.00" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/al-delivery-s.webp"><img src="i/al-delivery.webp" width="2235" height="1794" alt="Alert delivery with sound, Discord, Telegram and ntfy" loading="lazy" decoding="async"></picture></span></div></figure>
+  </div>
+</section>
+
+<section class="scene" id="research" data-l="2">
+  <div class="hold research">
+    <div class="track">
+      <h2 class="say">The company, beside its chart.</h2>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="market" data-l="2.2">
+  <div class="hold market">
+    <div class="side"><h2 class="swap"><span class="say">The whole market in view.</span><span class="say">Then the whole world.</span></h2>
+    <p class="swap"><span class="say">The S&amp;P 500 by size and move, with sectors, movers and breadth.</span><span class="say">Growth, inflation and jobs by country, and yield curves.</span></p></div>
+    <figure class="win"><div class="body"><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/heatmap-s.webp"><img src="i/heatmap.webp" width="2868" height="3220" alt="Heatmap of the S&amp;P 500 in tickr" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/macro-s.webp"><img src="i/macro.webp" width="2868" height="3220" alt="World map of GDP growth in tickr" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/yields-s.webp"><img src="i/yields.webp" width="2868" height="3220" alt="Yield curves in tickr" loading="lazy" decoding="async"></picture></span></div></figure>
+  </div>
+</section>
+
+<section class="scene" id="screener" data-l="0.55">
+  <div class="hold screen">
+    <figure class="win"><div class="body"><span class="lay"><canvas></canvas><video muted playsinline preload="none" width="1920" height="1080" data-film="screen" aria-label="Filtering the S&amp;P 500 by RSI in the tickr screener"></video></span></div></figure>
+    <div class="side"><h2 class="say">Keep the few that matter.</h2><p class="say">Screen by 465 fields, save the filter, get an alert on a new match.</p></div>
+  </div>
+</section>
+
+<section class="scene" id="looks" data-l="1.3">
+  <div class="hold looks">
+    <h2 class="say">Your colors, too.</h2>
+    <figure class="win wide"><div class="body"><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/main-s.webp"><img src="i/main.webp" width="4320" height="2430" alt="tickr in its dark theme" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/safe-s.webp"><img src="i/safe.webp" width="4320" height="2430" alt="tickr with blue and orange gains and losses" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/plum-s.webp"><img src="i/plum.webp" width="4320" height="2430" alt="tickr with its own main and background color" loading="lazy" decoding="async"></picture></span><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/light-s.webp"><img src="i/light.webp" width="4320" height="2430" alt="tickr in its light theme" loading="lazy" decoding="async"></picture></span></div></figure>
+    <div class="tabs say" role="tablist" aria-label="Theme"><i></i></div>
+  </div>
+</section>
+
+<section class="scene" id="tray" data-l="2">
+  <div class="hold tray">
+    <div class="shrink"><figure class="win"><div class="body"><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/light-s.webp"><img src="i/light.webp" width="4320" height="2430" alt="The tickr window" loading="lazy" decoding="async"></picture></span></div></figure><div class="ghost"></div><div class="small" aria-hidden="true"><i></i><b></b></div>
+      <p class="mb a"><b>132 MB</b> with the window open</p><p class="mb b"><b>7 MB</b> in the tray</p></div>
+    <h2 class="swap"><span class="say">Close it.</span><span class="say">It keeps watching.</span></h2>
+    <div class="floats">
+      <figure class="win strip"><div class="body"><span class="lay"><canvas></canvas><picture><source media="(max-width: 720px)" srcset="i/strip-s.webp"><img src="i/strip.webp" width="4640" height="272" alt="The floating ticker with four prices" loading="lazy" decoding="async"></picture></span></div></figure>
+      <p class="say">A floating ticker stays on top of your other windows.</p>
+      <div class="pop"><figure class="win quote"><div class="body"><span class="lay"><canvas></canvas><video muted playsinline preload="none" width="2040" height="1380" data-film="quote" aria-label="Looking up NVDA in quick quote"></video></span></div></figure><p class="say">Quick quote opens over any app, on a hotkey you pick.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="end" data-l="0.1">
+  <div class="hold">
+    <div class="row" data-row></div>
+    <div class="lead">
+      <h2><span class="say">The next one</span> <span class="say">is yours.</span></h2>
+      <div class="after"><p>Free and open source.</p>
+      <a class="btn btn-main" href="https://github.com/joezhuo2/tickr/releases/latest" data-get data-os><svg viewBox="0 0 16 16" aria-hidden="true"><path class="go" d="M8 2v8M4.5 7 8 10.5 11.5 7"/><path d="M3 14h10"/></svg><span>Download tickr</span></a></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer><p>Pictures show demo data, not real prices. tickr does not give investment advice.</p><p><a href="https://github.com/joezhuo2/tickr">GitHub</a><a href="https://github.com/joezhuo2/tickr/releases">All releases</a></p></footer>
+<script src="page.js"></script>
+</body></html>
