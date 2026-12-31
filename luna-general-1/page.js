@@ -44,7 +44,9 @@ class Film {
     v.setAttribute('aria-hidden', 'true'); v.disableRemotePlayback = true;
     v.addEventListener('ended', () => this.ended(name));
     v.addEventListener('error', () => { if (this.made[name] === v && this.name === name) this.fail(name); });
-    this.pic.insertBefore(v, $('.dockpic', this.pic) || $('.map', this.pic));
+    const view = v.view = document.createElement('canvas'), pen = view.getContext('2d', { alpha: false }); view.className = 'reel'; view.width = view.height = 0; this.pic.insertBefore(view, $('.dockpic', this.pic) || $('.map', this.pic));
+    const paint = () => { if (this.made[name] !== v) return; if (v.readyState > 1) { const w = this.fig.id === 'w-vault' ? v.videoWidth : Math.min(v.videoWidth, Math.ceil(this.pic.offsetWidth * devicePixelRatio)) || v.videoWidth; if (view.width !== w) { view.width = w; view.height = Math.round(w * v.videoHeight / v.videoWidth); pen.imageSmoothingQuality = 'medium'; } pen.drawImage(v, 0, 0, view.width, view.height); } if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(paint); else if (!v.paused) requestAnimationFrame(paint); };
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(paint); else v.addEventListener('playing', paint);
     return (this.made[name] = v);
   }
   warm() { if (!still && this.names.length) this.video(this.name); }
@@ -54,14 +56,14 @@ class Film {
     this.started = true; const changed = name !== this.name; this.name = name; this.mark(); this.fig.dispatchEvent(new Event('pick'));
     const v = this.video(name), back = (fresh || v.ended) && v.currentTime > 0, shown = v.classList.contains('on'); this.turn = (this.turn || 0) + 1; const mine = this.turn; clearTimeout(this.next);
     this.face('pause');
-    if (back && shown) { v.classList.remove('on'); v.pause(); await wait(260); if (mine !== this.turn) return; }
+    if (back && shown) { v.classList.remove('on'); v.view.classList.remove('on'); v.pause(); await wait(260); if (mine !== this.turn) return; }
     if (back) v.currentTime = 0; else if (this.from && !v.currentTime) v.currentTime = this.from;
     const drawn = new Promise((r) => { v.requestVideoFrameCallback ? v.requestVideoFrameCallback(r) : v.addEventListener('timeupdate', r, { once: true }); });
     try { await v.play(); } catch { if (mine === this.turn) this.face('play'); return; }
     await Promise.race([drawn, wait(2000)]);
     if (mine !== this.turn) { if (this.name !== name) v.pause(); return; }
     const others = Object.entries(this.made).filter(([n]) => n !== name);
-    for (const [, o] of others) { o.pause(); o.style.zIndex = ''; } v.style.zIndex = changed ? 1 : ''; v.classList.add('on');
+    for (const [, o] of others) { o.pause(); o.view.style.zIndex = ''; } v.view.style.zIndex = changed ? 1 : ''; v.classList.add('on'); v.view.classList.add('on');
     setTimeout(() => { if (mine === this.turn) this.free([name]); }, 280);
   }
   ended(name) {
@@ -71,7 +73,7 @@ class Film {
     this.face('again');
   }
   free(keep = []) {
-    for (const [n, v] of Object.entries(this.made)) if (!keep.includes(n)) { delete this.made[n]; v.remove(); v.removeAttribute('src'); v.load(); }
+    for (const [n, v] of Object.entries(this.made)) if (!keep.includes(n)) { delete this.made[n]; v.view.remove(); v.removeAttribute('src'); v.load(); }
     if (!keep.length && this.started) { this.started = false; this.held = false; this.face('play'); }
   }
   pause() { this.turn = (this.turn || 0) + 1; clearTimeout(this.next); this.made[this.name]?.pause(); if (this.is === 'pause') this.face('play'); }
@@ -207,6 +209,7 @@ class Parts {
   draw() { this.fresh = true; }
   drop() {}
 }
+const well = document.createElement('i'); well.className = 'well'; well.style.background = 'rgb(24 10 5)'; S('time').stage.prepend(well);
 const under = $('.under'), CODE = [242, 262, 282, 302, 322, 342, 362].map((yy) => [641, yy - 9, 594, 20]), TILES = [344, 442].flatMap((yy) => [461, 568.5, 676, 783].map((x) => [x, yy, 100, 90])), AMOUNT = [549, 247, 59, 20], DONUT = [884, 259, 160, 160], ROW = [336, 520, 768, 60];
 const SLICES = [['#249fdc', .6571], ['#fa7316', .8583], ['#e8b40c', .9128], ['#6466f0', .9585], ['#eb4899', .9816], ['#9a6426', 1]];
 const sweep = (el, D, to) => {
@@ -304,7 +307,8 @@ const into = {
     const a = S('vault').stage, b = S('time').stage, d = spot('.donut'), x = cx(d), yy = cy(d), hole = d.width * .33; talk('vault', 1 - ease(t, 0, .14)); talk('time', ease(t, .84, 1));
     const far = Math.hypot(Math.max(x, vw - x), Math.max(yy, vh - yy)) * 1.15, k = ease(t, .1, .9), s = (far / hole) ** k, r = hole * s * ease(t, .06, .2), w = winOf('engine');
     a.style.transform = t > 0 && t < 1 ? `scale(${s})` : ''; a.style.transformOrigin = `${x}px ${yy}px`; a.style.opacity = t >= 1 ? 0 : '';
-    b.style.clipPath = t >= 1 ? '' : disc(vw, vh, x, yy, r); b.style.backgroundColor = t > 0 && t < 1 ? `rgb(${GROUNDS.time})` : ''; w.style.transformOrigin = t < 1 ? `${x - boxOf('engine').left}px ${yy - boxOf('engine').top}px` : ''; w.style.transform = t < 1 ? `scale(${mix(.24, 1, ease(t, .1, .96))})` : '';
+    const e = boxOf('engine'), on = t > 0 && t < 1, D = Math.hypot(Math.max(x - e.left, e.left + e.width - x), Math.max(yy - e.top, e.top + e.height - yy)); well.style.display = on ? 'block' : ''; well.style.transform = `translate3d(${x}px,${yy}px,0) scale(${r / 320})`;
+    b.style.backgroundColor = ''; w.style.transformOrigin = t < 1 ? `${x - e.left}px ${yy - e.top}px` : ''; w.style.transform = t < 1 ? `scale(${Math.min(mix(.24, 1, ease(t, .1, .96)), r * .94 / D)})` : '';
   },
   time2(t) {
     const w = winOf('engine'), h = winOf('horizon'), k = ease(t, .06, .9); w.style.transformOrigin = '50% 0'; w.style.transform = t > 0 ? `perspective(2600px) rotateX(${k * 104}deg)` : ''; show(w, 1 - ease(t, .74, .84)); show(h, t > .04 ? 1 : 0); h.style.transform = t < 1 ? `scale(${mix(.94, 1, k)})` : ''; h.style.filter = t < 1 && t > 0 ? `brightness(${mix(.5, 1, k)})` : '';
@@ -397,7 +401,7 @@ const into = {
   end(t) {
     const st = S('device').stage, r = spot('.rest'), k = ease(t, .06, .8), R = coverR(cx(r), cy(r)) * ((r.width * .5) / coverR(cx(r), cy(r))) ** k; talk('device', 1 - ease(t, 0, .1)); const o = ease(t, .84, 1);
     st.style.clipPath = t > 0 && t < 1 ? `path('${starPath(cx(r), cy(r), R, (1 - k) * -.9)}')` : ''; st.style.opacity = t >= 1 ? 0 : t > .8 ? 1 - ease(t, .8, .92) : ''; show(winOf('data'), t < 1 ? 1 - ease(t, .1, .34) : 1); winOf('evening').style.transform = t < 1 ? `scale(${mix(1.14, 1, k)})` : '';
-    for (const el of [$('.acts'), $('.close h2'), $('footer')]) show(el, o);
+    for (const el of [$('.acts'), $('.close h2')]) show(el, o);
   },
 };
 const rest1 = (id, on) => { if (on) rest(id); };
@@ -540,7 +544,6 @@ function placeDock() {
   const d = y - lastY; lastY = y; up = d < 0 ? up - d : d > 0 ? 0 : up;
   const under = scenes[ids.findLast((id) => scenes[id].top <= y + vh * .3)], free = y < vh * .1, away = !free && (up < 40 || small.matches || under?.wide > vw - 600);
   if (away !== last.away) { last.away = away; dock.classList.toggle('away', away); dock.inert = away; }
-  dock.classList.toggle('solo', y < vh * .4 || vOf('end') > -.5);
   const here = ['taskbar', 'files', 'courier', 'device'].filter((id) => y > scenes[id].top - vh * .5).pop();
   if (here !== last.here) { last.here = here; for (const a of $$('.links a', dock)) a.hash === '#' + here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }
 }
@@ -656,11 +659,9 @@ if (still) for (const f of Object.values(films)) { if (!f.names.length) continue
 
 for (const list of $$('.tabs')) slideMark(list, $('.mark', list));
 slideMark($('.dock .links'), $('.dock .mark'), { hover: true });
+for (const b of $$('.btn', dock)) { b.addEventListener('click', () => { b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); }); b.addEventListener('pointerleave', () => b.classList.remove('hit')); }
+addEventListener('pageshow', () => { for (const b of $$('.btn', dock)) b.classList.remove('hit'); });
 for (const f of [films.keys, films.hunt]) f.fig.addEventListener('pick', () => { spots.clear(); last.star = null; kick(); });
-const demo = (on) => { $('#demo').setAttribute('aria-expanded', on); $('#demo-text').classList.toggle('open', on); };
-$('#demo').addEventListener('click', () => demo(!$('#demo-text').classList.contains('open')));
-addEventListener('keydown', (e) => { if (e.key === 'Escape') demo(false); });
-addEventListener('pointerdown', (e) => { if (!e.target.closest?.('#demo,#demo-text')) demo(false); });
 coastScroll();
 addEventListener('scroll', kick, { passive: true });
 addEventListener('resize', () => { if (S('taskbar').stage.offsetHeight === vh && root.clientWidth === vw) return; const [i, v] = held; measure(); if (still) { for (const s of Object.values(scenes)) s.set = false; } else if (!trip) scrollTo({ top: scenes[ids[i]].top + v * vh, behavior: 'instant' }); kick(); });
